@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "EnemyBulletRenderer.h"
 #include "EnemyBullet.h"
 
@@ -70,7 +70,7 @@ void EnemyBulletRenderer::Render(
             }
 
 
-            if (bullet
+            if (bullet->IsBossProjectile() || bullet
                 ->IsDead())
             {
                 return true;

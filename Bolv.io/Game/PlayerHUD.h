@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 class Player;
 
@@ -14,7 +14,7 @@ private:
     SpriteRender m_xpOutline, m_xpTrack, m_xpFill;
     SpriteRender m_hpTrack, m_hpFill;
     SpriteRender m_scorePanel;
-    SpriteRender m_mapBorder, m_mapBackground, m_mapPlayer;
+    SpriteRender m_mapBorder, m_mapBackground, m_mapPlayer, m_mapBoss;
     SpriteRender m_mapEnemies[32];
     FontRender m_classFont, m_scoreHeading, m_mapHeading;
 
