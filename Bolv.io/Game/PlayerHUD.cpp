@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "DefenderBoss.h"
 #include "PlayerHUD.h"
 #include "Player.h"
 #include <cwchar>
@@ -64,6 +65,7 @@ bool PlayerHUD::Start()
     BolvUI::Rect(m_mapBorder, 184, 184, 825, -410, Vector4(0.20f,0.20f,0.20f,0.85f));
     BolvUI::Rect(m_mapBackground, 176, 176, 825, -410, Vector4(0.75f,0.75f,0.75f,0.65f));
     BolvUI::Rect(m_mapPlayer, 8, 8, 825, -410, Vector4(0.10f,0.72f,0.93f,1));
+    BolvUI::Rect(m_mapBoss, 12, 12, 0, 0, Vector4(0.9f,0.12f,0.18f,1));
     for(auto& dot : m_mapEnemies) { BolvUI::Rect(dot, 5, 5, 0, 0, Vector4(0.92f,0.29f,0.34f,1)); }
     BolvUI::Center(m_scoreHeading, L"戦闘スコア", 755, 475, 0.65f);
     BolvUI::Center(m_mapHeading, L"マップ", 825, -302, 0.5f);
@@ -187,6 +189,14 @@ void PlayerHUD::Render(RenderContext& rc)
         dot.SetPosition(mapPosition(enemy->GetPosition())); dot.Update(); dot.Draw(rc);
         return true;
     });
+    if (const auto* boss = FindGO<DefenderBoss>("defenderBoss"))
+    {
+        if (boss->IsFighting())
+        {
+            m_mapBoss.SetPosition(mapPosition(boss->GetPosition()));
+            m_mapBoss.Update(); m_mapBoss.Draw(rc);
+        }
+    }
     m_mapPlayer.SetPosition(mapPosition(m_player->GetPosition())); m_mapPlayer.Update(); m_mapPlayer.Draw(rc);
     m_fontRender.Draw(rc);
     m_hpFontRender.Draw(rc);

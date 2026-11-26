@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 
 class Enemy;
@@ -9,6 +9,21 @@ class EnemyBullet : public IGameObject
 public:
 
     bool Start();
+
+    // ボス弾も既存の相殺・被弾処理を使い、寿命と移動だけを切り替える。
+    void ConfigureBossProjectile(bool trap, const Vector3& direction)
+    {
+        m_bossProjectile = true;
+        m_bossTrap = trap;
+        m_remainingTime = trap ? 8.0f : 4.0f;
+        // 通常敵弾の水平移動は変えず、ボス砲塔だけ高さを含む狙い撃ちに対応する。
+        m_direction = direction;
+        if (m_direction.LengthSq() > 0.000001f) { m_direction.Normalize(); }
+        if (trap) { m_radius = 14.0f * m_levelScale; }
+    }
+    void DestroyProjectile() { m_bulletHealth = 0; }
+    bool IsBossProjectile() const { return m_bossProjectile; }
+    bool IsBossTrap() const { return m_bossTrap; }
 
     void Update();
 
@@ -113,6 +128,8 @@ private:
 
 private:
 
+    bool m_bossProjectile = false;
+    bool m_bossTrap = false;
     Vector3 m_position =
         Vector3::Zero;
 
