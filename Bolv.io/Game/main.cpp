@@ -42,7 +42,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 	RetryController retryController;
 	retryController.Start();
 
-	g_renderingEngine->SetDirectionLight(0, Vector3(0.0f, -1.0f, 0.0f), Vector3(0.5f, 0.5f, 0.5f));
+	Vector3 lightDirection(0.35f, -1.0f, -0.25f);
+	lightDirection.Normalize();
+	g_renderingEngine->SetDirectionLight(0, lightDirection, Vector3(1.5f, 1.5f, 1.5f));
+	g_renderingEngine->SetAmbient(Vector3(0.60f, 0.60f, 0.62f));
+	// Auto exposure otherwise offsets brighter lights; raise the target scene brightness.
+	g_renderingEngine->SetSceneMiddleGray(0.38f);
 
 	//////////////////////////////////////
 	// 初期化を行うコードを書くのはここまで！！！
