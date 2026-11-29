@@ -54,7 +54,7 @@ bool SettingsUI::HitGear(float x, float y) const
 }
 void SettingsUI::SetGearSelected(bool selected)
 {
-    m_gear.SetMulColor(selected ? Vector4(0.15f,0.82f,1,1) : Vector4(0.7f,0.8f,0.87f,1));
+    m_gear.SetMulColor(selected ? Vector4(0.02f,0.40f,0.58f,1) : Vector4(0.16f,0.23f,0.28f,1));
 }
 void SettingsUI::Open()
 {

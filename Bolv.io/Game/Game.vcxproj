@@ -389,6 +389,8 @@
     <ClCompile Include="GameSettings.cpp" />
     <ClInclude Include="GameSettings.h" />
     <None Include="Assets\sprite\SettingsGear.dds" />
+    <None Include="Assets\sprite\TitleCircle.dds" />
+    <None Include="..\tools\GenerateTitleSprites.mjs" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DefenderBoss.cpp" />

@@ -583,6 +583,12 @@
     <None Include="Assets\sprite\SettingsGear.dds">
       <Filter>08_素材\画像</Filter>
     </None>
+    <None Include="Assets\sprite\TitleCircle.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="..\tools\GenerateTitleSprites.mjs">
+      <Filter>08_素材\画像</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DefenderBoss.cpp">
