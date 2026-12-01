@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "DefenderBoss.h"
 
 #include "Bullet.h"
 #include "BulletImpact.h"
@@ -268,6 +269,8 @@ void Bullet::Update()
         deltaTime;
 
 
+
+
     // ========================================================
     // Enemy Bullet
     // ========================================================
@@ -397,6 +400,12 @@ void Bullet::Update()
 
 
         return;
+    }
+
+    // 防御弾との相殺を先に処理し、トラップ越しの直接ダメージを防ぐ。
+    if (DefenderBoss::HitByProjectile(previousPosition, nextPosition, m_radius, m_damage, m_penetration))
+    {
+        if (m_penetration <= 0) { DeleteGO(this); return; }
     }
 
 

@@ -41,6 +41,7 @@ public:
     void SetPaused(bool paused);
 	void ClearGameObjects();
 	void StartGameBGM();
+    void StopEnemyCombat();
 
 
 private:

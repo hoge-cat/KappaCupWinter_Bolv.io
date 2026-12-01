@@ -389,5 +389,21 @@
     <ClCompile Include="GameSettings.cpp" />
     <ClInclude Include="GameSettings.h" />
     <None Include="Assets\sprite\SettingsGear.dds" />
+    <None Include="Assets\sprite\TitleCircle.dds" />
+    <None Include="..\tools\GenerateTitleSprites.mjs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="DefenderBoss.cpp" />
+    <ClInclude Include="DefenderBoss.h" />
+    <None Include="Assets\modelData\boss\DefenderAmmo.DDS" />
+    <None Include="Assets\modelData\boss\DefenderBarrel.tkm" />
+    <None Include="Assets\modelData\boss\DefenderBody.tkm" />
+    <None Include="Assets\modelData\boss\DefenderBullet.tkm" />
+    <None Include="Assets\modelData\boss\DefenderGray.DDS" />
+    <None Include="Assets\modelData\boss\DefenderLauncher.tkm" />
+    <None Include="Assets\modelData\boss\DefenderRed.DDS" />
+    <None Include="Assets\modelData\boss\DefenderTrap.tkm" />
+    <None Include="Assets\modelData\boss\DefenderTurret.tkm" />
+    <None Include="..\tools\GenerateDefenderModels.mjs" />
   </ItemGroup>
 </Project>

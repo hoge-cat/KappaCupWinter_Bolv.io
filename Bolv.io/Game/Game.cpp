@@ -22,6 +22,7 @@
 #include "TrapRenderer.h"
 #include "AudioManager.h"
 #include "BulletImpact.h"
+#include "DefenderBoss.h"
 
 // ============================================
 // デストラクタ
@@ -194,6 +195,7 @@ bool Game::Start()
     // ========================================
     // 最初のGridを作る
     // ========================================
+    NewGO<DefenderBoss>(1, "defenderBoss");
     m_collisionGrid.Rebuild();
 
     return true;
@@ -235,7 +237,8 @@ void Game::Update()
     // ========================================
     // 敵生成
     // ========================================
-    if (m_player != nullptr)
+    auto* boss = FindGO<DefenderBoss>("defenderBoss");
+    if (m_player != nullptr && (!boss || !boss->HasEncounterStarted()))
     {
         m_enemySpawner.Update(
             *m_player
@@ -254,12 +257,24 @@ void Game::Update()
 void Game::Render(RenderContext& rc)
 {}
 
+void Game::StopEnemyCombat()
+{
+    // 勝利演出中の事故死を防ぐ。通常のシーン破棄はRetryControllerに任せる。
+    m_enemySpawner.Clear();
+    QueryGOs<EnemyBullet>("enemyBullet", [](EnemyBullet* bullet)
+    {
+        bullet->DestroyProjectile();
+        return true;
+    });
+}
+
 // ============================================
 // ゲームオブジェクト削除
 // ============================================
 void Game::ClearGameObjects()
 {
     SetPaused(false);
+    if (auto* boss = FindGO<DefenderBoss>("defenderBoss")) { DeleteGO(boss); }
     DeleteGO(m_bulletImpact);
     m_bulletImpact = nullptr;
     // ========================================
