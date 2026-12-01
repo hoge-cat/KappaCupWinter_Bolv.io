@@ -109,6 +109,9 @@
     <Filter Include="08_素材\図形モデル">
       <UniqueIdentifier>{BA7C1014-D525-4A77-AEE4-95B67723C915}</UniqueIdentifier>
     </Filter>
+    <Filter Include="04_敵\ボス">
+      <UniqueIdentifier>{E21DD551-2C64-4108-B3F6-65C9203B47D2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Game.cpp">
@@ -579,6 +582,50 @@
     </ClInclude>
     <None Include="Assets\sprite\SettingsGear.dds">
       <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\TitleCircle.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="..\tools\GenerateTitleSprites.mjs">
+      <Filter>08_素材\画像</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="DefenderBoss.cpp">
+      <Filter>04_敵\ボス</Filter>
+    </ClCompile>
+    <ClInclude Include="DefenderBoss.h">
+      <Filter>04_敵\ボス</Filter>
+    </ClInclude>
+    <None Include="Assets\modelData\boss\DefenderAmmo.DDS">
+      <Filter>04_敵\ボス</Filter>
+    </None>
+    <None Include="Assets\modelData\boss\DefenderBarrel.tkm">
+      <Filter>04_敵\ボス</Filter>
+    </None>
+    <None Include="Assets\modelData\boss\DefenderBody.tkm">
+      <Filter>04_敵\ボス</Filter>
+    </None>
+    <None Include="Assets\modelData\boss\DefenderBullet.tkm">
+      <Filter>04_敵\ボス</Filter>
+    </None>
+    <None Include="Assets\modelData\boss\DefenderGray.DDS">
+      <Filter>04_敵\ボス</Filter>
+    </None>
+    <None Include="Assets\modelData\boss\DefenderLauncher.tkm">
+      <Filter>04_敵\ボス</Filter>
+    </None>
+    <None Include="Assets\modelData\boss\DefenderRed.DDS">
+      <Filter>04_敵\ボス</Filter>
+    </None>
+    <None Include="Assets\modelData\boss\DefenderTrap.tkm">
+      <Filter>04_敵\ボス</Filter>
+    </None>
+    <None Include="Assets\modelData\boss\DefenderTurret.tkm">
+      <Filter>04_敵\ボス</Filter>
+    </None>
+    <None Include="..\tools\GenerateDefenderModels.mjs">
+      <Filter>04_敵\ボス</Filter>
     </None>
   </ItemGroup>
 </Project>

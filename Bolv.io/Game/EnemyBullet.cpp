@@ -6,6 +6,7 @@
 #include "Enemy.h"
 #include "ShapeBox.h"
 #include "CollisionGrid.h"
+#include <cmath>
 
 
 namespace
@@ -219,6 +220,9 @@ void EnemyBullet::Update()
     // ============================================
     // 移動前後位置
     // ============================================
+
+    // トラップは飛び出した後で減速する。弱めの減速でボスの外周まで届かせる。
+    if (m_bossTrap) { m_speed *= std::exp(-0.9f * deltaTime); }
 
     const Vector3 previousPosition =
         m_position;
@@ -664,7 +668,7 @@ void EnemyBullet::Update()
     // CollisionGrid
     // ============================================
 
-    if (g_collisionGrid !=
+    if (!m_bossProjectile && g_collisionGrid !=
         nullptr)
     {
         g_collisionGrid
@@ -675,7 +679,7 @@ void EnemyBullet::Update()
                 shapeCheck
             );
     }
-    else
+    else if (!m_bossProjectile)
     {
         QueryGOs<ShapeBox>(
             "shapeBox",

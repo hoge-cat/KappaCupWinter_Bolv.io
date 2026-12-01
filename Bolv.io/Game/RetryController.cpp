@@ -6,6 +6,7 @@
 #include "TitleUI.h"
 #include "ClearResultUI.h"
 #include "PauseUI.h"
+#include "DefenderBoss.h"
 #include "LoadingScreen.h"
 #include "AudioManager.h"
 #include "system/system.h"
@@ -220,7 +221,8 @@ void RetryController::Update()
         return;
     }
 
-    if (clearTriggered && player != nullptr && !player->GetHealth().IsDead())
+    const auto* boss = FindGO<DefenderBoss>("defenderBoss");
+    if ((clearTriggered || (boss && boss->IsClearReady())) && player != nullptr && !player->GetHealth().IsDead())
     {
         // Snapshot before deleting gameplay; a clear never damages or kills the player.
         m_clearScore = player->GetScore();
@@ -297,6 +299,7 @@ bool RetryController::AreOldObjectsDeleted() const
 {
     const char* names[] =
     {
+        "defenderBoss",
         "pauseUI",
         "clearResultUI",
         "bulletImpact",

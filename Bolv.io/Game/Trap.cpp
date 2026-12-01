@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "DefenderBoss.h"
 
 #include "Trap.h"
 
@@ -372,6 +373,8 @@ void Trap::Update()
         m_position;
 
 
+
+
     // ========================================================
     // Enemy Bullet
     // ========================================================
@@ -498,6 +501,14 @@ void Trap::Update()
 
 
         return;
+    }
+
+    // 防御弾との相殺を先に処理し、トラップ越しの直接ダメージを防ぐ。
+    if (m_tankHitCooldown <= 0 &&
+        DefenderBoss::HitByProjectile(previousPosition, nextPosition, m_radius, m_damage, m_penetration))
+    {
+        m_tankHitCooldown = TRAP_TANK_HIT_INTERVAL;
+        if (m_penetration <= 0) { DeleteGO(this); return; }
     }
 
 
