@@ -1,64 +1,42 @@
 #pragma once
 
-
+/// <summary>
+/// 敵戦車の本体と砲身を描画する。
+/// </summary>
 class EnemyRenderer : public IGameObject
 {
 public:
+	/// <summary>
+	/// 初期化する。
+	/// </summary>
+	bool Start();
 
-    bool Start();
-
-    void Render(
-        RenderContext& rc
-    );
-
+	/// <summary>
+	/// 画面へ描画する。
+	/// </summary>
+	void Render(RenderContext& rc);
 
 private:
+	static const int MAX_INSTANCE = 500;
 
-    static const int MAX_INSTANCE =
-        500;
+	// 本体
+	ModelRender m_bodyRender;
 
+	// 通常砲身
+	// Basic / Twin / Sniper / Flank Guard /
+	// Sprayerの小砲身で使用。
+	ModelRender m_barrelRender1;
 
-    // ============================================
-    // 本体
-    // ============================================
+	ModelRender m_barrelRender2;
 
-    ModelRender m_bodyRender;
+	// Machine Gun / Sprayer主砲
+	ModelRender m_machineGunBarrelRender;
 
+	// Smasher六角外装
+	ModelRender m_smasherShellRender;
 
-    // ============================================
-    // 通常砲身
-    //
-    // Basic / Twin / Sniper / Flank Guard /
-    // Sprayerの小砲身で使用。
-    // ============================================
+	int m_previousInstanceCount = 0;
 
-    ModelRender m_barrelRender1;
-
-    ModelRender m_barrelRender2;
-
-
-    // ============================================
-    // Machine Gun / Sprayer主砲
-    // ============================================
-
-    ModelRender m_machineGunBarrelRender;
-
-
-    // ============================================
-    // Smasher六角外装
-    // ============================================
-
-    ModelRender m_smasherShellRender;
-
-
-    int m_previousInstanceCount =
-        0;
-
-
-    // ============================================
-    // Smasher回転
-    // ============================================
-
-    float m_smasherRotationDeg =
-        0.0f;
+	// Smasher回転
+	float m_smasherRotationDeg = 0.0f;
 };

@@ -8,612 +8,271 @@
 #include <cmath>
 #include <cstdlib>
 
-
 namespace
 {
-    // ============================================
-    // Player側と合わせたBolv.io調整値
-    // ============================================
+	// Player側と合わせたBolv.io調整値
+	const float TWIN_BARREL_OFFSET = 11.0f;
 
-    const float TWIN_BARREL_OFFSET =
-        11.0f;
+	const float SNIPER_MUZZLE_MULTIPLIER = 1.35f;
 
+	const float MACHINE_GUN_SPREAD_DEG = 6.0f;
 
-    const float SNIPER_MUZZLE_MULTIPLIER =
-        1.35f;
+	// SprayerはMachine Gunよりさらに
+	// 弾幕を作る。
+	const float SPRAYER_RELOAD_MULTIPLIER = 0.40f;
 
+	const float SPRAYER_SPREAD_DEG = 6.0f;
+} // namespace
 
-    const float MACHINE_GUN_SPREAD_DEG =
-        6.0f;
-
-
-    // SprayerはMachine Gunよりさらに
-    // 弾幕を作る。
-    const float SPRAYER_RELOAD_MULTIPLIER =
-        0.40f;
-
-
-    const float SPRAYER_SPREAD_DEG =
-        6.0f;
-}
-
-
-// ============================================================
 // Update
-// ============================================================
-
-void EnemyWeapon::Update(
-    Enemy& enemy,
-    const Vector3& position,
-    const Vector3& direction
-)
+void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& direction)
 {
-    // プレイヤーと同様、フレームをまたいだリロードの超過時間を保持する。
-    if (m_remainingTime > 0.0f)
-    {
-        m_remainingTime -= g_gameTime->GetFrameDeltaTime();
-    }
+	// プレイヤーと同様、フレームをまたいだリロードの超過時間を保持する。
+	if (m_remainingTime > 0.0f)
+	{
+		m_remainingTime -= g_gameTime->GetFrameDeltaTime();
+	}
 
+	if (m_remainingTime > 0.0f)
+	{
+		return;
+	}
 
-    if (m_remainingTime >
-        0.0f)
-    {
-        return;
-    }
+	Vector3 aimDirection = direction;
 
+	aimDirection.y = 0.0f;
 
-    Vector3 aimDirection =
-        direction;
+	const float lengthSquared = aimDirection.x * aimDirection.x + aimDirection.z * aimDirection.z;
 
+	if (lengthSquared <= 0.0001f)
+	{
+		m_remainingTime = std::fmax(0.0f, m_remainingTime);
+		return;
+	}
 
-    aimDirection.y =
-        0.0f;
+	aimDirection.Normalize();
 
+	const EnemyEvolution::TankClass tankClass = enemy.GetTankClass();
 
-    const float lengthSquared =
-        aimDirection.x *
-        aimDirection.x +
-        aimDirection.z *
-        aimDirection.z;
+	// Smasher
+	if (tankClass == EnemyEvolution::Smasher)
+	{
+		m_remainingTime = std::fmax(0.0f, m_remainingTime);
+		m_twinFireLeft = true;
 
+		m_sprayerSecondShot = false;
 
-    if (lengthSquared <=
-        0.0001f)
-    {
-        m_remainingTime = std::fmax(0.0f, m_remainingTime);
-        return;
-    }
+		return;
+	}
 
+	float reloadInterval = enemy.GetReloadInterval();
 
-    aimDirection.Normalize();
+	// Twin
+	// 左右を交互に発射。
+	if (tankClass == EnemyEvolution::Twin)
+	{
+		float sideOffset = TWIN_BARREL_OFFSET;
 
+		if (m_twinFireLeft)
+		{
+			sideOffset = -TWIN_BARREL_OFFSET;
+		}
 
-    const EnemyEvolution::TankClass tankClass =
-        enemy
-        .GetTankClass();
+		Fire(enemy, position, aimDirection, sideOffset);
 
+		m_twinFireLeft = !m_twinFireLeft;
 
-    // ========================================================
-    // Smasher
-    // ========================================================
+		reloadInterval *= 0.5f;
+	}
 
-    if (tankClass ==
-        EnemyEvolution::Smasher)
-    {
-        m_remainingTime = std::fmax(0.0f, m_remainingTime);
-        m_twinFireLeft =
-            true;
+	// Sniper
+	else if (tankClass == EnemyEvolution::Sniper)
+	{
+		Fire(enemy, position, aimDirection);
 
+		reloadInterval = TankStatsFormula::GetSniperReloadInterval(enemy.GetStats().GetLevel(EnemyStats::Reload));
+	}
 
-        m_sprayerSecondShot =
-            false;
+	// Machine Gun
+	else if (tankClass == EnemyEvolution::MachineGun)
+	{
+		const float random01 = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
 
+		const float spreadAngle = (random01 * 2.0f - 1.0f) * MACHINE_GUN_SPREAD_DEG;
 
-        return;
-    }
+		Fire(enemy, position, aimDirection, 0.0f, spreadAngle);
 
+		reloadInterval = TankStatsFormula::GetMachineGunReloadInterval(enemy.GetStats().GetLevel(EnemyStats::Reload));
 
-    float reloadInterval =
-        enemy
-        .GetReloadInterval();
+		m_twinFireLeft = true;
+	}
 
+	// Flank Guard
+	// 本家同様、前後同時発射。
+	else if (tankClass == EnemyEvolution::FlankGuard)
+	{
+		Fire(enemy, position, aimDirection);
 
-    // ========================================================
-    // Twin
-    //
-    // 左右を交互に発射。
-    // ========================================================
+		Vector3 backDirection = aimDirection * -1.0f;
 
-    if (tankClass ==
-        EnemyEvolution::Twin)
-    {
-        float sideOffset =
-            TWIN_BARREL_OFFSET;
+		Fire(enemy, position, backDirection);
+	}
 
+	// Sprayer
+	// 本家の基本パターン：
+	// 1回目
+	// 大弾
+	// 2回目
+	// 大弾 + 小弾
+	// → 合計3発の周期
+	else if (tankClass == EnemyEvolution::Sprayer)
+	{
+		// 大砲側
+		const float random01 = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
 
-        if (m_twinFireLeft)
-        {
-            sideOffset =
-                -TWIN_BARREL_OFFSET;
-        }
+		const float spreadAngle = (random01 * 2.0f - 1.0f) * SPRAYER_SPREAD_DEG;
 
+		Fire(enemy, position, aimDirection, 0.0f, spreadAngle);
 
-        Fire(
-            enemy,
-            position,
-            aimDirection,
-            sideOffset
-        );
+		// 2回目は中央の小弾も同時発射
+		if (m_sprayerSecondShot)
+		{
+			Fire(enemy, position, aimDirection, 0.0f, 0.0f,
 
+			     // 本家では小弾がかなり弱い。
+			     // 現在のBolv.io整数ダメージへ
+			     // 落とし込むため約1/7。
+			     1.0f / 7.0f,
 
-        m_twinFireLeft =
-            !m_twinFireLeft;
+			     0.65f);
+		}
 
+		m_sprayerSecondShot = !m_sprayerSecondShot;
 
-        reloadInterval *=
-            0.5f;
-    }
+		reloadInterval *= SPRAYER_RELOAD_MULTIPLIER;
+	}
 
+	// Basic
+	else
+	{
+		Fire(enemy, position, aimDirection);
 
-    // ========================================================
-    // Sniper
-    // ========================================================
-
-    else if (
-        tankClass ==
-        EnemyEvolution::Sniper)
-    {
-        Fire(
-            enemy,
-            position,
-            aimDirection
-        );
-
-
-        reloadInterval = TankStatsFormula::GetSniperReloadInterval(
-            enemy.GetStats().GetLevel(EnemyStats::Reload));
-    }
-
-
-    // ========================================================
-    // Machine Gun
-    // ========================================================
-
-    else if (
-        tankClass ==
-        EnemyEvolution::MachineGun)
-    {
-        const float random01 =
-            static_cast<float>(
-                std::rand()
-                ) /
-            static_cast<float>(
-                RAND_MAX
-                );
-
-
-        const float spreadAngle =
-            (
-                random01 *
-                2.0f -
-                1.0f
-                ) *
-            MACHINE_GUN_SPREAD_DEG;
-
-
-        Fire(
-            enemy,
-            position,
-            aimDirection,
-            0.0f,
-            spreadAngle
-        );
-
-
-        reloadInterval = TankStatsFormula::GetMachineGunReloadInterval(
-            enemy.GetStats().GetLevel(EnemyStats::Reload));
-
-
-        m_twinFireLeft =
-            true;
-    }
-
-
-    // ========================================================
-    // Flank Guard
-    //
-    // 本家同様、前後同時発射。
-    // ========================================================
-
-    else if (
-        tankClass ==
-        EnemyEvolution::FlankGuard)
-    {
-        Fire(
-            enemy,
-            position,
-            aimDirection
-        );
-
-
-        Vector3 backDirection =
-            aimDirection *
-            -1.0f;
-
-
-        Fire(
-            enemy,
-            position,
-            backDirection
-        );
-    }
-
-
-    // ========================================================
-    // Sprayer
-    //
-    // 本家の基本パターン：
-    //
-    // 1回目
-    // 大弾
-    //
-    // 2回目
-    // 大弾 + 小弾
-    //
-    // → 合計3発の周期
-    // ========================================================
-
-    else if (
-        tankClass ==
-        EnemyEvolution::Sprayer)
-    {
-        // ========================================
-        // 大砲側
-        // ========================================
-
-        const float random01 =
-            static_cast<float>(
-                std::rand()
-                ) /
-            static_cast<float>(
-                RAND_MAX
-                );
-
-
-        const float spreadAngle =
-            (
-                random01 *
-                2.0f -
-                1.0f
-                ) *
-            SPRAYER_SPREAD_DEG;
-
-
-        Fire(
-            enemy,
-            position,
-            aimDirection,
-            0.0f,
-            spreadAngle
-        );
-
-
-        // ========================================
-        // 2回目は中央の小弾も同時発射
-        // ========================================
-
-        if (m_sprayerSecondShot)
-        {
-            Fire(
-                enemy,
-                position,
-                aimDirection,
-                0.0f,
-                0.0f,
-
-                // 本家では小弾がかなり弱い。
-                // 現在のBolv.io整数ダメージへ
-                // 落とし込むため約1/7。
-                1.0f /
-                7.0f,
-
-                0.65f
-            );
-        }
-
-
-        m_sprayerSecondShot =
-            !m_sprayerSecondShot;
-
-
-        reloadInterval *=
-            SPRAYER_RELOAD_MULTIPLIER;
-    }
-
-
-    // ========================================================
-    // Basic
-    // ========================================================
-
-    else
-    {
-        Fire(
-            enemy,
-            position,
-            aimDirection
-        );
-
-
-        m_twinFireLeft =
-            true;
-
-
-        m_sprayerSecondShot =
-            false;
-    }
-
-
-    // ============================================
-    // 安全下限
-    // ============================================
-
-    if (reloadInterval <
-        0.04f)
-    {
-        reloadInterval =
-            0.04f;
-    }
-
-
-    // 通常の超過分だけを引き継ぎ、長い処理落ちによる連射の蓄積は捨てる。
-    // 1フレームに行う射撃処理は従来どおり1回まで。
-    m_remainingTime = (m_remainingTime > -reloadInterval)
-        ? m_remainingTime + reloadInterval
-        : reloadInterval;
+		m_twinFireLeft = true;
+
+		m_sprayerSecondShot = false;
+	}
+
+	// 安全下限
+	if (reloadInterval < 0.04f)
+	{
+		reloadInterval = 0.04f;
+	}
+
+	// 通常の超過分だけを引き継ぎ、長い処理落ちによる連射の蓄積は捨てる。
+	// 1フレームに行う射撃処理は従来どおり1回まで。
+	m_remainingTime = (m_remainingTime > -reloadInterval) ? m_remainingTime + reloadInterval : reloadInterval;
 }
 
-
-// ============================================================
 // Fire
-// ============================================================
-
-void EnemyWeapon::Fire(
-    Enemy& enemy,
-    const Vector3& position,
-    const Vector3& originalDirection,
-    float sideOffset,
-    float spreadAngleDeg,
-    float damageMultiplier,
-    float bulletScaleMultiplier
-)
+void EnemyWeapon::Fire(Enemy& enemy, const Vector3& position, const Vector3& originalDirection, float sideOffset,
+                       float spreadAngleDeg, float damageMultiplier, float bulletScaleMultiplier)
 {
-    Vector3 direction =
-        originalDirection;
+	Vector3 direction = originalDirection;
 
+	direction.y = 0.0f;
 
-    direction.y =
-        0.0f;
+	if (direction.x * direction.x + direction.z * direction.z <= 0.0001f)
+	{
+		return;
+	}
 
+	direction.Normalize();
 
-    if (
-        direction.x *
-        direction.x +
-        direction.z *
-        direction.z <=
-        0.0001f)
-    {
-        return;
-    }
+	const EnemyEvolution::TankClass tankClass = enemy.GetTankClass();
 
+	// 拡散
+	if (spreadAngleDeg != 0.0f)
+	{
+		const float radian = spreadAngleDeg * 3.14159265f / 180.0f;
 
-    direction.Normalize();
+		const float cosValue = std::cos(radian);
 
+		const float sinValue = std::sin(radian);
 
-    const EnemyEvolution::TankClass tankClass =
-        enemy
-        .GetTankClass();
+		const float originalX = direction.x;
 
+		const float originalZ = direction.z;
 
-    // ============================================
-    // 拡散
-    // ============================================
+		direction.x = originalX * cosValue + originalZ * sinValue;
 
-    if (spreadAngleDeg !=
-        0.0f)
-    {
-        const float radian =
-            spreadAngleDeg *
-            3.14159265f /
-            180.0f;
+		direction.z = -originalX * sinValue + originalZ * cosValue;
 
+		direction.Normalize();
+	}
 
-        const float cosValue =
-            std::cos(
-                radian
-            );
+	const float levelScale = enemy.GetLevelScale();
 
+	// 右方向
+	Vector3 right(direction.z, 0.0f, -direction.x);
 
-        const float sinValue =
-            std::sin(
-                radian
-            );
+	if (right.x * right.x + right.z * right.z > 0.0001f)
+	{
+		right.Normalize();
+	}
 
+	// 発射位置
+	Vector3 firePosition = position;
 
-        const float originalX =
-            direction.x;
+	firePosition.y += 30.0f * levelScale;
 
+	firePosition += right * (sideOffset * levelScale);
 
-        const float originalZ =
-            direction.z;
+	float muzzleDistance = 56.0f;
 
+	if (tankClass == EnemyEvolution::Sniper)
+	{
+		muzzleDistance *= SNIPER_MUZZLE_MULTIPLIER;
+	}
 
-        direction.x =
-            originalX *
-            cosValue +
-            originalZ *
-            sinValue;
+	firePosition += direction * (muzzleDistance * levelScale);
 
+	// 弾性能
+	float damage = enemy.GetBulletDamage();
 
-        direction.z =
-            -originalX *
-            sinValue +
-            originalZ *
-            cosValue;
+	float speed = enemy.GetBulletSpeed();
 
+	float penetration = enemy.GetBulletPenetration();
 
-        direction.Normalize();
-    }
+	float collisionDamage = enemy.GetBulletCollisionDamage();
 
+	// Sniper
+	if (tankClass == EnemyEvolution::Sniper)
+	{
+		speed *= TankStatsFormula::GetSniperBulletSpeedMultiplier();
+	}
 
-    const float levelScale =
-        enemy
-        .GetLevelScale();
+	// 小弾などの補正
+	// 敵のTwinにもプレイヤーと同じ一発の補正を適用する。
+	if (tankClass == EnemyEvolution::Twin)
+	{
+		damageMultiplier *= 0.65f;
+		penetration *= 0.9f;
+	}
+	else if (tankClass == EnemyEvolution::MachineGun)
+	{
+		damageMultiplier *= TankStatsFormula::GetMachineGunBulletDamageMultiplier();
+	}
+	damage *= damageMultiplier;
+	collisionDamage *= damageMultiplier;
 
+	// 弾生成
+	EnemyBullet* bullet = NewGO<EnemyBullet>(0, "enemyBullet");
 
-    // ============================================
-    // 右方向
-    // ============================================
+	if (bullet == nullptr)
+	{
+		return;
+	}
 
-    Vector3 right(
-        direction.z,
-        0.0f,
-        -direction.x
-    );
-
-
-    if (
-        right.x *
-        right.x +
-        right.z *
-        right.z >
-        0.0001f)
-    {
-        right.Normalize();
-    }
-
-
-    // ============================================
-    // 発射位置
-    // ============================================
-
-    Vector3 firePosition =
-        position;
-
-
-    firePosition.y +=
-        30.0f *
-        levelScale;
-
-
-    firePosition +=
-        right *
-        (
-            sideOffset *
-            levelScale
-            );
-
-
-    float muzzleDistance =
-        56.0f;
-
-
-    if (tankClass ==
-        EnemyEvolution::Sniper)
-    {
-        muzzleDistance *=
-            SNIPER_MUZZLE_MULTIPLIER;
-    }
-
-
-    firePosition +=
-        direction *
-        (
-            muzzleDistance *
-            levelScale
-            );
-
-
-    // ============================================
-    // 弾性能
-    // ============================================
-
-    float damage =
-        enemy
-        .GetBulletDamage();
-
-
-    float speed =
-        enemy
-        .GetBulletSpeed();
-
-
-    float penetration =
-        enemy
-        .GetBulletPenetration();
-
-
-    float collisionDamage =
-        enemy
-        .GetBulletCollisionDamage();
-
-
-    // ============================================
-    // Sniper
-    // ============================================
-
-    if (tankClass ==
-        EnemyEvolution::Sniper)
-    {
-        speed *=
-            TankStatsFormula::GetSniperBulletSpeedMultiplier();
-    }
-
-
-    // ============================================
-    // 小弾などの補正
-    // ============================================
-
-    // 敵のTwinにもプレイヤーと同じ一発の補正を適用する。
-    if (tankClass == EnemyEvolution::Twin)
-    {
-        damageMultiplier *= 0.65f;
-        penetration *= 0.9f;
-    }
-    else if (tankClass == EnemyEvolution::MachineGun)
-    {
-        damageMultiplier *= TankStatsFormula::GetMachineGunBulletDamageMultiplier();
-    }
-    damage *= damageMultiplier;
-    collisionDamage *= damageMultiplier;
-
-
-    // ============================================
-    // 弾生成
-    // ============================================
-
-    EnemyBullet* bullet =
-        NewGO<EnemyBullet>(
-            0,
-            "enemyBullet"
-        );
-
-
-    if (bullet ==
-        nullptr)
-    {
-        return;
-    }
-
-
-    bullet->Init(
-        firePosition,
-        direction,
-        damage,
-        speed,
-        penetration,
-        collisionDamage,
-        levelScale *
-        bulletScaleMultiplier,
-        &enemy
-    );
+	bullet->Init(firePosition, direction, damage, speed, penetration, collisionDamage,
+	             levelScale * bulletScaleMultiplier, &enemy);
 }

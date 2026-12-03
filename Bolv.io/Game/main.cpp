@@ -14,7 +14,7 @@ void ReportLiveObjects()
 {
 	IDXGIDebug* pDxgiDebug;
 
-	typedef HRESULT(__stdcall* fPtr)(const IID&, void**);
+	typedef HRESULT(__stdcall * fPtr)(const IID&, void**);
 	HMODULE hDll = GetModuleHandleW(L"dxgidebug.dll");
 	fPtr DXGIGetDebugInterface = (fPtr)GetProcAddress(hDll, "DXGIGetDebugInterface");
 
@@ -52,11 +52,11 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 	//////////////////////////////////////
 	// 初期化を行うコードを書くのはここまで！！！
 	//////////////////////////////////////
-
 	// ここからゲームループ。
 	while (DispatchWindowMessage())
 	{
-		if (g_pad[0]->IsTrigger(enButtonA)) {
+		if (g_pad[0]->IsTrigger(enButtonA))
+		{
 			g_pad[0]->SetVibration(/*durationSec=*/0.5f, /*normalizedPower=*/1.0f);
 		}
 

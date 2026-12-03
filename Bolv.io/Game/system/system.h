@@ -11,16 +11,22 @@ extern HWND g_hWnd;
 extern bool g_isCursorVisible;
 
 // ゲームの初期化。
-void InitGame(
-    HINSTANCE hInstance,
-    HINSTANCE hPrevInstance,
-    LPWSTR lpCmdLine,
-    int nCmdShow,
-    const TCHAR* appName
-);
+/// <summary>
+/// プレイに必要なオブジェクトを生成する。
+/// </summary>
+void InitGame(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, int nCmdShow, const TCHAR* appName);
 
 // ウィンドウメッセージをディスパッチ。
 // falseが返ってきたらゲーム終了。
+/// <summary>
+/// ウィンドウメッセージをゲームへ渡す。
+/// </summary>
 bool DispatchWindowMessage();
+/// <summary>
+/// ウィンドウとフルスクリーンを切り替える。
+/// </summary>
 bool SetGameFullscreen(bool fullscreen);
+/// <summary>
+/// 現在フルスクリーンか判定する。
+/// </summary>
 bool IsGameFullscreen();

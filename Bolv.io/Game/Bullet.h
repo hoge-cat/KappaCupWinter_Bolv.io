@@ -1,128 +1,87 @@
 #pragma once
 
-
+/// <summary>
+/// プレイヤーの弾の移動・命中・貫通力を管理する。
+/// </summary>
 class Bullet : public IGameObject
 {
 public:
+	/// <summary>
+	/// 初期化する。
+	/// </summary>
+	bool Start();
 
-    bool Start();
+	/// <summary>
+	/// 毎フレームの処理を更新する。
+	/// </summary>
+	void Update();
 
-    void Update();
+	/// <summary>
+	/// 画面へ描画する。
+	/// </summary>
+	void Render(RenderContext& rc);
 
-    void Render(
-        RenderContext& rc
-    );
+	// 初期化
+	/// <summary>
+	/// 初期状態を設定する。
+	/// </summary>
+	/// <param name="position">弾の生成座標。</param>
+	/// <param name="direction">弾の進行方向。</param>
+	/// <param name="damage">戦車・図形へ与えるダメージ。</param>
+	/// <param name="speed">1秒あたりの移動速度。</param>
+	/// <param name="penetration">弾の耐久力。ゲーム内部では100倍の単位で扱う。</param>
+	/// <param name="collisionDamage">敵弾へ与える衝突ダメージ。貫通力と同じ単位。</param>
+	/// <param name="levelScale">レベルと砲身による弾の拡大率。</param>
+	void Init(const Vector3& position, const Vector3& direction, float damage, float speed, float penetration,
+	          float collisionDamage, float levelScale);
 
+	// Renderer用
+	/// <summary>
+	/// 座標を取得する。
+	/// </summary>
+	const Vector3& GetPosition() const
+	{
+		return m_position;
+	}
 
-    // ============================================
-    // 初期化
-    // ============================================
-
-    void Init(
-        const Vector3& position,
-        const Vector3& direction,
-        float damage,
-        float speed,
-        float penetration,
-        float collisionDamage,
-        float levelScale
-    );
-
-
-    // ============================================
-    // Renderer用
-    // ============================================
-
-    const Vector3& GetPosition() const
-    {
-        return
-            m_position;
-    }
-
-
-    float GetLevelScale() const
-    {
-        return
-            m_levelScale;
-    }
-
+	/// <summary>
+	/// レベルに応じた拡大率を取得する。
+	/// </summary>
+	float GetLevelScale() const
+	{
+		return m_levelScale;
+	}
 
 private:
+	// Position
+	Vector3 m_position = Vector3::Zero;
 
-    // ============================================
-    // Position
-    // ============================================
+	// Direction
+	Vector3 m_direction = Vector3(0.0f, 0.0f, 1.0f);
 
-    Vector3 m_position =
-        Vector3::Zero;
+	// Movement
+	float m_speed = 500.0f;
 
+	float m_remainingTime = 3.0f;
 
-    // ============================================
-    // Direction
-    // ============================================
+	// Level Scale
+	float m_levelScale = 1.0f;
 
-    Vector3 m_direction =
-        Vector3(
-            0.0f,
-            0.0f,
-            1.0f
-        );
+	float m_radius = 6.0f;
 
+	// Bullet Damage
+	float m_damage = 7;
 
-    // ============================================
-    // Movement
-    // ============================================
+	// Bullet Penetration
+	// Bolv.io内部では100倍スケールを使用。
+	// 倍率補正や弾同士の接触で生じる端数も保持する。
+	// 0pt = 200
+	// 1pt = 350
+	// これはDiep.ioの
+	// 2.0 / 3.5 / 5.0 ...
+	// を100倍したもの。
+	float m_penetration = 200;
 
-    float m_speed =
-        500.0f;
-
-
-    float m_remainingTime =
-        3.0f;
-
-
-    // ============================================
-    // Level Scale
-    // ============================================
-
-    float m_levelScale =
-        1.0f;
-
-
-    float m_radius =
-        6.0f;
-
-
-    // ============================================
-    // Bullet Damage
-    // ============================================
-
-    float m_damage =
-        7;
-
-
-    // ============================================
-    // Bullet Penetration
-    //
-    // Bolv.io内部では100倍スケールを使用。
-    // 倍率補正や弾同士の接触で生じる端数も保持する。
-    //
-    // 0pt = 200
-    // 1pt = 350
-    //
-    // これはDiep.ioの
-    // 2.0 / 3.5 / 5.0 ...
-    // を100倍したもの。
-    // ============================================
-
-    float m_penetration =
-        200;
-
-
-    // ============================================
-    // Bullet vs Bullet
-    // ============================================
-
-    float m_collisionDamage =
-        100;
+	// Bullet vs Bullet
+	float m_collisionDamage = 100;
 };
