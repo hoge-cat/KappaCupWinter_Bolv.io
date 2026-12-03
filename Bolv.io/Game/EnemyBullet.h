@@ -10,11 +10,12 @@ public:
 
     bool Start();
 
-    // ボス弾も既存の相殺・被弾処理を使い、寿命と移動だけを切り替える。
-    void ConfigureBossProjectile(bool trap, const Vector3& direction)
+    // ボス弾も既存の相殺・被弾処理を使い、寿命・移動・図形との接触を切り替える。
+    void ConfigureBossProjectile(bool trap, const Vector3& direction, bool ignoreShapes = false)
     {
         m_bossProjectile = true;
         m_bossTrap = trap;
+        m_ignoreShapes = ignoreShapes;
         m_remainingTime = trap ? 8.0f : 4.0f;
         // 通常敵弾の水平移動は変えず、ボス砲塔だけ高さを含む狙い撃ちに対応する。
         m_direction = direction;
@@ -130,6 +131,7 @@ private:
 
     bool m_bossProjectile = false;
     bool m_bossTrap = false;
+    bool m_ignoreShapes = false;
     Vector3 m_position =
         Vector3::Zero;
 
