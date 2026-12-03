@@ -79,6 +79,8 @@ namespace BolvUI
 			return L"トラッパー";
 		case PlayerEvolution::Smasher:
 			return L"スマッシャー";
+		case PlayerEvolution::Destroyer:
+			return L"デストロイヤー";
 		case PlayerEvolution::Sprayer:
 			return L"スプレイヤー";
 		default:

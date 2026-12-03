@@ -5,6 +5,7 @@
 #include "system/system.h"
 #include "Player.h"
 #include "PlayerUpgradeUI.h"
+#include "PlayerEvolutionUI.h"
 #include "AudioManager.h"
 
 #include <cmath>
@@ -60,29 +61,8 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		return;
 	}
 
-	// マウス位置取得
-	POINT mousePosition;
-
-	GetCursorPos(&mousePosition);
-
-	ScreenToClient(g_hWnd, &mousePosition);
-
-	RECT clientRect;
-
-	GetClientRect(g_hWnd, &clientRect);
-
-	const float width = static_cast<float>(clientRect.right - clientRect.left);
-
-	const float height = static_cast<float>(clientRect.bottom - clientRect.top);
-
-	const float mouseX = static_cast<float>(mousePosition.x) - width * 0.5f;
-
-	const float mouseY = height * 0.5f - static_cast<float>(mousePosition.y);
-
-	// 進化UI上では射撃しない
-	const bool mouseOnEvolutionUI = mouseX >= 300.0f && mouseX <= 630.0f && mouseY <= -190.0f && mouseY >= -520.0f;
-
-	if (mouseOnEvolutionUI)
+	// 進化カード・保留ボタンの表示位置と共通の判定を使う。
+	if (PlayerEvolutionUI::PointerBlocksShooting())
 	{
 		m_remainingTime = std::fmax(0.0f, m_remainingTime);
 		m_hunterSecondShotPending = false;
