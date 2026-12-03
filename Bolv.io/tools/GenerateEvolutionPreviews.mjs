@@ -1,0 +1,197 @@
+// ゲームと同じTKMを真上から投影し、進化カード用の透過DDSを生成する。
+// 実行: node Bolv.io/tools/GenerateEvolutionPreviews.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const game = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../Game');
+const output = path.join(game, 'Assets/sprite/evolution');
+const size = 512, finalSize = 256;
+const cache = new Map();
+const source = name => fs.readFileSync(path.join(game, name), 'utf8');
+const number = (file, name) => {
+	const match = source(file).match(new RegExp(name + '\\s*=\\s*([0-9.]+)f'));
+	if (!match)
+		throw new Error('寸法が見つからない: ' + name);
+	return Number(match[1]);
+};
+
+// TkmFile.cppと同じ順序で、材質名・頂点・1始まりの三角形インデックスを読む。
+function loadModel(name)
+{
+	if (cache.has(name))
+		return cache.get(name);
+	const data = fs.readFileSync(path.join(game, 'Assets/modelData/tank', name + '.tkm'));
+	let offset = 4;
+	const meshes = [];
+	for (let part = 0; part < data.readUInt16LE(2); ++part)
+	{
+		const materials = data.readUInt32LE(offset), count = data.readUInt32LE(offset + 4);
+		const indexSize = data[offset + 8];
+		offset += 12;
+		if (indexSize !== 2 && indexSize !== 4)
+			throw new Error('未対応のインデックス');
+		for (let material = 0; material < materials; ++material)
+			for (let texture = 0; texture < 5; ++texture)
+			{
+				const length = data.readUInt32LE(offset);
+				offset += 4 + (length ? length + 1 : 0);
+			}
+		const vertices = [];
+		for (let i = 0; i < count; ++i, offset += 56)
+			vertices.push([ 0, 4, 8 ].map(component => data.readFloatLE(offset + component)));
+		const faces = [];
+		for (let material = 0; material < materials; ++material)
+		{
+			const triangles = data.readUInt32LE(offset);
+			offset += 4;
+			for (let i = 0; i < triangles; ++i)
+			{
+				const face = [];
+				for (let j = 0; j < 3; ++j, offset += indexSize)
+				{
+					const index = (indexSize === 2 ? data.readUInt16LE(offset) : data.readUInt32LE(offset)) - 1;
+					if (!vertices[index])
+						throw new Error('頂点番号が範囲外: ' + name);
+					face.push(index);
+				}
+				faces.push(face);
+			}
+		}
+		meshes.push({vertices, faces});
+	}
+	if (offset !== data.length)
+		throw new Error('TKMの読み取りサイズ不一致: ' + name);
+	cache.set(name, meshes);
+	return meshes;
+}
+
+const largeWidth = number('SprayerShotPattern.h', 'LARGE_BARREL_WIDTH');
+const largeLength = number('SprayerShotPattern.h', 'LARGE_BARREL_LENGTH');
+const barrel = (angle = 0, side = 0, width = 1, length = 1, model = 'TankBarrel', forward = 0) =>
+    ({angle, side, width, length, model, forward});
+const models = {
+	Basic : [ barrel() ],
+	Twin : [ barrel(0, -11), barrel(0, 11) ],
+	Sniper : [ barrel(0, 0, number('TankVisualSniper.cpp', 'SNIPER_BARREL_WIDTH_SCALE'),
+		              number('TankVisualSniper.cpp', 'SNIPER_BARREL_LENGTH_SCALE')) ],
+	MachineGun : [ barrel(0, 0, largeWidth, largeLength, 'TankMachineGunBarrel') ],
+	FlankGuard : [ barrel(), barrel(180) ],
+	TripleShot : [ barrel(), barrel(-35), barrel(35) ],
+	QuadTank : [ 0, 90, 180, 270 ].map(angle => barrel(angle)),
+	TwinFlank : [ barrel(0, -11), barrel(0, 11), barrel(180, -11), barrel(180, 11) ],
+	Assassin : [ barrel(0, 0, number('TankVisualAssassin.cpp', 'ASSASSIN_BARREL_WIDTH_SCALE'),
+		                number('TankVisualAssassin.cpp', 'ASSASSIN_BARREL_LENGTH_SCALE')) ],
+	Hunter : [ barrel(0, 0, 1.18, 1.02), barrel(0, 0, .72, 1.18) ],
+	Trapper : [ barrel(0, 0, 1.25, .95, 'TankTrapperBarrel', 2) ],
+	Smasher : [],
+	Sprayer : [
+		barrel(0, 0, largeWidth, largeLength, 'TankMachineGunBarrel'),
+		barrel(0, 0, number('SprayerShotPattern.h', 'SMALL_BARREL_WIDTH'),
+		       number('SprayerShotPattern.h', 'SMALL_BARREL_LENGTH'))
+	],
+	Destroyer : [ barrel(0, 0, number('TankStatsFormula.h', 'DESTROYER_BARREL_WIDTH')) ],
+};
+
+function render(name, barrels)
+{
+	const pixels = Buffer.alloc(size * size * 4), depth = new Float32Array(size * size).fill(-Infinity);
+	const edge = (a, b, x, y) => (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+
+	function draw(model, color, transform, sphere = false)
+	{
+		for (const mesh of loadModel(model))
+		{
+			const vertices = mesh.vertices.map(transform).map(([ x, y, z ]) => {
+				// Z-upモデルを真上から見る。全候補を同じ縮尺で少し右へ傾ける。
+				return [ size / 2 + (x * .342 + y * .940) * 3.0, size / 2 + (x * .940 - y * .342) * 3.0, z ];
+			});
+			for (const face of mesh.faces)
+			{
+				const [a, b, c] = face.map(index => vertices[index]);
+				const area = edge(a, b, c[0], c[1]);
+				if (Math.abs(area) < .00001)
+					continue;
+				for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1])));
+				     y <= Math.min(size - 1, Math.ceil(Math.max(a[1], b[1], c[1]))); ++y)
+					for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0])));
+					     x <= Math.min(size - 1, Math.ceil(Math.max(a[0], b[0], c[0]))); ++x)
+					{
+						const u = edge(b, c, x + .5, y + .5) / area, v = edge(c, a, x + .5, y + .5) / area,
+						      w = 1 - u - v;
+						if (Math.min(u, v, w) < -.00001)
+							continue;
+						const z = u * a[2] + v * b[2] + w * c[2], index = y * size + x;
+						if (z < depth[index])
+							continue;
+						depth[index] = z;
+						const light = sphere ? .73 + .27 * Math.max(0, Math.min(1, z / 30 + (size / 2 - x) / size * .4))
+						                     : .82 + .18 * Math.max(0, Math.min(1, z / 16));
+						pixels.set([...color.map(channel => Math.round(channel * light)), 255 ], index * 4);
+					}
+			}
+		}
+	}
+
+	const identity = vertex => vertex;
+	if (name === 'Smasher')
+		draw('TankSmasherShell', [ 90, 94, 96 ], identity);
+	for (const part of barrels)
+	{
+		const angle = part.angle * Math.PI / 180, cosine = Math.cos(angle), sine = Math.sin(angle);
+		draw(part.model, [ 165, 168, 170 ], ([ x, y, z ]) => {
+			x *= part.width;
+			y = y * part.length + part.forward;
+			return [ x * cosine + y * sine + part.side, y * cosine - x * sine, z * part.width ];
+		});
+	}
+	draw('TankBody', [ 0, 187, 225 ], identity, true);
+	// 背景色が変わっても輪郭が読めるよう、透過領域との境界だけに縁取りする。
+	const outlined = Buffer.from(pixels);
+	for (let y = 4; y < size - 4; ++y)
+		for (let x = 4; x < size - 4; ++x)
+		{
+			const index = (y * size + x) * 4;
+			if (pixels[index + 3])
+				continue;
+			let nearby = false;
+			for (let dy = -3; dy <= 3 && !nearby; ++dy)
+				for (let dx = -3; dx <= 3; ++dx)
+					if (dx * dx + dy * dy <= 9 && pixels[((y + dy) * size + x + dx) * 4 + 3])
+					{
+						nearby = true;
+						break;
+					}
+			if (nearby)
+				outlined.set([ 68, 75, 78, 255 ], index);
+		}
+	const result = Buffer.alloc(128 + finalSize * finalSize * 4);
+	result.write('DDS ');
+	for (const [offset, value] of [[ 4, 124 ], [ 8, 0x100f ], [ 12, finalSize ], [ 16, finalSize ],
+	                               [ 20, finalSize * 4 ], [ 76, 32 ], [ 80, 0x41 ], [ 88, 32 ], [ 92, 255 ],
+	                               [ 96, 65280 ], [ 100, 16711680 ], [ 104, 4278190080 ], [ 108, 4096 ]])
+		result.writeUInt32LE(value >>> 0, offset);
+	for (let y = 0; y < finalSize; ++y)
+		for (let x = 0; x < finalSize; ++x)
+		{
+			const sum = [ 0, 0, 0, 0 ];
+			for (let dy = 0; dy < 2; ++dy)
+				for (let dx = 0; dx < 2; ++dx)
+				{
+					const index = ((y * 2 + dy) * size + x * 2 + dx) * 4;
+					for (let channel = 0; channel < 3; ++channel)
+						sum[channel] += outlined[index + channel] * outlined[index + 3] / 255;
+					sum[3] += outlined[index + 3];
+				}
+			const alpha = sum[3] / 4, index = 128 + (y * finalSize + x) * 4;
+			result.set(
+			    [...sum.slice(0, 3).map(channel => alpha ? Math.round(channel * 255 / sum[3]) : 0), Math.round(alpha) ],
+			    index);
+		}
+	fs.writeFileSync(path.join(output, name + '.dds'), result);
+}
+
+fs.mkdirSync(output, {recursive : true});
+for (const [name, barrels] of Object.entries(models))
+	render(name, barrels);
+console.log(Object.keys(models).length + '種類の戦車上面プレビューを生成しました。');

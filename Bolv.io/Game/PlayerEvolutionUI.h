@@ -2,108 +2,60 @@
 
 class Player;
 
-// Player進化UI
-// 現在選択可能な進化先を
-// PlayerEvolutionから取得して一覧表示する。
-// Level15 / Level30等をUI側で直接判断しない。
-// 進化条件はPlayerEvolution側へ集約する。
 /// <summary>
-/// 進化候補の表示と選択を処理する。
+/// 進化候補のカード表示・クリック選択・保留を処理する。
+/// 進化条件はPlayerEvolutionへ問い合わせる。
 /// </summary>
 class PlayerEvolutionUI : public IGameObject
 {
 public:
-	/// <summary>
-	/// 初期化する。
-	/// </summary>
+	/// <summary>進化カードと戦車の上面プレビューを初期化する。</summary>
 	bool Start();
-
-	/// <summary>
-	/// 毎フレームの処理を更新する。
-	/// </summary>
+	/// <summary>候補の表示と入力を更新する。</summary>
 	void Update();
+	/// <summary>カードを描画する。</summary>
+	void Render(RenderContext& rc);
 
-	/// <summary>
-	/// ポーズ解除時の入力状態を初期化する。
-	/// </summary>
+	/// <summary>ポーズ解除時にクリックの持ち越しを防ぐ。</summary>
 	void ResetInputAfterPause()
 	{
 		m_leftMousePressed = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
 	}
 
-	/// <summary>
-	/// 画面へ描画する。
-	/// </summary>
-	void Render(RenderContext& rc);
+	/// <summary>進化UIの上にポインターがある間は戦車の射撃を止める。</summary>
+	static bool PointerBlocksShooting();
 
 private:
-	// 表示可能な最大候補数
-	// 今後進化先が増えても対応しやすいよう
-	// 少し余裕を持たせる。
 	static const int MAX_OPTION_COUNT = 8;
+	static const int PREVIEW_COUNT = 14;
+	static constexpr float CARD_SIZE = 140.0f;
+	static constexpr float CARD_SPACING = 154.0f;
 
-	// UI位置
-	static constexpr float OPTION_X = 330.0f;
+	/// <summary>操作可能なゲーム状態か確認する。</summary>
+	bool CanAcceptInput() const;
+	/// <summary>2列に配置したカードの中心を求める。</summary>
+	Vector3 OptionCenter(int index) const;
+	/// <summary>カードの行数に合わせて保留ボタンの位置を求める。</summary>
+	Vector3 IgnoreCenter() const;
+	/// <summary>クライアント座標をUI座標へ変換し、矩形内か判定する。</summary>
+	bool IsMouseOver(const Vector3& center, float width, float height) const;
+	/// <summary>現在表示中のカードまたは保留ボタンの上か判定する。</summary>
+	bool IsMouseOverControls() const;
+	/// <summary>候補名・上面画像・色を更新する。</summary>
+	void UpdateCards();
+	/// <summary>有効なカードへの進化、または進化の保留を実行する。</summary>
+	void HandleSelection();
 
-	static constexpr float OPTION_START_Y = -225.0f;
-
-	static constexpr float OPTION_INTERVAL_Y = 36.0f;
-
-private:
-	// 現在の候補をUIへ反映
-	/// <summary>
-	/// 選択肢の表示文字を更新する。
-	/// </summary>
-	void UpdateOptionTexts();
-
-	/// <summary>
-	/// 選択肢の中心位置を求める。
-	/// </summary>
-	Vector3 OptionCenter(int index) const
-	{
-		return Vector3(-830.0f + (index % 2) * 180.0f, 420.0f - (index / 2) * 104.0f, 0.0f);
-	}
-
+	Player* m_player = nullptr;
+	FontRender m_titleFontRender;
+	FontRender m_optionFontRender[MAX_OPTION_COUNT];
+	FontRender m_ignoreFontRender;
 	SpriteRender m_cardBackground[MAX_OPTION_COUNT];
 	SpriteRender m_cardFill[MAX_OPTION_COUNT];
-
-	// Hover色更新
-	/// <summary>
-	/// マウス位置に応じて項目の色を更新する。
-	/// </summary>
-	void UpdateHoverColors();
-
-	// クリック処理
-	/// <summary>
-	/// 進化候補の選択を処理する。
-	/// </summary>
-	void HandleEvolutionSelection();
-
-	// TankClass → 表示名
-	/// <summary>
-	/// 戦車名を取得する。
-	/// </summary>
-	const wchar_t* GetTankClassName(int optionIndex) const;
-
-	// マウスが選択肢上にあるか
-	/// <summary>
-	/// マウスが選択肢の上にあるか判定する。
-	/// </summary>
-	bool IsMouseOverOption(int optionIndex) const;
-
-private:
-	// Player
-	Player* m_player = nullptr;
-
-	// Title
-	FontRender m_titleFontRender;
-
-	// Options
-	FontRender m_optionFontRender[MAX_OPTION_COUNT];
-
-	// 現在表示中の候補数
+	SpriteRender m_cardShade[MAX_OPTION_COUNT];
+	SpriteRender m_tankPreview[PREVIEW_COUNT];
+	SpriteRender m_ignoreBorder;
+	SpriteRender m_ignoreFill;
 	int m_optionCount = 0;
-
-	// Mouse
 	bool m_leftMousePressed = false;
 };

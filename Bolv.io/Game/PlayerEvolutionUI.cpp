@@ -1,370 +1,207 @@
 ﻿#include "stdafx.h"
 #include "PlayerEvolutionUI.h"
-
 #include "Player.h"
+#include "Game.h"
 #include "AudioManager.h"
-#include "system/system.h"
 #include "InGameUI.h"
+#include "system/system.h"
+#include <cmath>
 
-// Start
+namespace
+{
+	// 参考画像と同じ順序。段が変わっても位置ごとの色を維持する。
+	const Vector4 CARD_COLORS[] = {{0.59f, 0.96f, 0.95f, 1}, {0.69f, 0.97f, 0.48f, 1}, {0.98f, 0.56f, 0.57f, 1},
+	                               {1.00f, 0.88f, 0.48f, 1}, {0.58f, 0.70f, 0.97f, 1}, {0.78f, 0.58f, 0.96f, 1},
+	                               {0.96f, 0.63f, 0.83f, 1}, {0.59f, 0.96f, 0.95f, 1}};
+	// TankClassの列挙順と対応。モデルから生成した上面画像を使用する。
+	const char* PREVIEW_FILES[] = {"Assets/sprite/evolution/Basic.dds",      "Assets/sprite/evolution/Twin.dds",
+	                               "Assets/sprite/evolution/Sniper.dds",     "Assets/sprite/evolution/MachineGun.dds",
+	                               "Assets/sprite/evolution/FlankGuard.dds", "Assets/sprite/evolution/TripleShot.dds",
+	                               "Assets/sprite/evolution/QuadTank.dds",   "Assets/sprite/evolution/TwinFlank.dds",
+	                               "Assets/sprite/evolution/Assassin.dds",   "Assets/sprite/evolution/Hunter.dds",
+	                               "Assets/sprite/evolution/Trapper.dds",    "Assets/sprite/evolution/Smasher.dds",
+	                               "Assets/sprite/evolution/Sprayer.dds",    "Assets/sprite/evolution/Destroyer.dds"};
+	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::Destroyer + 1,
+	              "進化先を追加したらプレビューも登録してください。");
+}
+
+Vector3 PlayerEvolutionUI::OptionCenter(int index) const
+{
+	return Vector3(-854.0f + (index % 2) * CARD_SPACING, 315.0f - (index / 2) * CARD_SPACING, 0);
+}
+
+Vector3 PlayerEvolutionUI::IgnoreCenter() const
+{
+	const int rows = (m_optionCount + 1) / 2;
+	return Vector3(-777.0f, 315.0f - (rows - 1) * CARD_SPACING - 101.0f, 0);
+}
+
 bool PlayerEvolutionUI::Start()
 {
-	// Player取得
 	m_player = FindGO<Player>("player");
-
-	// Title
-	m_titleFontRender.SetPosition(Vector3(OPTION_X, -180.0f, 0.0f));
-
-	m_titleFontRender.SetScale(1.0f);
-
-	m_titleFontRender.SetColor({1.0f, 1.0f, 1.0f, 1.0f});
-
-	// Options
-	for (int i = 0; i < MAX_OPTION_COUNT; ++i)
-	{
-		const float optionY = OPTION_START_Y - OPTION_INTERVAL_Y * static_cast<float>(i);
-
-		m_optionFontRender[i].SetPosition(Vector3(OPTION_X, optionY, 0.0f));
-
-		m_optionFontRender[i].SetScale(0.9f);
-
-		m_optionFontRender[i].SetColor({1.0f, 1.0f, 1.0f, 1.0f});
-
-		m_optionFontRender[i].SetText(L"");
-	}
-
+	BolvUI::Center(m_titleFontRender, L"進化", -777.0f, 420.0f, 0.65f);
 	for (int i = 0; i < MAX_OPTION_COUNT; ++i)
 	{
 		const Vector3 center = OptionCenter(i);
-		BolvUI::Rect(m_cardBackground[i], 164, 92, center.x, center.y, Vector4(0.18f, 0.18f, 0.18f, 0.85f));
-		BolvUI::Rect(m_cardFill[i], 156, 84, center.x, center.y, BolvUI::StatColor(i));
+		BolvUI::Rect(m_cardBackground[i], CARD_SIZE, CARD_SIZE, center.x, center.y, Vector4(.30f, .32f, .33f, 1));
+		BolvUI::Rect(m_cardFill[i], CARD_SIZE - 10, CARD_SIZE - 10, center.x, center.y, CARD_COLORS[i]);
+		BolvUI::Rect(m_cardShade[i], CARD_SIZE - 10, 46, center.x, center.y - 42, Vector4(0, 0, 0, .16f));
 	}
-
+	for (int i = 0; i < PREVIEW_COUNT; ++i)
+		m_tankPreview[i].Init(PREVIEW_FILES[i], 132, 132);
+	BolvUI::Rect(m_ignoreBorder, 126, 40, -777, 0, Vector4(.30f, .32f, .33f, 1));
+	BolvUI::Rect(m_ignoreFill, 116, 30, -777, 0, Vector4(.68f, .69f, .70f, 1));
 	return true;
 }
 
-// Update
+bool PlayerEvolutionUI::CanAcceptInput() const
+{
+	const auto* game = FindGO<Game>("game");
+	return m_player && !m_player->GetHealth().IsDead() && game && game->IsReady() && !game->IsPaused() &&
+	       GetForegroundWindow() == g_hWnd;
+}
+
 void PlayerEvolutionUI::Update()
 {
-	if (m_player == nullptr)
+	const bool pressed = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+	if (!CanAcceptInput() || !m_player->GetEvolution().HasAvailableEvolution())
 	{
-		return;
-	}
-
-	// 左クリック
-	const bool leftMouse = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
-
-	// Evolution
-	PlayerEvolution& evolution = m_player->GetEvolutionMutable();
-
-	// 現在進化できない
-	if (!evolution.HasAvailableEvolution())
-	{
-		// UIを消す
-		m_titleFontRender.SetText(L"");
-
 		m_optionCount = 0;
-
-		for (int i = 0; i < MAX_OPTION_COUNT; ++i)
-		{
-			m_optionFontRender[i].SetText(L"");
-		}
-
-		m_leftMousePressed = leftMouse;
-
+		m_leftMousePressed = pressed;
 		return;
 	}
-
-	// 候補数更新
-	m_optionCount = evolution.GetAvailableEvolutionCount();
-
+	m_optionCount = m_player->GetEvolution().GetAvailableEvolutionCount();
 	if (m_optionCount > MAX_OPTION_COUNT)
-	{
 		m_optionCount = MAX_OPTION_COUNT;
-	}
-
-	// Title
-	m_titleFontRender.SetText(L"進化先を選択（右クリック長押し＋左クリック）");
-	BolvUI::Center(m_titleFontRender, m_titleFontRender.GetText(), -740, 495, 0.42f);
-
-	// 選択肢文字更新
-	UpdateOptionTexts();
-
-	// Hover色
-	UpdateHoverColors();
-
-	// 左クリックした瞬間だけ選択
-	if (leftMouse && !m_leftMousePressed)
-	{
-		HandleEvolutionSelection();
-	}
-
-	m_leftMousePressed = leftMouse;
+	UpdateCards();
+	if (pressed && !m_leftMousePressed)
+		HandleSelection();
+	m_leftMousePressed = pressed;
 }
 
-// UpdateOptionTexts
-void PlayerEvolutionUI::UpdateOptionTexts()
+void PlayerEvolutionUI::UpdateCards()
 {
-	// 全Optionを消す
-	for (int i = 0; i < MAX_OPTION_COUNT; ++i)
-	{
-		m_optionFontRender[i].SetText(L"");
-	}
-
-	// 現在選択可能な候補だけ表示
+	const auto& evolution = m_player->GetEvolution();
 	for (int i = 0; i < m_optionCount; ++i)
 	{
-		m_optionFontRender[i].SetText(GetTankClassName(i));
 		const Vector3 center = OptionCenter(i);
-		BolvUI::Center(m_optionFontRender[i], m_optionFontRender[i].GetText(), center.x, center.y, 0.42f);
-	}
-}
-
-// UpdateHoverColors
-void PlayerEvolutionUI::UpdateHoverColors()
-{
-	const Vector4 normalColor = {1.0f, 1.0f, 1.0f, 1.0f};
-
-	const Vector4 hoverColor = {1.0f, 1.0f, 0.0f, 1.0f};
-
-	// 全部通常色へ戻す
-	for (int i = 0; i < MAX_OPTION_COUNT; ++i)
-	{
-		m_optionFontRender[i].SetColor(normalColor);
-		m_cardFill[i].SetMulColor(BolvUI::StatColor(i));
-	}
-
-	// Hover中だけ色変更
-	for (int i = 0; i < m_optionCount; ++i)
-	{
-		if (!IsMouseOverOption(i))
+		const auto tankClass = evolution.GetAvailableEvolution(i);
+		const wchar_t* name = BolvUI::TankName(tankClass);
+		// 長い日本語名もカードの内側へ収める。
+		const Vector2 measured = g_graphicsEngine->GetFontEngine().MeasureText(name);
+		const float scale = std::fmin(0.39f, (CARD_SIZE - 18) / std::fmax(1.0f, measured.x));
+		BolvUI::Center(m_optionFontRender[i], name, center.x, center.y - 45, scale);
+		const bool hover = IsMouseOver(center, CARD_SIZE, CARD_SIZE);
+		Vector4 color = CARD_COLORS[i];
+		if (hover)
 		{
-			continue;
+			color.x = std::fmin(1.0f, color.x * 1.08f);
+			color.y = std::fmin(1.0f, color.y * 1.08f);
+			color.z = std::fmin(1.0f, color.z * 1.08f);
 		}
-
-		m_optionFontRender[i].SetColor(hoverColor);
-		m_cardFill[i].SetMulColor(Vector4(0.20f, 0.72f, 0.90f, 1.0f));
-
-		break;
+		m_cardFill[i].SetMulColor(color);
+		m_cardBackground[i].SetMulColor(hover ? Vector4(.15f, .22f, .26f, 1) : Vector4(.30f, .32f, .33f, 1));
+		const int preview = static_cast<int>(tankClass);
+		if (preview >= 0 && preview < PREVIEW_COUNT)
+		{
+			m_tankPreview[preview].SetPosition(center + Vector3(0, 9, 0));
+			m_tankPreview[preview].Update();
+		}
 	}
+	const Vector3 ignore = IgnoreCenter();
+	m_ignoreBorder.SetPosition(ignore);
+	m_ignoreBorder.Update();
+	m_ignoreFill.SetPosition(ignore);
+	m_ignoreFill.SetMulColor(IsMouseOver(ignore, 126, 40) ? Vector4(.80f, .81f, .82f, 1)
+	                                                      : Vector4(.68f, .69f, .70f, 1));
+	m_ignoreFill.Update();
+	BolvUI::Center(m_ignoreFontRender, L"無視する", ignore.x, ignore.y, .38f);
 }
 
-// HandleEvolutionSelection
-void PlayerEvolutionUI::HandleEvolutionSelection()
+void PlayerEvolutionUI::HandleSelection()
 {
-	if (m_player == nullptr)
+	auto& evolution = m_player->GetEvolutionMutable();
+	if (IsMouseOver(IgnoreCenter(), 126, 40))
 	{
+		// 既存の保留処理を使う。次のレベルで再び候補を表示できる。
+		evolution.SkipEvolution();
+		if (auto* audio = FindGO<AudioManager>("audioManager"))
+			audio->PlaySelectSE();
+		m_player->ResetInputAfterPause();
+		m_optionCount = 0;
 		return;
 	}
-
-	PlayerEvolution& evolution = m_player->GetEvolutionMutable();
-
-	// Hover中候補を探す
 	for (int i = 0; i < m_optionCount; ++i)
 	{
-		if (!IsMouseOverOption(i))
-		{
+		if (!IsMouseOver(OptionCenter(i), CARD_SIZE, CARD_SIZE))
 			continue;
-		}
-
-		// TankClass取得
-		const PlayerEvolution::TankClass tankClass = evolution.GetAvailableEvolution(i);
-
-		// 進化
-		if (evolution.EvolveTo(tankClass))
+		if (evolution.EvolveTo(evolution.GetAvailableEvolution(i)))
 		{
 			if (auto* audio = FindGO<AudioManager>("audioManager"))
 			{
 				audio->PlaySelectSE();
 				audio->PlayEvolveSE(true);
 			}
-
-			OutputDebugStringA("Player evolved.\n");
+			// 選択したクリックを進化後の射撃へ持ち越さない。
+			m_player->ResetInputAfterPause();
+			m_optionCount = 0;
 		}
-
 		return;
 	}
 }
 
-// GetTankClassName
-const wchar_t* PlayerEvolutionUI::GetTankClassName(int optionIndex) const
-{
-	if (m_player == nullptr)
-	{
-		return L"";
-	}
-
-	const PlayerEvolution& evolution = m_player->GetEvolution();
-
-	const PlayerEvolution::TankClass tankClass = evolution.GetAvailableEvolution(optionIndex);
-
-	// Basic
-	if (tankClass == PlayerEvolution::Basic)
-	{
-		return L"基本戦車";
-	}
-
-	// Twin
-	if (tankClass == PlayerEvolution::Twin)
-	{
-		return L"ツイン";
-	}
-
-	// Triple Shot
-	if (tankClass == PlayerEvolution::TripleShot)
-	{
-		return L"トリプルショット";
-	}
-
-	// Quad Tank
-	if (tankClass == PlayerEvolution::QuadTank)
-	{
-		return L"クアッドタンク";
-	}
-
-	// Twin Flank
-	if (tankClass == PlayerEvolution::TwinFlank)
-	{
-		return L"ツインフランク";
-	}
-
-	// Sniper
-	if (tankClass == PlayerEvolution::Sniper)
-	{
-		return L"スナイパー";
-	}
-
-	// Assassin
-	if (tankClass == PlayerEvolution::Assassin)
-	{
-		return L"アサシン";
-	}
-
-	// Hunter
-	if (tankClass == PlayerEvolution::Hunter)
-	{
-		return L"ハンター";
-	}
-
-	// Trapper
-	if (tankClass == PlayerEvolution::Trapper)
-	{
-		return L"トラッパー";
-	}
-
-	// Machine Gun
-	if (tankClass == PlayerEvolution::MachineGun)
-	{
-		return L"マシンガン";
-	}
-
-	// Flank Guard
-	if (tankClass == PlayerEvolution::FlankGuard)
-	{
-		return L"フランクガード";
-	}
-
-	// Smasher
-	if (tankClass == PlayerEvolution::Smasher)
-	{
-		return L"スマッシャー";
-	}
-
-	// Sprayer
-	if (tankClass == PlayerEvolution::Sprayer)
-	{
-		return L"スプレイヤー";
-	}
-
-	return L"";
-}
-
-// Render
 void PlayerEvolutionUI::Render(RenderContext& rc)
 {
-	if (m_player == nullptr)
-	{
+	if (!m_player || m_player->GetHealth().IsDead() || !m_player->GetEvolution().HasAvailableEvolution() ||
+	    !m_optionCount)
 		return;
-	}
-
-	const PlayerEvolution& evolution = m_player->GetEvolution();
-
-	// 候補なし
-	if (!evolution.HasAvailableEvolution())
-	{
-		return;
-	}
-
-	// Title
-	if (m_player->GetHealth().IsDead())
-	{
-		return;
-	}
+	m_titleFontRender.Draw(rc);
 	for (int i = 0; i < m_optionCount; ++i)
 	{
 		m_cardBackground[i].Draw(rc);
 		m_cardFill[i].Draw(rc);
-	}
-
-	m_titleFontRender.Draw(rc);
-
-	// Options
-	for (int i = 0; i < m_optionCount; ++i)
-	{
+		m_cardShade[i].Draw(rc);
+		const int preview = static_cast<int>(m_player->GetEvolution().GetAvailableEvolution(i));
+		if (preview >= 0 && preview < PREVIEW_COUNT)
+			m_tankPreview[preview].Draw(rc);
 		m_optionFontRender[i].Draw(rc);
 	}
+	m_ignoreBorder.Draw(rc);
+	m_ignoreFill.Draw(rc);
+	m_ignoreFontRender.Draw(rc);
 }
 
-// IsMouseOverOption
-bool PlayerEvolutionUI::IsMouseOverOption(int optionIndex) const
+bool PlayerEvolutionUI::IsMouseOver(const Vector3& center, float width, float height) const
 {
-	// 範囲確認
-	if (optionIndex < 0 || optionIndex >= m_optionCount)
-	{
+	POINT mouse;
+	RECT client;
+	if (!GetCursorPos(&mouse) || !ScreenToClient(g_hWnd, &mouse) || !GetClientRect(g_hWnd, &client) ||
+	    client.right <= client.left || client.bottom <= client.top)
 		return false;
-	}
+	const float x = mouse.x * static_cast<float>(UI_SPACE_WIDTH) / (client.right - client.left) - UI_SPACE_WIDTH * .5f;
+	const float y =
+	    UI_SPACE_HEIGHT * .5f - mouse.y * static_cast<float>(UI_SPACE_HEIGHT) / (client.bottom - client.top);
+	return std::fabs(x - center.x) <= width * .5f && std::fabs(y - center.y) <= height * .5f;
+}
 
-	POINT mousePosition;
-
-	GetCursorPos(&mousePosition);
-
-	ScreenToClient(g_hWnd, &mousePosition);
-
-	RECT clientRect;
-
-	GetClientRect(g_hWnd, &clientRect);
-
-	const float width = static_cast<float>(clientRect.right - clientRect.left);
-
-	const float height = static_cast<float>(clientRect.bottom - clientRect.top);
-
-	if (width <= 0.0f || height <= 0.0f)
-	{
+bool PlayerEvolutionUI::IsMouseOverControls() const
+{
+	if (!CanAcceptInput() || !m_player->GetEvolution().HasAvailableEvolution())
 		return false;
-	}
+	// Updateの実行順に依存しないよう、進化管理から最新の候補数を取得する。
+	int count = m_player->GetEvolution().GetAvailableEvolutionCount();
+	if (count > MAX_OPTION_COUNT)
+		count = MAX_OPTION_COUNT;
+	for (int i = 0; i < count; ++i)
+		if (IsMouseOver(OptionCenter(i), CARD_SIZE, CARD_SIZE))
+			return true;
+	const int rows = (count + 1) / 2;
+	const Vector3 ignore(-777, 315 - (rows - 1) * CARD_SPACING - 101, 0);
+	return count > 0 && IsMouseOver(ignore, 126, 40);
+}
 
-	// 画面中央を(0,0)
-	const float mouseX = static_cast<float>(mousePosition.x) * UI_SPACE_WIDTH / width - UI_SPACE_WIDTH * 0.5f;
-
-	const float mouseY = UI_SPACE_HEIGHT * 0.5f - static_cast<float>(mousePosition.y) * UI_SPACE_HEIGHT / height;
-
-	// 横範囲
-	const float left = OptionCenter(optionIndex).x - 78.0f;
-
-	const float right = OptionCenter(optionIndex).x + 78.0f;
-
-	// 縦位置
-	const float optionY = OptionCenter(optionIndex).y;
-
-	const float top = optionY + 42.0f;
-
-	const float bottom = optionY - 42.0f;
-
-	return mouseX >= left &&
-
-	       mouseX <= right &&
-
-	       mouseY <= top &&
-
-	       mouseY >= bottom;
+bool PlayerEvolutionUI::PointerBlocksShooting()
+{
+	const auto* ui = FindGO<PlayerEvolutionUI>("playerEvolutionUI");
+	return ui && ui->IsMouseOverControls();
 }

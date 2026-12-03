@@ -517,6 +517,20 @@
     <None Include="Assets\sprite\BolvLogo.png" />
     <None Include="Assets\sprite\SettingsGear.dds" />
     <None Include="Assets\sprite\TitleCircle.dds" />
+    <None Include="Assets\sprite\evolution\Assassin.dds" />
+    <None Include="Assets\sprite\evolution\Basic.dds" />
+    <None Include="Assets\sprite\evolution\Destroyer.dds" />
+    <None Include="Assets\sprite\evolution\FlankGuard.dds" />
+    <None Include="Assets\sprite\evolution\Hunter.dds" />
+    <None Include="Assets\sprite\evolution\MachineGun.dds" />
+    <None Include="Assets\sprite\evolution\QuadTank.dds" />
+    <None Include="Assets\sprite\evolution\Smasher.dds" />
+    <None Include="Assets\sprite\evolution\Sniper.dds" />
+    <None Include="Assets\sprite\evolution\Sprayer.dds" />
+    <None Include="Assets\sprite\evolution\Trapper.dds" />
+    <None Include="Assets\sprite\evolution\TripleShot.dds" />
+    <None Include="Assets\sprite\evolution\Twin.dds" />
+    <None Include="Assets\sprite\evolution\TwinFlank.dds" />
     <None Include="Assets\sprite\White.DDS" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
