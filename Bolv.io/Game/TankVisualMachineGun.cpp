@@ -1,14 +1,14 @@
 #include "stdafx.h"
 #include "TankVisual.h"
+#include "SprayerShotPattern.h"
 
 // UpdateMachineGun
 void TankVisual::UpdateMachineGun()
 {
-	// 3ds Max側ですでに
-	// Machine Gun用の台形砲身になっているため、
-	// ここではレベル倍率だけ適用する。
-
-	const Vector3 machineGunScale(m_levelScale, m_levelScale, m_levelScale);
+	// Sprayerの外側砲身と同じ寸法を使う。
+	const Vector3 machineGunScale(m_levelScale * SprayerShotPattern::LARGE_BARREL_WIDTH,
+	                              m_levelScale * SprayerShotPattern::LARGE_BARREL_WIDTH,
+	                              m_levelScale * SprayerShotPattern::LARGE_BARREL_LENGTH);
 
 	m_machineGunBarrelRender.SetScale(machineGunScale);
 }

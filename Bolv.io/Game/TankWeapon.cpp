@@ -40,6 +40,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	}
 
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
+	m_sprayerPattern.Advance(deltaTime);
 
 	// リロード
 	// 冷却中だけ時間を進め、発射可能になったフレームの超過分を残す。
@@ -128,12 +129,6 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		return;
 	}
 
-	// リロード中
-	if (m_remainingTime > 0.0f)
-	{
-		return;
-	}
-
 	// 照準方向確認
 	const float lengthSquared =
 	    aimDirection.x * aimDirection.x + aimDirection.y * aimDirection.y + aimDirection.z * aimDirection.z;
@@ -152,6 +147,21 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	if (player != nullptr)
 	{
 		tankClass = player->GetEvolution().GetCurrentClass();
+	}
+
+	// Sprayerは大小の砲身に独立した発射間隔を持つ。
+	if (tankClass == PlayerEvolution::Sprayer)
+	{
+		const int reloadLevel = player->GetStats().GetLevel(PlayerStats::Reload);
+		FireSprayer(playerPosition, aimDirection, reloadLevel);
+		return;
+	}
+	m_sprayerPattern.Reset();
+
+	// それ以外の戦車は従来の共通リロードを使う。
+	if (m_remainingTime > 0.0f)
+	{
+		return;
 	}
 
 	// Smasher
@@ -321,7 +331,8 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 
 // Fire
 void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection, float sideOffset,
-                      float angleOffsetDeg, float bulletSizeMultiplier, float muzzleDistanceMultiplier)
+                      float angleOffsetDeg, float bulletSizeMultiplier, float muzzleDistanceMultiplier,
+                      float shotDamageMultiplier)
 {
 	// 基準射撃方向
 	Vector3 direction = aimDirection;
@@ -443,6 +454,10 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 		}
 	}
 
+	// 砲身ごとの威力補正。通常の戦車では倍率1のまま。
+	damage *= shotDamageMultiplier;
+	collisionDamage *= shotDamageMultiplier;
+
 	// 発射位置
 	Vector3 firePosition = playerPosition;
 
@@ -476,9 +491,14 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 		muzzleDistance *= GetAssassinMuzzleDistanceMultiplier();
 	}
 
-	// Hunter
-	// 1発目・2発目で砲口位置を変える。
-	else if (tankClass == PlayerEvolution::Hunter)
+	else if (tankClass == PlayerEvolution::MachineGun)
+	{
+		// Sprayerの外側砲身と共通の砲口位置を使う。
+		muzzleDistance = 56.0f * SprayerShotPattern::GetMuzzleDistanceMultiplier(false);
+	}
+
+	// Hunter・Sprayerは、大小それぞれの砲身先端から発射する。
+	else if (tankClass == PlayerEvolution::Hunter || tankClass == PlayerEvolution::Sprayer)
 	{
 		muzzleDistance *= muzzleDistanceMultiplier;
 	}
