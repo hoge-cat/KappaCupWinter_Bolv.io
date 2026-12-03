@@ -233,6 +233,12 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		FireMachineGun(playerPosition, aimDirection);
 	}
 
+	// Destroyerは大型弾を正面へ1発だけ発射する。
+	else if (tankClass == PlayerEvolution::Destroyer)
+	{
+		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::DESTROYER_BULLET_SIZE);
+	}
+
 	// Flank Guard
 	else if (tankClass == PlayerEvolution::FlankGuard)
 	{
@@ -273,6 +279,12 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		{
 			reloadInterval =
 			    TankStatsFormula::GetMachineGunReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
+		}
+
+		else if (tankClass == PlayerEvolution::Destroyer)
+		{
+			reloadInterval =
+			    TankStatsFormula::GetDestroyerReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
 		}
 
 		// Sniper
@@ -413,6 +425,13 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 		{
 			damageMultiplier = TankStatsFormula::GetMachineGunBulletDamageMultiplier();
 		}
+		else if (tankClass == PlayerEvolution::Destroyer)
+		{
+			// Basic基準で威力3倍・弾の耐久2倍、弾速0.7倍。
+			damageMultiplier = 3.0f;
+			penetrationMultiplier = 2.0f;
+			speed *= 0.7f;
+		}
 		else if (tankClass == PlayerEvolution::QuadTank)
 		{
 			damageMultiplier = 0.75f;
@@ -495,6 +514,12 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 	{
 		// Sprayerの外側砲身と共通の砲口位置を使う。
 		muzzleDistance = 56.0f * SprayerShotPattern::GetMuzzleDistanceMultiplier(false);
+	}
+
+	else if (tankClass == PlayerEvolution::Destroyer)
+	{
+		// 既存の円柱砲身の先端50に、大型弾の半径を加える。
+		muzzleDistance = 50.0f + 6.0f * TankStatsFormula::DESTROYER_BULLET_SIZE;
 	}
 
 	// Hunter・Sprayerは、大小それぞれの砲身先端から発射する。

@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "TankVisual.h"
+#include "TankStatsFormula.h"
 
 #include <cmath>
 
@@ -363,6 +364,13 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 		UpdateMachineGun();
 	}
 
+	else if (m_tankClass == PlayerEvolution::Destroyer)
+	{
+		// 台形砲身ではなく、一定の太さの大型円柱砲身を使う。
+		const float width = m_levelScale * TankStatsFormula::DESTROYER_BARREL_WIDTH;
+		m_barrelRender1.SetScale(Vector3(width, width, m_levelScale));
+	}
+
 	// Flank Guard
 	else if (m_tankClass == PlayerEvolution::FlankGuard)
 	{
@@ -484,6 +492,12 @@ void TankVisual::Render(RenderContext& rc)
 	{
 		RenderMachineGun(rc);
 
+		return;
+	}
+
+	if (m_tankClass == PlayerEvolution::Destroyer)
+	{
+		m_barrelRender1.Draw(rc);
 		return;
 	}
 

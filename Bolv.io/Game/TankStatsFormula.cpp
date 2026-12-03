@@ -298,3 +298,11 @@ float TankStatsFormula::GetMachineGunBulletDamageMultiplier()
 {
 	return 0.7f;
 }
+
+float TankStatsFormula::GetDestroyerReloadInterval(int reloadLevel)
+{
+	// Wikiの個別表を優先する。Machine Gunの間隔を単純に8倍すると一致しない。
+	// 参考: https://diepio.fandom.com/wiki/Destroyer
+	static const int ticks[] = {60, 55, 51, 46, 42, 39, 35, 32};
+	return ticks[ClampStatLevel(reloadLevel, 7)] * 0.04f;
+}
