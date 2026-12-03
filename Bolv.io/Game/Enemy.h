@@ -37,6 +37,22 @@ public:
 	/// </summary>
 	void Configure(int level, EnemyEvolution::BuildType buildType);
 
+	/// <summary>敵が持っている累計スコアを取得する。</summary>
+	int GetScore() const
+	{
+		return m_score;
+	}
+
+	/// <summary>レベル設定時の基礎スコアに、図形や戦車の撃破報酬を加える。</summary>
+	void AddScore(int amount)
+	{
+		if (amount > 0 && !IsDead())
+			m_score += amount;
+	}
+
+	/// <summary>この敵を倒した場合に得られる経験値・スコアを取得する。</summary>
+	int GetExperienceReward() const;
+
 	// ダメージ
 	/// <summary>
 	/// ダメージを受けてHPを減らす。
@@ -267,6 +283,7 @@ private:
 	Vector3 m_direction = Vector3(0.0f, 0.0f, -1.0f);
 
 	int m_level = 1;
+	int m_score = 0;
 
 	EnemyStats m_stats;
 

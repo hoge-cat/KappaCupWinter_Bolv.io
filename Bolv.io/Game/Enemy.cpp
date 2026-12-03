@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Enemy.h"
+#include "PlayerProgress.h"
 #include "BulletImpact.h"
 #include "Player.h"
 #include "AudioManager.h"
@@ -29,6 +30,7 @@ void Enemy::Configure(int level, EnemyEvolution::BuildType buildType)
 	}
 
 	m_level = level;
+	m_score = PlayerProgress::GetTotalExperienceForLevel(level);
 
 	// Evolution
 	m_evolution.Configure(m_level, buildType);
@@ -376,6 +378,11 @@ void Enemy::Render(RenderContext& rc)
 	(void)rc;
 }
 
+int Enemy::GetExperienceReward() const
+{
+	return PlayerProgress::GetTankKillReward(m_score);
+}
+
 // TakeDamage
 void Enemy::TakeDamage(float damage, bool rewardPlayer)
 {
@@ -408,9 +415,7 @@ void Enemy::TakeDamage(float damage, bool rewardPlayer)
 
 	if (m_player != nullptr && rewardPlayer)
 	{
-		m_player->AddExperience(30);
-
-		m_player->AddScore(300);
+		m_player->AddExperience(GetExperienceReward());
 	}
 }
 

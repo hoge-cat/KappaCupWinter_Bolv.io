@@ -64,7 +64,16 @@ bool PlayerEvolutionUI::CanAcceptInput() const
 void PlayerEvolutionUI::Update()
 {
 	const bool pressed = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
-	if (!CanAcceptInput() || !m_player->GetEvolution().HasAvailableEvolution())
+	if (!CanAcceptInput())
+	{
+		m_optionCount = 0;
+		m_leftMousePressed = pressed;
+		return;
+	}
+	auto& evolution = m_player->GetEvolutionMutable();
+	if (evolution.IsEvolutionSkipped() && IsMouseOverRecallArea())
+		evolution.ResumeEvolution();
+	if (!evolution.HasAvailableEvolution())
 	{
 		m_optionCount = 0;
 		m_leftMousePressed = pressed;
@@ -123,7 +132,7 @@ void PlayerEvolutionUI::HandleSelection()
 	auto& evolution = m_player->GetEvolutionMutable();
 	if (IsMouseOver(IgnoreCenter(), 126, 40))
 	{
-		// 既存の保留処理を使う。次のレベルで再び候補を表示できる。
+		// 閉じた後は左上ホバー、または次の進化段階で再表示する。
 		evolution.SkipEvolution();
 		if (auto* audio = FindGO<AudioManager>("audioManager"))
 			audio->PlaySelectSE();
@@ -184,9 +193,19 @@ bool PlayerEvolutionUI::IsMouseOver(const Vector3& center, float width, float he
 	return std::fabs(x - center.x) <= width * .5f && std::fabs(y - center.y) <= height * .5f;
 }
 
+bool PlayerEvolutionUI::IsMouseOverRecallArea() const
+{
+	// 通常の照準移動では開かず、右クリック長押しのカーソル操作中だけ開く。
+	return g_isCursorVisible && IsMouseOver(Vector3(-880, 450, 0), 160, 180);
+}
+
 bool PlayerEvolutionUI::IsMouseOverControls() const
 {
-	if (!CanAcceptInput() || !m_player->GetEvolution().HasAvailableEvolution())
+	if (!CanAcceptInput())
+		return false;
+	if (m_player->GetEvolution().IsEvolutionSkipped())
+		return IsMouseOverRecallArea();
+	if (!m_player->GetEvolution().HasAvailableEvolution())
 		return false;
 	// Updateの実行順に依存しないよう、進化管理から最新の候補数を取得する。
 	int count = m_player->GetEvolution().GetAvailableEvolutionCount();
