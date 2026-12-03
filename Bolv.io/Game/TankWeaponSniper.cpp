@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "TankWeapon.h"
+#include "TankStatsFormula.h"
 
 
 namespace
@@ -7,16 +8,6 @@ namespace
     // ============================================
     // Sniper
     // ============================================
-
-    // Basicより弾速を上げる。
-    const float SNIPER_BULLET_SPEED_MULTIPLIER =
-        1.35f;
-
-
-    // Basicより発射間隔を少し長くする。
-    const float SNIPER_RELOAD_MULTIPLIER =
-        1.35f;
-
 
     // ============================================
     // 砲身を以前より短くしたので、
@@ -58,24 +49,13 @@ void TankWeapon::FireSniper(
 
 
 // ============================================================
-// GetSniperReloadMultiplier
-// ============================================================
-
-float TankWeapon::GetSniperReloadMultiplier() const
-{
-    return
-        SNIPER_RELOAD_MULTIPLIER;
-}
-
-
-// ============================================================
 // GetSniperBulletSpeedMultiplier
 // ============================================================
 
 float TankWeapon::GetSniperBulletSpeedMultiplier() const
 {
     return
-        SNIPER_BULLET_SPEED_MULTIPLIER;
+        TankStatsFormula::GetSniperBulletSpeedMultiplier();
 }
 
 

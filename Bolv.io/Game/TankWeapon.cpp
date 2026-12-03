@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "TankWeapon.h"
+#include "TankStatsFormula.h"
 #include "Bullet.h"
 #include "system/system.h"
 #include "Player.h"
@@ -574,8 +575,8 @@ void TankWeapon::Update(
             tankClass ==
             PlayerEvolution::Sniper)
         {
-            reloadInterval *=
-                GetSniperReloadMultiplier();
+            reloadInterval = TankStatsFormula::GetSniperReloadInterval(
+                player->GetStats().GetLevel(PlayerStats::Reload));
         }
 
 
@@ -587,8 +588,8 @@ void TankWeapon::Update(
             tankClass ==
             PlayerEvolution::Assassin)
         {
-            reloadInterval *=
-                GetAssassinReloadMultiplier();
+            reloadInterval = TankStatsFormula::GetAssassinReloadInterval(
+                player->GetStats().GetLevel(PlayerStats::Reload));
         }
 
 

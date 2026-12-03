@@ -137,7 +137,6 @@ private:
     );
 
 
-    float GetSniperReloadMultiplier() const;
 
 
     float GetSniperBulletSpeedMultiplier() const;
@@ -156,7 +155,6 @@ private:
     );
 
 
-    float GetAssassinReloadMultiplier() const;
 
 
     float GetAssassinBulletSpeedMultiplier() const;
