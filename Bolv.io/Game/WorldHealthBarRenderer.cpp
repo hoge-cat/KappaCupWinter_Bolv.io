@@ -8,442 +8,257 @@
 
 namespace
 {
-    // ============================================
-    // HPバー基本サイズ
-    // ============================================
+	// HPバー基本サイズ
+	const float BAR_HEIGHT = 6.0f;
 
-    const float BAR_HEIGHT = 6.0f;
+	// 背景を少し大きくする
+	const float BACKGROUND_SCALE = 1.12f;
 
-    // ============================================
-    // 背景を少し大きくする
-    // ============================================
+	// ShapeBoxの中心補正
+	const float SHAPE_CENTER_OFFSET_Z = 21.0f;
 
-    const float BACKGROUND_SCALE = 1.12f;
+	// Shape HPバー高さ
+	const float SHAPE_HEALTH_BAR_MARGIN = 10.0f;
 
-    // ============================================
-    // ShapeBoxの中心補正
-    // ============================================
+	// Enemy HPバー高さ
+	const float ENEMY_HEALTH_BAR_HEIGHT = 72.0f;
+} // namespace
 
-    const float SHAPE_CENTER_OFFSET_Z = 21.0f;
-
-    // ============================================
-    // Shape HPバー高さ
-    // ============================================
-
-    const float SHAPE_HEALTH_BAR_MARGIN = 10.0f;
-
-    // ============================================
-    // Enemy HPバー高さ
-    // ============================================
-
-    const float ENEMY_HEALTH_BAR_HEIGHT = 72.0f;
-}
-
-// ============================================================
 // Start
-// ============================================================
-
 bool WorldHealthBarRenderer::Start()
 {
-    for (int i = 0; i < MAX_HEALTH_BARS; ++i)
-    {
-        // ========================================
-        // 背景
-        // ========================================
+	for (int i = 0; i < MAX_HEALTH_BARS; ++i)
+	{
+		// 背景
+		m_healthBars[i].background.Init("Assets/sprite/White.dds", 100.0f, BAR_HEIGHT);
 
-        m_healthBars[i].background.Init(
-            "Assets/sprite/White.dds",
-            100.0f,
-            BAR_HEIGHT
-        );
+		m_healthBars[i].background.SetMulColor(Vector4(0.15f, 0.15f, 0.15f, 0.90f));
 
-        m_healthBars[i].background.SetMulColor(
-            Vector4(
-                0.15f,
-                0.15f,
-                0.15f,
-                0.90f
-            )
-        );
+		// HP部分
+		m_healthBars[i].health.Init("Assets/sprite/White.dds", 100.0f, BAR_HEIGHT);
 
-        // ========================================
-        // HP部分
-        // ========================================
+		m_healthBars[i].health.SetMulColor(Vector4(0.25f, 0.85f, 0.25f, 1.0f));
+	}
 
-        m_healthBars[i].health.Init(
-            "Assets/sprite/White.dds",
-            100.0f,
-            BAR_HEIGHT
-        );
-
-        m_healthBars[i].health.SetMulColor(
-            Vector4(
-                0.25f,
-                0.85f,
-                0.25f,
-                1.0f
-            )
-        );
-    }
-
-    return true;
+	return true;
 }
 
-// ============================================================
 // DrawHealthBar
-// ============================================================
-
-bool WorldHealthBarRenderer::DrawHealthBar(
-    RenderContext& rc,
-    int index,
-    const Vector3& worldPosition,
-    int currentHP,
-    int maxHP,
-    float width)
+bool WorldHealthBarRenderer::DrawHealthBar(RenderContext& rc, int index, const Vector3& worldPosition, int currentHP,
+                                           int maxHP, float width)
 {
-    // ============================================
-    // Index確認
-    // ============================================
+	// Index確認
+	if (index < 0 || index >= MAX_HEALTH_BARS)
+	{
+		return false;
+	}
 
-    if (index < 0 || index >= MAX_HEALTH_BARS)
-    {
-        return false;
-    }
+	// HP確認
+	if (currentHP <= 0)
+	{
+		return false;
+	}
 
-    // ============================================
-    // HP確認
-    // ============================================
+	if (maxHP <= 0)
+	{
+		return false;
+	}
 
-    if (currentHP <= 0)
-    {
-        return false;
-    }
+	// HP満タンなら非表示
+	if (currentHP >= maxHP)
+	{
+		return false;
+	}
 
-    if (maxHP <= 0)
-    {
-        return false;
-    }
+	// カメラより後ろなら非表示
+	const Vector3 toObject = worldPosition - g_camera3D->GetPosition();
 
-    // ============================================
-    // HP満タンなら非表示
-    // ============================================
+	const Vector3 cameraForward = g_camera3D->GetForward();
 
-    if (currentHP >= maxHP)
-    {
-        return false;
-    }
+	const float forwardDot = toObject.x * cameraForward.x + toObject.y * cameraForward.y + toObject.z * cameraForward.z;
 
-    // ============================================
-    // カメラより後ろなら非表示
-    // ============================================
+	if (forwardDot <= 0.0f)
+	{
+		return false;
+	}
 
-    const Vector3 toObject =
-        worldPosition - g_camera3D->GetPosition();
+	// World → Screen
+	Vector2 screenPosition;
 
-    const Vector3 cameraForward =
-        g_camera3D->GetForward();
+	g_camera3D->CalcScreenPositionFromWorldPosition(screenPosition, worldPosition);
 
-    const float forwardDot =
-        toObject.x * cameraForward.x +
-        toObject.y * cameraForward.y +
-        toObject.z * cameraForward.z;
+	// 3D画面座標 → 2D描画座標
+	// 3D側はフレームバッファサイズを使用。
+	// 2D側はUI_SPACE_WIDTH / HEIGHTを使用。
+	// 解像度の違いによる位置ずれを補正する。
+	const float frameWidth = static_cast<float>(g_graphicsEngine->GetFrameBufferWidth());
 
-    if (forwardDot <= 0.0f)
-    {
-        return false;
-    }
+	const float frameHeight = static_cast<float>(g_graphicsEngine->GetFrameBufferHeight());
 
-    // ============================================
-    // World → Screen
-    // ============================================
+	if (frameWidth > 0.0f && frameHeight > 0.0f)
+	{
+		screenPosition.x *= static_cast<float>(UI_SPACE_WIDTH) / frameWidth;
 
-    Vector2 screenPosition;
+		screenPosition.y *= static_cast<float>(UI_SPACE_HEIGHT) / frameHeight;
+	}
 
-    g_camera3D->CalcScreenPositionFromWorldPosition(
-        screenPosition,
-        worldPosition
-    );
+	// HP割合
+	float hpRate = static_cast<float>(currentHP) / static_cast<float>(maxHP);
 
-    // ============================================
-    // 3D画面座標 → 2D描画座標
-    //
-    // 3D側はフレームバッファサイズを使用。
-    // 2D側はUI_SPACE_WIDTH / HEIGHTを使用。
-    //
-    // 解像度の違いによる位置ずれを補正する。
-    // ============================================
+	if (hpRate < 0.0f)
+	{
+		hpRate = 0.0f;
+	}
 
-    const float frameWidth =
-        static_cast<float>(
-            g_graphicsEngine->GetFrameBufferWidth()
-            );
+	if (hpRate > 1.0f)
+	{
+		hpRate = 1.0f;
+	}
 
-    const float frameHeight =
-        static_cast<float>(
-            g_graphicsEngine->GetFrameBufferHeight()
-            );
+	// 背景
+	SpriteRender& background = m_healthBars[index].background;
 
-    if (frameWidth > 0.0f && frameHeight > 0.0f)
-    {
-        screenPosition.x *=
-            static_cast<float>(UI_SPACE_WIDTH) /
-            frameWidth;
+	background.SetPosition(Vector3(screenPosition.x, screenPosition.y, 0.0f));
 
-        screenPosition.y *=
-            static_cast<float>(UI_SPACE_HEIGHT) /
-            frameHeight;
-    }
+	background.SetScale(Vector3(width / 100.0f * BACKGROUND_SCALE, BACKGROUND_SCALE, 1.0f));
 
-    // ============================================
-    // HP割合
-    // ============================================
+	background.Update();
+	background.Draw(rc);
 
-    float hpRate =
-        static_cast<float>(currentHP) /
-        static_cast<float>(maxHP);
+	// HP部分
+	// 左端を固定し、
+	// HPが減ると右側から縮む。
+	const float healthWidth = width * hpRate;
 
-    if (hpRate < 0.0f)
-    {
-        hpRate = 0.0f;
-    }
+	const float leftEdge = screenPosition.x - width * 0.5f;
 
-    if (hpRate > 1.0f)
-    {
-        hpRate = 1.0f;
-    }
+	const float healthCenterX = leftEdge + healthWidth * 0.5f;
 
-    // ============================================
-    // 背景
-    // ============================================
+	SpriteRender& health = m_healthBars[index].health;
 
-    SpriteRender& background =
-        m_healthBars[index].background;
+	health.SetPosition(Vector3(healthCenterX, screenPosition.y, 0.0f));
 
-    background.SetPosition(
-        Vector3(
-            screenPosition.x,
-            screenPosition.y,
-            0.0f
-        )
-    );
+	health.SetScale(Vector3(healthWidth / 100.0f, 1.0f, 1.0f));
 
-    background.SetScale(
-        Vector3(
-            width / 100.0f * BACKGROUND_SCALE,
-            BACKGROUND_SCALE,
-            1.0f
-        )
-    );
+	health.Update();
+	health.Draw(rc);
 
-    background.Update();
-    background.Draw(rc);
-
-    // ============================================
-    // HP部分
-    //
-    // 左端を固定し、
-    // HPが減ると右側から縮む。
-    // ============================================
-
-    const float healthWidth =
-        width * hpRate;
-
-    const float leftEdge =
-        screenPosition.x - width * 0.5f;
-
-    const float healthCenterX =
-        leftEdge + healthWidth * 0.5f;
-
-    SpriteRender& health =
-        m_healthBars[index].health;
-
-    health.SetPosition(
-        Vector3(
-            healthCenterX,
-            screenPosition.y,
-            0.0f
-        )
-    );
-
-    health.SetScale(
-        Vector3(
-            healthWidth / 100.0f,
-            1.0f,
-            1.0f
-        )
-    );
-
-    health.Update();
-    health.Draw(rc);
-
-    return true;
+	return true;
 }
 
-// ============================================================
 // Render
-// ============================================================
-
-void WorldHealthBarRenderer::Render(
-    RenderContext& rc)
+void WorldHealthBarRenderer::Render(RenderContext& rc)
 {
-    int barIndex = 0;
-    if (auto* player = FindGO<Player>("player"))
-    {
-        if (player->GetHealth().IsDead()) { return; }
-        Vector3 position = player->GetPosition();
-        position.y += 8.0f * player->GetLevelScale();
-        if (DrawHealthBar(rc, barIndex, position, player->GetHealth().GetHP(),
-            player->GetHealth().GetMaxHP(), 64.0f * player->GetLevelScale())) { ++barIndex; }
-    }
+	int barIndex = 0;
+	if (auto* player = FindGO<Player>("player"))
+	{
+		if (player->GetHealth().IsDead())
+		{
+			return;
+		}
+		Vector3 position = player->GetPosition();
+		position.y += 8.0f * player->GetLevelScale();
+		if (DrawHealthBar(rc, barIndex, position, player->GetHealth().GetHP(), player->GetHealth().GetMaxHP(),
+		                  64.0f * player->GetLevelScale()))
+		{
+			++barIndex;
+		}
+	}
 
-    // ========================================================
-    // Enemy
-    // ========================================================
+	// Enemy
+	QueryGOs<Enemy>("enemy",
 
-    QueryGOs<Enemy>(
-        "enemy",
+	                [&](Enemy* enemy)
+	                {
+		                if (enemy == nullptr)
+		                {
+			                return true;
+		                }
 
-        [&](Enemy* enemy)
-        {
-            if (enemy == nullptr)
-            {
-                return true;
-            }
+		                if (enemy->IsDead())
+		                {
+			                return true;
+		                }
 
-            if (enemy->IsDead())
-            {
-                return true;
-            }
+		                if (barIndex >= MAX_HEALTH_BARS)
+		                {
+			                return false;
+		                }
 
-            if (barIndex >= MAX_HEALTH_BARS)
-            {
-                return false;
-            }
+		                // 満タンなら非表示
+		                if (enemy->GetHP() >= enemy->GetMaxHP())
+		                {
+			                return true;
+		                }
 
-            // ====================================
-            // 満タンなら非表示
-            // ====================================
+		                const float levelScale = enemy->GetLevelScale();
 
-            if (enemy->GetHP() >= enemy->GetMaxHP())
-            {
-                return true;
-            }
+		                // Enemy頭上
+		                Vector3 barPosition = enemy->GetPosition();
 
-            const float levelScale =
-                enemy->GetLevelScale();
+		                barPosition.y += ENEMY_HEALTH_BAR_HEIGHT * levelScale;
 
-            // ====================================
-            // Enemy頭上
-            // ====================================
+		                // 描画
+		                const bool drawn = DrawHealthBar(rc, barIndex, barPosition, enemy->GetHP(), enemy->GetMaxHP(),
+		                                                 72.0f * levelScale);
 
-            Vector3 barPosition =
-                enemy->GetPosition();
+		                if (drawn)
+		                {
+			                ++barIndex;
+		                }
 
-            barPosition.y +=
-                ENEMY_HEALTH_BAR_HEIGHT * levelScale;
+		                return true;
+	                });
 
-            // ====================================
-            // 描画
-            // ====================================
+	// ShapeBox
+	QueryGOs<ShapeBox>("shapeBox",
 
-            const bool drawn =
-                DrawHealthBar(
-                    rc,
-                    barIndex,
-                    barPosition,
-                    enemy->GetHP(),
-                    enemy->GetMaxHP(),
-                    72.0f * levelScale
-                );
+	                   [&](ShapeBox* shape)
+	                   {
+		                   if (shape == nullptr)
+		                   {
+			                   return true;
+		                   }
 
-            if (drawn)
-            {
-                ++barIndex;
-            }
+		                   if (!shape->IsAlive())
+		                   {
+			                   return true;
+		                   }
 
-            return true;
-        }
-    );
+		                   if (barIndex >= MAX_HEALTH_BARS)
+		                   {
+			                   return false;
+		                   }
 
-    // ========================================================
-    // ShapeBox
-    // ========================================================
+		                   // 満タンなら非表示
+		                   if (!shape->IsDamaged())
+		                   {
+			                   return true;
+		                   }
 
-    QueryGOs<ShapeBox>(
-        "shapeBox",
+		                   if (barIndex >= MAX_HEALTH_BARS)
+		                   {
+			                   return false;
+		                   }
 
-        [&](ShapeBox* shape)
-        {
-            if (shape == nullptr)
-            {
-                return true;
-            }
+		                   // Shapeの中心
+		                   Vector3 barPosition = shape->GetPosition();
 
-            if (!shape->IsAlive())
-            {
-                return true;
-            }
+		                   // ShapeBox中心補正
+		                   barPosition.z += SHAPE_CENTER_OFFSET_Z;
 
-            if (barIndex >= MAX_HEALTH_BARS)
-            {
-                return false;
-            }
+		                   // 頭上
+		                   barPosition.y += shape->GetHeight() + SHAPE_HEALTH_BAR_MARGIN;
 
-            // ====================================
-            // 満タンなら非表示
-            // ====================================
+		                   // 描画
+		                   const bool drawn =
+		                       DrawHealthBar(rc, barIndex, barPosition, shape->GetHP(), shape->GetMaxHP(), 55.0f);
 
-            if (!shape->IsDamaged())
-            {
-                return true;
-            }
+		                   if (drawn)
+		                   {
+			                   ++barIndex;
+		                   }
 
-            if (barIndex >= MAX_HEALTH_BARS)
-            {
-                return false;
-            }
-
-            // ====================================
-            // Shapeの中心
-            // ====================================
-
-            Vector3 barPosition =
-                shape->GetPosition();
-
-            // ====================================
-            // ShapeBox中心補正
-            // ====================================
-
-            barPosition.z +=
-                SHAPE_CENTER_OFFSET_Z;
-
-            // ====================================
-            // 頭上
-            // ====================================
-
-            barPosition.y +=
-                shape->GetHeight() + SHAPE_HEALTH_BAR_MARGIN;
-
-            // ====================================
-            // 描画
-            // ====================================
-
-            const bool drawn =
-                DrawHealthBar(
-                    rc,
-                    barIndex,
-                    barPosition,
-                    shape->GetHP(),
-                    shape->GetMaxHP(),
-                    55.0f
-                );
-
-            if (drawn)
-            {
-                ++barIndex;
-            }
-
-            return true;
-        }
-    );
+		                   return true;
+	                   });
 }

@@ -5,59 +5,54 @@
 
 #include "EnemyEvolution.h"
 
-
 class Enemy;
 class Player;
 
-
+/// <summary>
+/// 敵戦車の生成と個体数を管理する。
+/// </summary>
 class EnemySpawner
 {
 public:
+	/// <summary>
+	/// 毎フレームの処理を更新する。
+	/// </summary>
+	void Update(const Player& player);
 
-    void Update(
-        const Player& player
-    );
-
-
-    void Clear();
-
-
-private:
-
-    bool Spawn(
-        const Player& player
-    );
-
-
-    void RemoveDeadEnemies();
-
-
-    int GenerateEnemyLevel(
-        int playerLevel
-    );
-
-
-    EnemyEvolution::BuildType GenerateBuildType();
-
+	/// <summary>
+	/// 登録されている情報を消去する。
+	/// </summary>
+	void Clear();
 
 private:
+	/// <summary>
+	/// オブジェクトを生成する。
+	/// </summary>
+	bool Spawn(const Player& player);
 
-    std::vector<Enemy*> m_enemies;
+	/// <summary>
+	/// 撃破された敵を管理対象から外す。
+	/// </summary>
+	void RemoveDeadEnemies();
 
+	/// <summary>
+	/// 出現させる敵のレベルを決める。
+	/// </summary>
+	int GenerateEnemyLevel(int playerLevel);
 
-    std::mt19937 m_random{
-        std::random_device{}()
-    };
+	/// <summary>
+	/// 敵の能力配分を選ぶ。
+	/// </summary>
+	EnemyEvolution::BuildType GenerateBuildType();
 
+private:
+	std::vector<Enemy*> m_enemies;
 
-    float m_spawnTimer =
-        5.0f;
+	std::mt19937 m_random{std::random_device{}()};
 
+	float m_spawnTimer = 5.0f;
 
-    float m_spawnInterval =
-        5.0f;
+	float m_spawnInterval = 5.0f;
 
-
-    static constexpr int MAX_ENEMIES =
-        3;
+	static constexpr int MAX_ENEMIES = 3;
 };

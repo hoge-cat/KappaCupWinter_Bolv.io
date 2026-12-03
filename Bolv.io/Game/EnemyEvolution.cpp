@@ -1,113 +1,71 @@
 #include "stdafx.h"
 #include "EnemyEvolution.h"
 
-
-void EnemyEvolution::Configure(
-    int level,
-    BuildType buildType)
+void EnemyEvolution::Configure(int level, BuildType buildType)
 {
-    m_buildType =
-        buildType;
+	m_buildType = buildType;
 
+	m_tankClass = Basic;
 
-    m_tankClass =
-        Basic;
+	// Lv1～14
+	if (level < 15)
+	{
+		return;
+	}
 
+	// Rammer
+	// Lv30までBasic維持。
+	if (buildType == Rammer)
+	{
+		if (level >= 30)
+		{
+			m_tankClass = Smasher;
+		}
 
-    // ============================================
-    // Lv1～14
-    // ============================================
+		return;
+	}
 
-    if (level <
-        15)
-    {
-        return;
-    }
+	// Lv15進化
+	switch (buildType)
+	{
+	case TwinShooter:
 
+		m_tankClass = Twin;
 
-    // ============================================
-    // Rammer
-    //
-    // Lv30までBasic維持。
-    // ============================================
+		break;
 
-    if (buildType ==
-        Rammer)
-    {
-        if (level >=
-            30)
-        {
-            m_tankClass =
-                Smasher;
-        }
+	case SniperShooter:
 
+		m_tankClass = Sniper;
 
-        return;
-    }
+		break;
 
+	case RapidShooter:
 
-    // ============================================
-    // Lv15進化
-    // ============================================
+		m_tankClass = MachineGun;
 
-    switch (buildType)
-    {
-    case TwinShooter:
+		break;
 
-        m_tankClass =
-            Twin;
+	case FlankShooter:
 
-        break;
+		m_tankClass = FlankGuard;
 
+		break;
 
-    case SniperShooter:
+	case Balanced:
 
-        m_tankClass =
-            Sniper;
+	default:
 
-        break;
+		m_tankClass = Basic;
 
+		break;
+	}
 
-    case RapidShooter:
-
-        m_tankClass =
-            MachineGun;
-
-        break;
-
-
-    case FlankShooter:
-
-        m_tankClass =
-            FlankGuard;
-
-        break;
-
-
-    case Balanced:
-
-    default:
-
-        m_tankClass =
-            Basic;
-
-        break;
-    }
-
-
-    // ============================================
-    // Lv45
-    //
-    // RapidShooter
-    // MachineGun → Sprayer
-    // ============================================
-
-    if (level >=
-        45 &&
-        buildType ==
-        RapidShooter)
-    {
-        m_tankClass =
-            Sprayer;
-    }
+	// Lv45
+	// RapidShooter
+	// MachineGun → Sprayer
+	if (level >= 45 && buildType == RapidShooter)
+	{
+		m_tankClass = Sprayer;
+	}
 }

@@ -2,20 +2,32 @@
 
 class Player;
 
+/// <summary>
+/// ゲームオーバー時の結果と選択肢を表示する。
+/// </summary>
 class GameOverUI : public IGameObject
 {
 public:
-    bool Start();
-    void Update();
-    void Render(RenderContext& rc);
+	/// <summary>
+	/// 初期化する。
+	/// </summary>
+	bool Start();
+	/// <summary>
+	/// 毎フレームの処理を更新する。
+	/// </summary>
+	void Update();
+	/// <summary>
+	/// 画面へ描画する。
+	/// </summary>
+	void Render(RenderContext& rc);
 
 private:
-    Player* m_player = nullptr;
+	Player* m_player = nullptr;
 
-    FontRender m_fontRender;
-    FontRender m_resultFontRender;
+	FontRender m_fontRender;
+	FontRender m_resultFontRender;
 
-    bool m_resultFixed = false;
-    SpriteRender m_panelBorder;
-    SpriteRender m_panel;
+	bool m_resultFixed = false;
+	SpriteRender m_panelBorder;
+	SpriteRender m_panel;
 };

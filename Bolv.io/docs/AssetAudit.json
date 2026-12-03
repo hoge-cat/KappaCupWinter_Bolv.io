@@ -1,0 +1,82 @@
+﻿{
+  "assetCount": 155,
+  "retainedCount": 140,
+  "candidateBytes": 15224250,
+  "candidates": [
+    {
+      "path": "Bolv.io/Game/Assets/animData/idle.tka",
+      "bytes": 430424,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/animData/jump.tka",
+      "bytes": 77624,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/animData/run.tka",
+      "bytes": 176408,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/animData/walk.tka",
+      "bytes": 261080,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/bg.tkm",
+      "bytes": 3850364,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/building.DDS",
+      "bytes": 176,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/tank/EnemyTrap.tkm",
+      "bytes": 853,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/tank/EnemyTrap_Albedo.DDS",
+      "bytes": 437720,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/tank/Tank_Basic.tkm",
+      "bytes": 12670,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/unityChan.fbx",
+      "bytes": 1090048,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/unityChan.tkm",
+      "bytes": 482710,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/unityChan.tks",
+      "bytes": 15081,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/utc_all2.DDS",
+      "bytes": 5592560,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/utc_nomal.DDS",
+      "bytes": 1398276,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    },
+    {
+      "path": "Bolv.io/Game/Assets/modelData/utc_spec.DDS",
+      "bytes": 1398256,
+      "reason": "コード・モデル材質・保管中の作業に参照がない"
+    }
+  ]
+}

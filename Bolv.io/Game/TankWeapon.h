@@ -1,276 +1,194 @@
 ﻿#pragma once
 
-
-// ============================================================
 // 自機の射撃を管理する。
-// ============================================================
-
+/// <summary>
+/// プレイヤー戦車の種類に応じた射撃を処理する。
+/// </summary>
 class TankWeapon
 {
 public:
-    void ResetInputAfterPause()
-    {
-        m_waitForFireRelease = true;
-        m_hunterSecondShotPending = false;
-        m_hunterSecondShotRemainingTime = 0.0f;
-    }
+	/// <summary>
+	/// ポーズ解除時の入力状態を初期化する。
+	/// </summary>
+	void ResetInputAfterPause()
+	{
+		m_waitForFireRelease = true;
+		m_hunterSecondShotPending = false;
+		m_hunterSecondShotRemainingTime = 0.0f;
+	}
 
-    void Update(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
+	/// <summary>
+	/// 毎フレームの処理を更新する。
+	/// </summary>
+	void Update(const Vector3& playerPosition, const Vector3& aimDirection);
 
 private:
-    bool m_waitForFireRelease = false;
-
-    // ========================================================
-    // 共通Bullet生成
-    //
-    // sideOffset
-    //
-    //  0 = 中央
-    // -値 = 左
-    // +値 = 右
-    //
-    //
-    // angleOffsetDeg
-    //
-    //    0 = 正面
-    //  -90 = 左
-    //   90 = 右
-    //  180 = 後方
-    //
-    //
-    // bulletSizeMultiplier
-    //
-    // Bulletモデルサイズ倍率。
-    //
-    //
-    // muzzleDistanceMultiplier
-    //
-    // 砲口位置倍率。
-    // ========================================================
-
-    void Fire(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection,
-        float sideOffset,
-        float angleOffsetDeg,
-        float bulletSizeMultiplier = 1.0f,
-        float muzzleDistanceMultiplier = 1.0f
-    );
-
-
-    // ========================================================
-    // Basic
-    // ========================================================
-
-    void FireBasic(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-    // ========================================================
-    // Twin
-    // ========================================================
-
-    void FireTwin(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-    float GetTwinReloadMultiplier() const;
-
-
-    // ========================================================
-    // Triple Shot
-    // ========================================================
-
-    void FireTripleShot(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-    float GetTripleShotReloadMultiplier() const;
-
-
-    // ========================================================
-    // Quad Tank
-    // ========================================================
-
-    void FireQuadTank(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-    // ========================================================
-    // Twin Flank
-    // ========================================================
-
-    void FireTwinFlank(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-    float GetTwinFlankReloadMultiplier() const;
-
-
-    float GetTwinFlankBulletDamageMultiplier() const;
-
-
-    float GetTwinFlankBulletPenetrationMultiplier() const;
-
-
-    // ========================================================
-    // Sniper
-    // ========================================================
-
-    void FireSniper(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-
-
-    float GetSniperBulletSpeedMultiplier() const;
-
-
-    float GetSniperMuzzleDistanceMultiplier() const;
-
-
-    // ========================================================
-    // Assassin
-    // ========================================================
-
-    void FireAssassin(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-
-
-    float GetAssassinBulletSpeedMultiplier() const;
-
-
-    float GetAssassinMuzzleDistanceMultiplier() const;
-
-
-    // ========================================================
-    // Hunter
-    // ========================================================
-
-    void FireHunter(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-    void FireHunterSecondShot(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-    float GetHunterSecondShotDelay() const;
-
-
-    float GetHunterBulletSpeedMultiplier() const;
-
-
-    float GetHunterBulletDamageMultiplier() const;
-
-
-    // ========================================================
-    // Trapper
-    // ========================================================
-
-    void FireTrapper(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-    float GetTrapperReloadInterval(
-        int reloadLevel
-    ) const;
-
-
-    // ========================================================
-    // Machine Gun
-    // ========================================================
-
-    void FireMachineGun(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
-
-
-
-    // ========================================================
-    // Flank Guard
-    // ========================================================
-
-    void FireFlankGuard(
-        const Vector3& playerPosition,
-        const Vector3& aimDirection
-    );
-
+	bool m_waitForFireRelease = false;
+
+	// 共通Bullet生成
+	// sideOffset
+	//  0 = 中央
+	// -値 = 左
+	// +値 = 右
+	// angleOffsetDeg
+	//    0 = 正面
+	//  -90 = 左
+	//   90 = 右
+	//  180 = 後方
+	// bulletSizeMultiplier
+	// Bulletモデルサイズ倍率。
+	// muzzleDistanceMultiplier
+	// 砲口位置倍率。
+	/// <summary>
+	/// 弾を生成して初期状態を設定する。
+	/// </summary>
+	void Fire(const Vector3& playerPosition, const Vector3& aimDirection, float sideOffset, float angleOffsetDeg,
+	          float bulletSizeMultiplier = 1.0f, float muzzleDistanceMultiplier = 1.0f);
+
+	/// <summary>
+	/// 基本戦車の砲身から弾を発射する。
+	/// </summary>
+	void FireBasic(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Twinの砲身から弾を発射する。
+	/// </summary>
+	void FireTwin(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Twinの発射間隔の倍率を取得する。
+	/// </summary>
+	float GetTwinReloadMultiplier() const;
+
+	/// <summary>
+	/// Triple Shotの砲身から弾を発射する。
+	/// </summary>
+	void FireTripleShot(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Triple Shotの発射間隔の倍率を取得する。
+	/// </summary>
+	float GetTripleShotReloadMultiplier() const;
+
+	/// <summary>
+	/// Quad Tankの砲身から弾を発射する。
+	/// </summary>
+	void FireQuadTank(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Twin Flankの砲身から弾を発射する。
+	/// </summary>
+	void FireTwinFlank(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Twin Flankの発射間隔の倍率を取得する。
+	/// </summary>
+	float GetTwinFlankReloadMultiplier() const;
+
+	/// <summary>
+	/// Twin Flankの弾の威力の倍率を取得する。
+	/// </summary>
+	float GetTwinFlankBulletDamageMultiplier() const;
+
+	/// <summary>
+	/// Twin Flankの弾の貫通力の倍率を取得する。
+	/// </summary>
+	float GetTwinFlankBulletPenetrationMultiplier() const;
+
+	/// <summary>
+	/// Sniperの砲身から弾を発射する。
+	/// </summary>
+	void FireSniper(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Sniperの弾速の倍率を取得する。
+	/// </summary>
+	float GetSniperBulletSpeedMultiplier() const;
+
+	/// <summary>
+	/// Sniperの砲口位置の倍率を取得する。
+	/// </summary>
+	float GetSniperMuzzleDistanceMultiplier() const;
+
+	/// <summary>
+	/// Assassinの砲身から弾を発射する。
+	/// </summary>
+	void FireAssassin(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Assassinの弾速の倍率を取得する。
+	/// </summary>
+	float GetAssassinBulletSpeedMultiplier() const;
+
+	/// <summary>
+	/// Assassinの砲口位置の倍率を取得する。
+	/// </summary>
+	float GetAssassinMuzzleDistanceMultiplier() const;
+
+	/// <summary>
+	/// Hunterの砲身から弾を発射する。
+	/// </summary>
+	void FireHunter(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Hunterの2発目の弾を発射する。
+	/// </summary>
+	void FireHunterSecondShot(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Hunterの2発目までの待ち時間を取得する。
+	/// </summary>
+	float GetHunterSecondShotDelay() const;
+
+	/// <summary>
+	/// Hunterの弾速の倍率を取得する。
+	/// </summary>
+	float GetHunterBulletSpeedMultiplier() const;
+
+	/// <summary>
+	/// Hunterの弾の威力の倍率を取得する。
+	/// </summary>
+	float GetHunterBulletDamageMultiplier() const;
+
+	/// <summary>
+	/// Trapperの砲身から弾を発射する。
+	/// </summary>
+	void FireTrapper(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Trapperの発射間隔を取得する。
+	/// </summary>
+	float GetTrapperReloadInterval(int reloadLevel) const;
+
+	/// <summary>
+	/// Machine Gunの砲身から弾を発射する。
+	/// </summary>
+	void FireMachineGun(const Vector3& playerPosition, const Vector3& aimDirection);
+
+	/// <summary>
+	/// Flank Guardの砲身から弾を発射する。
+	/// </summary>
+	void FireFlankGuard(const Vector3& playerPosition, const Vector3& aimDirection);
 
 private:
+	// Basic
+	float m_fireInterval = 0.5f;
 
-    // ========================================================
-    // Basic
-    // ========================================================
+	float m_remainingTime = 0.0f;
 
-    float m_fireInterval =
-        0.5f;
+	// Twin
+	// 左右交互発射。
+	bool m_twinFireLeft = true;
 
+	// Twin Flank
+	// 前後のTwinを同じタイミングで撃ち、
+	// 左右を交互に切り替える。
+	bool m_twinFlankFireLeft = true;
 
-    float m_remainingTime =
-        0.0f;
+	// Hunter
+	// 1発目の小さい弾を撃ったあと、
+	// 少し遅れて2発目を撃つ。
+	bool m_hunterSecondShotPending = false;
 
-
-    // ========================================================
-    // Twin
-    //
-    // 左右交互発射。
-    // ========================================================
-
-    bool m_twinFireLeft =
-        true;
-
-
-    // ========================================================
-    // Twin Flank
-    //
-    // 前後のTwinを同じタイミングで撃ち、
-    // 左右を交互に切り替える。
-    // ========================================================
-
-    bool m_twinFlankFireLeft =
-        true;
-
-
-    // ========================================================
-    // Hunter
-    //
-    // 1発目の小さい弾を撃ったあと、
-    // 少し遅れて2発目を撃つ。
-    // ========================================================
-
-    bool m_hunterSecondShotPending =
-        false;
-
-
-    float m_hunterSecondShotRemainingTime =
-        0.0f;
+	float m_hunterSecondShotRemainingTime = 0.0f;
 };

@@ -3,16 +3,16 @@
 
 void PlayerHealth::TakeDamage(float damage)
 {
-    if (damage <= 0 || IsDead())
-    {
-        return;
-    }
+	if (damage <= 0 || IsDead())
+	{
+		return;
+	}
 
-    m_hp -= damage;
+	m_hp -= damage;
 
-    // HPがマイナスにならないようにする。
-    if (m_hp < 0.0001f)
-    {
-        m_hp = 0;
-    }
+	// HPがマイナスにならないようにする。
+	if (m_hp < 0.0001f)
+	{
+		m_hp = 0;
+	}
 }
