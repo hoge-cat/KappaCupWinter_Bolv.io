@@ -20,7 +20,7 @@ namespace
 } // namespace
 
 // Update
-void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& direction)
+void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& direction, bool hasTarget)
 {
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
 	m_sprayerPattern.Advance(deltaTime);
@@ -34,6 +34,13 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 	if (m_remainingTime > 0.0f)
 	{
 		m_remainingTime -= deltaTime;
+	}
+
+	// 巡回中もリロードは進めるが、対象のない空撃ちはしない。
+	if (!hasTarget)
+	{
+		m_remainingTime = std::fmax(0.0f, m_remainingTime);
+		return;
 	}
 
 	if (m_remainingTime > 0.0f && tankClass != EnemyEvolution::Sprayer)
