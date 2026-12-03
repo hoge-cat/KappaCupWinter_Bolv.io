@@ -291,6 +291,9 @@
     <ClCompile Include="system\system.cpp">
       <Filter>09_基盤</Filter>
     </ClCompile>
+    <ClCompile Include="SprayerShotPattern.cpp">
+      <Filter>03_戦車\スプレイヤー（Sprayer）</Filter>
+    </ClCompile>
     <ClCompile Include="TankStatsFormula.cpp">
       <Filter>03_戦車\共通</Filter>
     </ClCompile>
@@ -356,6 +359,9 @@
     </ClCompile>
     <ClCompile Include="TankWeaponQuadTank.cpp">
       <Filter>03_戦車\クアッドタンク（QuadTank）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankWeaponSprayer.cpp">
+      <Filter>03_戦車\スプレイヤー（Sprayer）</Filter>
     </ClCompile>
     <ClCompile Include="TankWeaponSniper.cpp">
       <Filter>03_戦車\スナイパー（Sniper）</Filter>
@@ -526,6 +532,9 @@
     </ClInclude>
     <ClInclude Include="system\system.h">
       <Filter>09_基盤</Filter>
+    </ClInclude>
+    <ClInclude Include="SprayerShotPattern.h">
+      <Filter>03_戦車\スプレイヤー（Sprayer）</Filter>
     </ClInclude>
     <ClInclude Include="TankStatsFormula.h">
       <Filter>03_戦車\共通</Filter>

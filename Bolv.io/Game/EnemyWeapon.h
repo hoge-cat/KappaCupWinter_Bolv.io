@@ -1,4 +1,5 @@
 #pragma once
+#include "SprayerShotPattern.h"
 
 class Enemy;
 
@@ -17,8 +18,10 @@ private:
 	/// <summary>
 	/// 弾を生成して初期状態を設定する。
 	/// </summary>
+	/// <param name="muzzleDistanceMultiplier">砲身先端に合わせる発射位置の倍率。</param>
 	void Fire(Enemy& enemy, const Vector3& position, const Vector3& direction, float sideOffset = 0.0f,
-	          float spreadAngleDeg = 0.0f, float damageMultiplier = 1.0f, float bulletScaleMultiplier = 1.0f);
+	          float spreadAngleDeg = 0.0f, float damageMultiplier = 1.0f, float bulletScaleMultiplier = 1.0f,
+	          float muzzleDistanceMultiplier = 1.0f);
 
 private:
 	float m_remainingTime = 0.0f;
@@ -26,10 +29,5 @@ private:
 	// Twin左右交互。
 	bool m_twinFireLeft = true;
 
-	// Sprayerの発射サイクル。
-	// false:
-	// 大弾1発
-	// true:
-	// 大弾＋小弾
-	bool m_sprayerSecondShot = false;
+	SprayerShotPattern m_sprayerPattern;
 };

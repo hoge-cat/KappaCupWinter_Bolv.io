@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "SprayerShotPattern.h"
 
 // 自機の射撃を管理する。
 /// <summary>
@@ -24,6 +25,12 @@ public:
 
 private:
 	bool m_waitForFireRelease = false;
+	SprayerShotPattern m_sprayerPattern;
+
+	/// <summary>
+	/// Sprayerの発射可能な大小の砲身から弾を生成する。
+	/// </summary>
+	void FireSprayer(const Vector3& position, const Vector3& direction, int reloadLevel);
 
 	// 共通Bullet生成
 	// sideOffset
@@ -42,8 +49,10 @@ private:
 	/// <summary>
 	/// 弾を生成して初期状態を設定する。
 	/// </summary>
+	/// <param name="shotDamageMultiplier">砲身ごとの威力・弾相殺威力の倍率。</param>
 	void Fire(const Vector3& playerPosition, const Vector3& aimDirection, float sideOffset, float angleOffsetDeg,
-	          float bulletSizeMultiplier = 1.0f, float muzzleDistanceMultiplier = 1.0f);
+	          float bulletSizeMultiplier = 1.0f, float muzzleDistanceMultiplier = 1.0f,
+	          float shotDamageMultiplier = 1.0f);
 
 	/// <summary>
 	/// 基本戦車の砲身から弾を発射する。
