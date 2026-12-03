@@ -9,6 +9,8 @@ public:
     static float GetSniperReloadInterval(int reloadLevel);
     static float GetAssassinReloadInterval(int reloadLevel);
     static float GetSniperBulletSpeedMultiplier();
+    static float GetMachineGunReloadInterval(int reloadLevel);
+    static float GetMachineGunBulletDamageMultiplier();
 
     // ============================================
     // Max Health

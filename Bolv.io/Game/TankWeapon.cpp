@@ -562,8 +562,8 @@ void TankWeapon::Update(
             tankClass ==
             PlayerEvolution::MachineGun)
         {
-            reloadInterval *=
-                GetMachineGunReloadMultiplier();
+            reloadInterval = TankStatsFormula::GetMachineGunReloadInterval(
+                player->GetStats().GetLevel(PlayerStats::Reload));
         }
 
 
@@ -851,6 +851,10 @@ void TankWeapon::Fire(
         else if (tankClass == PlayerEvolution::TripleShot)
         {
             damageMultiplier = 0.7f;
+        }
+        else if (tankClass == PlayerEvolution::MachineGun)
+        {
+            damageMultiplier = TankStatsFormula::GetMachineGunBulletDamageMultiplier();
         }
         else if (tankClass == PlayerEvolution::QuadTank)
         {

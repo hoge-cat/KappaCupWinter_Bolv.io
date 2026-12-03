@@ -598,3 +598,16 @@ float TankStatsFormula::GetSniperBulletSpeedMultiplier()
 {
     return 1.4f;
 }
+
+// 未強化8tick。1・3・5・7段階目で1tickずつ短縮する。
+// 参考: https://diepio.fandom.com/wiki/Machine_Gun
+float TankStatsFormula::GetMachineGunReloadInterval(int reloadLevel)
+{
+    static const int ticks[] = { 8, 7, 7, 6, 6, 5, 5, 4 };
+    return ticks[ClampStatLevel(reloadLevel, 7)] * 0.04f;
+}
+
+float TankStatsFormula::GetMachineGunBulletDamageMultiplier()
+{
+    return 0.7f;
+}
