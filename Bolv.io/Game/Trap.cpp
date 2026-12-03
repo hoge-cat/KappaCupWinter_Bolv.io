@@ -56,7 +56,7 @@ namespace
 } // namespace
 
 // Init
-void Trap::Init(const Vector3& position, const Vector3& direction, int damage, float speed, int penetration,
+void Trap::Init(const Vector3& position, const Vector3& direction, float damage, float speed, int penetration,
                 int collisionDamage, float levelScale)
 {
 	// Position
@@ -97,7 +97,7 @@ void Trap::Init(const Vector3& position, const Vector3& direction, int damage, f
 	m_levelScale = levelScale;
 
 	// Collision Radius
-	// Trap.maxの外半径12と一致させる。
+	// トラップモデルの外半径12と一致させる。
 	m_radius = TRAP_RADIUS * m_levelScale;
 
 	// Life
@@ -275,7 +275,7 @@ void Trap::Update()
 			                const int penetrationDamage = enemyBodyDamage * TANK_BODY_DAMAGE_TO_PENETRATION_SCALE;
 
 			                // 実際のDamage
-			                int actualDamage = m_damage;
+			                float actualDamage = m_damage;
 
 			                // Trap HPが不足している場合
 			                if (m_penetration < penetrationDamage)
@@ -283,12 +283,8 @@ void Trap::Update()
 				                const float damageRate =
 				                    static_cast<float>(m_penetration) / static_cast<float>(penetrationDamage);
 
-				                actualDamage = static_cast<int>(static_cast<float>(m_damage) * damageRate);
-
-				                if (actualDamage < 1)
-				                {
-					                actualDamage = 1;
-				                }
+				                // 残り耐久に応じた小数のダメージを、そのままHPへ渡す。
+				                actualDamage = m_damage * damageRate;
 			                }
 
 			                // EnemyへDamage
@@ -347,7 +343,7 @@ void Trap::Update()
 		                   // Penetration消費
 		                   const int penetrationDamage = shapeBodyDamage * SHAPE_BODY_DAMAGE_TO_PENETRATION_SCALE;
 
-		                   int actualDamage = m_damage;
+		                   float actualDamage = m_damage;
 
 		                   // Trap HPが少ない場合
 		                   if (m_penetration < penetrationDamage)
@@ -355,12 +351,8 @@ void Trap::Update()
 			                   const float damageRate =
 			                       static_cast<float>(m_penetration) / static_cast<float>(penetrationDamage);
 
-			                   actualDamage = static_cast<int>(static_cast<float>(m_damage) * damageRate);
-
-			                   if (actualDamage < 1)
-			                   {
-				                   actualDamage = 1;
-			                   }
+			                   // 残り耐久に応じた小数のダメージを、そのままHPへ渡す。
+			                   actualDamage = m_damage * damageRate;
 		                   }
 
 		                   // ShapeへDamage
