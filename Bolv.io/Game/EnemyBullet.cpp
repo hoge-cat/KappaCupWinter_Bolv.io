@@ -513,6 +513,14 @@ void EnemyBullet::Update()
     // Shape
     // ========================================================
 
+    // Defenderの弾・トラップは図形を傷つけずに通過する。
+    // 通常の敵弾や、プレイヤー被弾・弾同士の相殺処理は変えない。
+    if (m_ignoreShapes)
+    {
+        m_position = nextPosition;
+        return;
+    }
+
     bool destroyedByShape =
         false;
 

@@ -3,6 +3,7 @@
 #include "Player.h"
 #include "Game.h"
 #include "EnemyBullet.h"
+#include "ShapeBox.h"
 #include "AudioManager.h"
 #include "BulletImpact.h"
 #include "InGameUI.h"
@@ -37,6 +38,44 @@ namespace
     const ProjectileParameters TRAP = { 24, 260.0f, 1800, 500, 2.2f };
     Vector3 Direction(float angle) { return Vector3(std::sin(angle), 0, std::cos(angle)); }
 
+    // 図形の中心を本体の三角形から離す最小移動量を求める。
+    // 本体の外接円では判定せず、辺と頂点を使って空いている角を押さないようにする。
+    Vector3 GetShapePush(const Vector3& center, float rotation, float radius)
+    {
+        bool inside = true;
+        float nearestDistanceSq = -1.0f;
+        Vector3 nearestPoint = Vector3::Zero;
+        Vector3 nearestNormal = Vector3::Zero;
+        for (int i = 0; i < 3; ++i)
+        {
+            const Vector3 a = Direction(rotation + PI - i * 2 * PI / 3) * BODY_RADIUS;
+            const Vector3 b = Direction(rotation + PI - (i + 1) * 2 * PI / 3) * BODY_RADIUS;
+            const Vector3 edge = b - a;
+            const float edgeLengthSq = edge.x * edge.x + edge.z * edge.z;
+            const float edgeLength = std::sqrt(edgeLengthSq);
+            const Vector3 normal(edge.z / edgeLength, 0, -edge.x / edgeLength);
+            const Vector3 relative = center - a;
+            if (relative.x * normal.x + relative.z * normal.z > 0) { inside = false; }
+            const float projection = (relative.x * edge.x + relative.z * edge.z) / edgeLengthSq;
+            const float t = std::fmax(0.0f, std::fmin(1.0f, projection));
+            const Vector3 point = a + edge * t;
+            const Vector3 difference = center - point;
+            const float distanceSq = difference.x * difference.x + difference.z * difference.z;
+            if (nearestDistanceSq < 0 || distanceSq < nearestDistanceSq)
+            {
+                nearestDistanceSq = distanceSq;
+                nearestPoint = point;
+                nearestNormal = normal;
+            }
+        }
+        const float distance = std::sqrt(nearestDistanceSq);
+        // わずかな隙間を残し、接触境界で毎フレーム押し戻されるちらつきを防ぐ。
+        constexpr float SEPARATION_MARGIN = 0.5f;
+        if (inside) { return nearestNormal * (radius + distance + SEPARATION_MARGIN); }
+        if (distance >= radius) { return Vector3::Zero; }
+        const Vector3 away = (distance > 0.0001f) ? (center - nearestPoint) / distance : nearestNormal;
+        return away * (radius - distance + SEPARATION_MARGIN);
+    }
     Quaternion Rotation(float angle)
     {
         Quaternion rotation = Quaternion::Identity;
@@ -150,7 +189,8 @@ void DefenderBoss::Fire(const Vector3& position, const Vector3& direction, bool 
     const ProjectileParameters& parameters = trap ? TRAP : BULLET;
     bullet->Init(position, direction, parameters.damage, parameters.speed,
         parameters.penetration, parameters.collisionDamage, parameters.scale, nullptr);
-    bullet->ConfigureBossProjectile(trap, direction);
+    // Defenderは図形と敵対しない。後から追加する別系統のボスとは分けて指定する。
+    bullet->ConfigureBossProjectile(trap, direction, true);
     m_muzzleSmoke.Emit(position, direction, trap ? 2.0f : 1.4f);
 }
 void DefenderBoss::UpdateFight(Player& player, float deltaTime)
@@ -177,6 +217,7 @@ void DefenderBoss::UpdateFight(Player& player, float deltaTime)
     if (m_position.x > 1300) { m_position.x = 1300; }
     if (m_position.z < -1300) { m_position.z = -1300; }
     if (m_position.z > 1300) { m_position.z = 1300; }
+    UpdateShapeContact(deltaTime);
     UpdateModels();
     for (int i = 0; i < 3; ++i)
     {
@@ -229,6 +270,25 @@ void DefenderBoss::UpdateFight(Player& player, float deltaTime)
         m_contactTimer = 0.5f;
     }
 }
+void DefenderBoss::UpdateShapeContact(float deltaTime)
+{
+    // 図形を押しのけても、Defender自身は減速・被弾させない。
+    // 図形のHPも減らさず、破壊報酬や撃破エフェクトは発生させない。
+    QueryGOs<ShapeBox>("shapeBox", [&](ShapeBox* shape)
+    {
+        if (!shape || !shape->IsAlive()) { return true; }
+        Vector3 center = shape->GetCenter() - m_position;
+        center.y = 0;
+        const Vector3 push = GetShapePush(center, m_rotation, shape->GetCollisionRadius());
+        if (push.LengthSq() > 0.0001f)
+        {
+            shape->SetPosition(shape->GetPosition() + push);
+            shape->AddImpulse(push, 24.0f * deltaTime);
+        }
+        return true;
+    });
+}
+
 bool DefenderBoss::IsHit(const Vector3& start, const Vector3& end, float radius) const
 {
     if (m_state != State::Fighting) { return false; }

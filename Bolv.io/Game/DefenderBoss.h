@@ -22,6 +22,7 @@ private:
     void BeginWarning(const Player& player);
     void UpdateFight(Player& player, float deltaTime);
     void UpdateModels();
+    void UpdateShapeContact(float deltaTime);
     void Fire(const Vector3& position, const Vector3& direction, bool trap);
     void TakeDamage(float damage);
     bool IsHit(const Vector3& start, const Vector3& end, float radius) const;
