@@ -28,7 +28,7 @@ public:
 	/// <summary>
 	/// 初期状態を設定する。
 	/// </summary>
-	void Init(const Vector3& position, const Vector3& direction, int damage, float speed, int penetration,
+	void Init(const Vector3& position, const Vector3& direction, float damage, float speed, int penetration,
 	          int collisionDamage, float levelScale);
 
 	// TrapRenderer用
@@ -89,7 +89,7 @@ private:
 	float m_tankHitCooldown = 0.0f;
 
 	// Performance
-	int m_damage = 8;
+	float m_damage = 8.4f;
 
 	float m_penetration = 300;
 
