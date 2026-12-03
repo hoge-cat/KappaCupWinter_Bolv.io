@@ -25,6 +25,21 @@ namespace
 	const int SHAPE_BODY_DAMAGE_TO_PENETRATION_SCALE = 25;
 } // namespace
 
+void EnemyBullet::GiveOwnerScore(int amount)
+{
+	if (!m_owner || amount <= 0)
+		return;
+	// 弾が残ったまま発射元が消える場合があるため、生存一覧から探し直す。
+	QueryGOs<Enemy>("enemy",
+	                [&](Enemy* enemy)
+	                {
+		                if (!enemy || enemy != m_owner || enemy->IsDead())
+			                return true;
+		                enemy->AddScore(amount);
+		                return false;
+	                });
+}
+
 // Init
 void EnemyBullet::Init(const Vector3& position, const Vector3& direction, float damage, float speed, float penetration,
                        float collisionDamage, float levelScale, Enemy* owner)
@@ -161,6 +176,8 @@ void EnemyBullet::Update()
 		    previousPosition, nextPosition, m_levelScale, true, [&](const Vector3& end)
 		    { return IsHitPlayer(previousPosition, end, player->GetPosition(), player->GetCollisionRadius()); });
 		player->TakeDamage(actualDamage);
+		if (player->GetHealth().IsDead())
+			GiveOwnerScore(PlayerProgress::GetTankKillReward(player->GetScore()));
 
 		// Bullet HP減少
 		m_bulletHealth -= penetrationDamage;
@@ -219,10 +236,13 @@ void EnemyBullet::Update()
 		}
 
 		// EnemyへDamage
-		// 敵同士なので報酬なし
+		// プレイヤーへ報酬を渡さず、撃破した場合は発射元へスコアを加算する
 		BulletImpact::AtHit(previousPosition, nextPosition, m_levelScale, true,
 		                    [&](const Vector3& end) { return enemy->IsHit(previousPosition, end, m_radius); });
+		const int reward = enemy->GetExperienceReward();
 		enemy->TakeDamage(actualDamage, false);
+		if (enemy->IsDead())
+			GiveOwnerScore(reward);
 
 		// Bullet HP減少
 		m_bulletHealth -= penetrationDamage;
@@ -306,6 +326,8 @@ void EnemyBullet::Update()
 		                    [&](const Vector3& end) { return shape->IsHit(previousPosition, end, m_radius); });
 		shape->AddImpulse(nextPosition - previousPosition, 38.0f);
 		shape->TakeDamage(actualDamage, false);
+		if (!shape->IsAlive())
+			GiveOwnerScore(shape->GetExperienceReward());
 
 		// Bullet HP減少
 		m_bulletHealth -= penetrationDamage;

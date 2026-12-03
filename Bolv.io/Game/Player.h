@@ -4,7 +4,6 @@
 #include "TankWeapon.h"
 #include "PlayerProgress.h"
 #include "PlayerHealth.h"
-#include "PlayerScore.h"
 #include "PlayerContact.h"
 #include "PlayerStats.h"
 #include "PlayerEvolution.h"
@@ -241,7 +240,7 @@ public:
 			return;
 		}
 
-		m_score.AddScore(amount);
+		AddExperience(amount);
 	}
 
 	/// <summary>
@@ -249,7 +248,8 @@ public:
 	/// </summary>
 	int GetScore() const
 	{
-		return m_score.GetScore();
+		// スコアと経験値を別々に加算せず、累計経験値を表示する。
+		return m_progress.GetTotalExperience();
 	}
 
 	/// <summary>
@@ -336,8 +336,6 @@ private:
 	PlayerProgress m_progress;
 
 	PlayerHealth m_health;
-
-	PlayerScore m_score;
 
 	PlayerContact m_contact;
 

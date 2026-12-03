@@ -136,6 +136,8 @@ void EnemyContact::UpdatePlayerContact(Enemy& enemy, const Vector3& enemyCenter,
 
 		// Player → Enemy
 		enemy.TakeDamage(player->GetBodyDamageVsTank());
+		if (player->GetHealth().IsDead())
+			enemy.AddScore(PlayerProgress::GetTankKillReward(player->GetScore()));
 
 		m_damageTimer = CONTACT_DAMAGE_INTERVAL;
 	}
@@ -224,10 +226,16 @@ void EnemyContact::UpdateEnemyContact(Enemy& enemy, const Vector3& enemyCenter)
 		                if (m_damageTimer <= 0.0f)
 		                {
 			                // enemy → otherEnemy
+			                const int otherReward = otherEnemy->GetExperienceReward();
+			                const int ownReward = enemy.GetExperienceReward();
 			                otherEnemy->TakeDamage(enemy.GetBodyDamageVsTank(), false);
 
 			                // otherEnemy → enemy
 			                enemy.TakeDamage(otherEnemy->GetBodyDamageVsTank(), false);
+			                if (otherEnemy->IsDead())
+				                enemy.AddScore(otherReward);
+			                if (enemy.IsDead())
+				                otherEnemy->AddScore(ownReward);
 
 			                m_damageTimer = CONTACT_DAMAGE_INTERVAL;
 		                }
@@ -270,6 +278,8 @@ void EnemyContact::UpdateShapeContact(Enemy& enemy, const Vector3& enemyCenter)
 			                   shape->AddImpulse(shape->GetCenter() - enemyCenter, 45.0f);
 			                   // Enemy → Shape
 			                   shape->TakeDamage(enemy.GetBodyDamageVsShape(), false);
+			                   if (!shape->IsAlive())
+				                   enemy.AddScore(shape->GetExperienceReward());
 
 			                   // Shape → Enemy
 			                   enemy.TakeDamage(SHAPE_BODY_DAMAGE, false);
