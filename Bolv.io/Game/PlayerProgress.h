@@ -6,6 +6,10 @@
 class PlayerProgress
 {
 public:
+	/// <summary>指定レベルへ到達するための累計経験値を取得する。</summary>
+	static int GetTotalExperienceForLevel(int level);
+	/// <summary>倒した戦車のスコアから、上限付きの撃破報酬を取得する。</summary>
+	static int GetTankKillReward(int score);
 	// 経験値
 	/// <summary>
 	/// 経験値を加算し、レベルアップを判定する。

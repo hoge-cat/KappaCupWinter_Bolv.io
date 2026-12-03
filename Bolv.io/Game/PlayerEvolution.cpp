@@ -33,15 +33,12 @@ void PlayerEvolution::Update(int currentLevel)
 		currentLevel = 1;
 	}
 
-	// Lvが変わったら、
-	// 閉じた進化UIを再表示可能にする。
-	if (currentLevel != m_previousLevel)
-	{
+	if (currentLevel > 45)
+		currentLevel = 45;
+	// 毎レベルではなく、次の進化段階に到達した場合だけ自動で再表示する。
+	// 通常の再表示はUI側の左上ホバーからResumeEvolutionを呼ぶ。
+	if (currentLevel / 15 > m_currentLevel / 15)
 		m_evolutionSkipped = false;
-
-		m_previousLevel = currentLevel;
-	}
-
 	m_currentLevel = currentLevel;
 }
 

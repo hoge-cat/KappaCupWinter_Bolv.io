@@ -19,7 +19,7 @@ namespace
 		Vector4 color;
 	};
 
-	// 通常図形の基礎値。スコア表示は既存どおり経験値の10倍。
+	// 通常図形の基礎値。報酬はスコアと経験値で共通。
 	const ShapeParameters SHAPES[] = {{10, 10, 8, 48.0f, 1.6f, 48.0f, Vector4(0.98f, 0.81f, 0.30f, 1)},
 	                                  {30, 25, 8, 40.0f, 1.0f, 60.0f, Vector4(0.96f, 0.31f, 0.31f, 1)},
 	                                  {100, 130, 12, 52.0f, 1.0f, 60.0f, Vector4(0.32f, 0.51f, 0.94f, 1)}};
@@ -433,8 +433,6 @@ void ShapeBox::TakeDamage(float damage, bool rewardPlayer)
 		if (player != nullptr && rewardPlayer)
 		{
 			player->AddExperience(GetExperienceReward());
-
-			player->AddScore(GetExperienceReward() * 10);
 		}
 	}
 }

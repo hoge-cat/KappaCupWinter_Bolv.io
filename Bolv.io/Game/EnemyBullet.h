@@ -173,6 +173,9 @@ public:
 	bool IsHitByBullet(const Vector3& start, const Vector3& end, float bulletRadius) const;
 
 private:
+	/// <summary>発射した敵の生存を確認し、撃破スコアを加算する。</summary>
+	void GiveOwnerScore(int amount);
+
 	// Playerとの衝突判定
 	/// <summary>
 	/// 弾がプレイヤーに命中したか判定する。

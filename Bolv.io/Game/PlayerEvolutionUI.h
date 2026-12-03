@@ -41,6 +41,8 @@ private:
 	bool IsMouseOver(const Vector3& center, float width, float height) const;
 	/// <summary>現在表示中のカードまたは保留ボタンの上か判定する。</summary>
 	bool IsMouseOverControls() const;
+	/// <summary>閉じたカードを再表示する左上の領域にカーソルがあるか判定する。</summary>
+	bool IsMouseOverRecallArea() const;
 	/// <summary>候補名・上面画像・色を更新する。</summary>
 	void UpdateCards();
 	/// <summary>有効なカードへの進化、または進化の保留を実行する。</summary>
