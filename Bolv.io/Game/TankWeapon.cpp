@@ -61,6 +61,7 @@ void TankWeapon::Update(
     if (GetForegroundWindow() !=
         g_hWnd)
     {
+        m_remainingTime = std::fmax(0.0f, m_remainingTime);
         m_hunterSecondShotPending =
             false;
 
@@ -82,11 +83,16 @@ void TankWeapon::Update(
     // リロード
     // ============================================
 
-    m_remainingTime -=
-        deltaTime;
+    // 冷却中だけ時間を進め、発射可能になったフレームの超過分を残す。
+    // 初回射撃や待機中の時間は、次の連射を早めるために使わない。
+    if (m_remainingTime > 0.0f)
+    {
+        m_remainingTime -= deltaTime;
+    }
 
     if (m_waitForFireRelease)
     {
+        m_remainingTime = std::fmax(0.0f, m_remainingTime);
         if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) == 0) { m_waitForFireRelease = false; }
         return;
     }
@@ -166,6 +172,7 @@ void TankWeapon::Update(
 
     if (mouseOnEvolutionUI)
     {
+        m_remainingTime = std::fmax(0.0f, m_remainingTime);
         m_hunterSecondShotPending =
             false;
 
@@ -242,6 +249,7 @@ void TankWeapon::Update(
 
     if (!leftMouse)
     {
+        m_remainingTime = std::fmax(0.0f, m_remainingTime);
         return;
     }
 
@@ -273,6 +281,7 @@ void TankWeapon::Update(
     if (lengthSquared <=
         0.0001f)
     {
+        m_remainingTime = std::fmax(0.0f, m_remainingTime);
         return;
     }
 
@@ -308,6 +317,7 @@ void TankWeapon::Update(
     if (tankClass ==
         PlayerEvolution::Smasher)
     {
+        m_remainingTime = std::fmax(0.0f, m_remainingTime);
         m_twinFireLeft =
             true;
 
@@ -655,8 +665,11 @@ void TankWeapon::Update(
         }
 
 
-        m_remainingTime =
-            reloadInterval;
+        // 通常のフレーム超過は引き継ぐ。1周期以上遅れた場合は借りを残さず、
+        // 復帰後のフレームで弾が立て続けに生成されるのを防ぐ。
+        m_remainingTime = (m_remainingTime > -reloadInterval)
+            ? m_remainingTime + reloadInterval
+            : reloadInterval;
     }
     else
     {
