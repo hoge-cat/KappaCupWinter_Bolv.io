@@ -15,6 +15,20 @@ public:
 	void TakeDamage(float damage);
 
 	/// <summary>
+	/// 通常回復と、30秒間無被弾の後の高速回復を進める。
+	/// ポーズ中は呼び出さず、ゲーム内の経過時間だけを渡す。
+	/// </summary>
+	void UpdateRegeneration(float deltaTime, float normalRegenPerSecond);
+
+	/// <summary>
+	/// 生存中かつ未全快で、無被弾時間が高速回復の開始条件を満たしているか判定する。
+	/// </summary>
+	bool IsHyperRegenerating() const
+	{
+		return !IsDead() && !IsFullHP() && m_damageFreeTime >= HYPER_REGEN_DELAY;
+	}
+
+	/// <summary>
 	/// 現在HPの表示値を取得する。
 	/// </summary>
 	int GetHP() const
@@ -80,7 +94,7 @@ public:
 	/// HPを回復する。
 	/// </summary>
 	/// <param name="amount">回復するHP。</param>
-	void Heal(int amount)
+	void Heal(double amount)
 	{
 		if (amount <= 0 || IsDead())
 		{
@@ -96,9 +110,14 @@ public:
 	}
 
 private:
+	static constexpr double HYPER_REGEN_DELAY = 30.0;
+
 	// Diep.io Lv1基礎HP。
 	int m_maxHP = 50;
 
 	// 弾の倍率による小数ダメージを、表示値への丸めと分離して保持する。
 	double m_hp = 50;
+
+	// 最後に有効なダメージを受けてからのゲーム内経過時間。
+	double m_damageFreeTime = 0.0;
 };

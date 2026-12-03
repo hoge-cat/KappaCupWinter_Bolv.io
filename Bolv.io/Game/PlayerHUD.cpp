@@ -3,6 +3,7 @@
 #include "PlayerHUD.h"
 #include "Player.h"
 #include <cwchar>
+#include <cmath>
 #include "InGameUI.h"
 #include "Enemy.h"
 
@@ -45,6 +46,9 @@ bool PlayerHUD::Start()
 	BolvUI::Rect(m_hpTrack, 204, 12, 0, -395, Vector4(0.18f, 0.18f, 0.18f, 0.8f));
 	BolvUI::Rect(m_hpFill, 196, 6, -98, -395, Vector4(0.40f, 0.83f, 0.36f, 1));
 	m_hpFill.SetPivot(Vector2(0, 0.5f));
+	// 高速回復中の淡い縁光と、HPの充填範囲だけを流れる光。
+	BolvUI::Rect(m_hpRegenGlow, 212, 20, 0, -395, Vector4(.35f, 1.0f, .65f, .25f));
+	BolvUI::Rect(m_hpRegenShine, 20, 6, 0, -395, Vector4(.85f, 1.0f, .90f, .8f));
 	BolvUI::Rect(m_scorePanel, 320, 100, 755, 445, Vector4(0.25f, 0.25f, 0.25f, 0.65f));
 	BolvUI::Rect(m_mapBorder, 184, 184, 825, -410, Vector4(0.20f, 0.20f, 0.20f, 0.85f));
 	BolvUI::Rect(m_mapBackground, 176, 176, 825, -410, Vector4(0.75f, 0.75f, 0.75f, 0.65f));
@@ -87,6 +91,15 @@ void PlayerHUD::Update()
 
 	// HP。
 	const PlayerHealth& health = m_player->GetHealth();
+	if (health.IsHyperRegenerating())
+	{
+		// Updateが止まるポーズ中は、演出の時間も止める。
+		m_regenEffectTime = std::fmod(m_regenEffectTime + g_gameTime->GetFrameDeltaTime(), 10.0f);
+	}
+	else
+	{
+		m_regenEffectTime = 0.0f;
+	}
 
 	wchar_t hpText[256];
 
@@ -141,12 +154,35 @@ void PlayerHUD::Render(RenderContext& rc)
 	{
 		m_xpFill.Draw(rc);
 	}
+	const bool regenerating = health.IsHyperRegenerating();
+	const float pulse = .5f + .5f * std::sin(m_regenEffectTime * 6.2831853f * 2.0f);
+	if (regenerating)
+	{
+		m_hpRegenGlow.SetMulColor(Vector4(.35f, 1.0f, .65f, .15f + .20f * pulse));
+		m_hpRegenGlow.Draw(rc);
+	}
+	m_hpFill.SetMulColor(regenerating ? Vector4(.40f + .20f * pulse, .95f, .55f, 1) : Vector4(.40f, .83f, .36f, 1));
 	m_hpTrack.Draw(rc);
 	m_hpFill.SetScale(Vector3(hp, 1, 1));
 	m_hpFill.Update();
 	if (hp > 0)
 	{
 		m_hpFill.Draw(rc);
+		if (regenerating)
+		{
+			// 光を現在HPの範囲で切り取り、空の部分へはみ出させない。
+			const float filledWidth = 196.0f * hp;
+			const float position = std::fmod(m_regenEffectTime, 1.0f) * (filledWidth + 20.0f);
+			const float left = std::fmax(0.0f, position - 20.0f);
+			const float right = std::fmin(filledWidth, position);
+			if (right > left)
+			{
+				m_hpRegenShine.SetScale(Vector3((right - left) / 20.0f, 1, 1));
+				m_hpRegenShine.SetPosition(Vector3(-98.0f + (left + right) * .5f, -395, 0));
+				m_hpRegenShine.Update();
+				m_hpRegenShine.Draw(rc);
+			}
+		}
 	}
 	m_scorePanel.Draw(rc);
 	m_scoreHeading.Draw(rc);
