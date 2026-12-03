@@ -126,10 +126,19 @@ public:
 		return m_currentLevel;
 	}
 
-	// 進化UIを一時的に閉じる
-	/// <summary>
-	/// 進化候補の表示を一時的に閉じる。
-	/// </summary>
+	/// <summary>無視して閉じた候補を、左上のホバー操作で再表示する。</summary>
+	void ResumeEvolution()
+	{
+		m_evolutionSkipped = false;
+	}
+
+	/// <summary>候補を無視して閉じているか判定する。</summary>
+	bool IsEvolutionSkipped() const
+	{
+		return m_evolutionSkipped;
+	}
+
+	/// <summary>進化候補を一時的に閉じる。</summary>
 	void SkipEvolution()
 	{
 		m_evolutionSkipped = true;
@@ -147,9 +156,6 @@ private:
 
 	// 現在Lv
 	int m_currentLevel = 1;
-
-	// 前回Lv
-	int m_previousLevel = 1;
 
 	// 進化UIを閉じているか
 	bool m_evolutionSkipped = false;
