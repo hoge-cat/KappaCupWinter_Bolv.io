@@ -33,6 +33,10 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	case PlayerEvolution::Sprayer:
 		recoilMultiplier = 0.65f;
 		break;
+	case PlayerEvolution::Destroyer:
+		// Wiki記載のMachine Gunに対する1発の反動15倍を適用する。
+		recoilMultiplier = 0.65f * 15.0f;
+		break;
 	case PlayerEvolution::Sniper:
 	case PlayerEvolution::Assassin:
 		recoilMultiplier = 1.25f;
@@ -44,7 +48,11 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 		break;
 	}
 
-	const float power = BASE_SHOT_RECOIL * recoilMultiplier * bulletSizeMultiplier * bulletSizeMultiplier;
+	// Destroyerは上で反動を指定済みなので、大型弾の面積を二重に掛けない。
+	const float sizeRecoil = m_evolution.GetCurrentClass() == PlayerEvolution::Destroyer
+	                             ? 1.0f
+	                             : bulletSizeMultiplier * bulletSizeMultiplier;
+	const float power = BASE_SHOT_RECOIL * recoilMultiplier * sizeRecoil;
 	AddKnockback(direction * -1.0f, power);
 }
 
