@@ -5,12 +5,13 @@
 
 int PlayerProgress::GetRequiredExperience() const
 {
-	// 最大レベルは45。
 	if (m_level >= 45)
-	{
 		return 0;
-	}
+	return GetTotalExperienceForLevel(m_level + 1) - GetTotalExperienceForLevel(m_level);
+}
 
+int PlayerProgress::GetTotalExperienceForLevel(int level)
+{
 	// Wikiの通常モードの累計経験値。添字0がLv1、添字44がLv45。
 	// 参考: https://diepio.fandom.com/wiki/Levels
 	static const int TOTAL_EXPERIENCE[] = {
@@ -19,8 +20,20 @@ int PlayerProgress::GetRequiredExperience() const
 	    6907, 7698, 8537, 9426, 10368, 11367, 12426, 13549, 14739, 16000, 17337, 18754, 20256, 21849, 23536};
 	static_assert(sizeof(TOTAL_EXPERIENCE) / sizeof(TOTAL_EXPERIENCE[0]) == 45,
 	              "Expected cumulative experience for levels 1 through 45.");
-	// 次レベル欄の転記揺れを避け、累計値の差からレベル内の必要量を求める。
-	return TOTAL_EXPERIENCE[m_level] - TOTAL_EXPERIENCE[m_level - 1];
+	if (level < 1)
+		level = 1;
+	if (level > 45)
+		level = 45;
+	return TOTAL_EXPERIENCE[level - 1];
+}
+
+int PlayerProgress::GetTankKillReward(int score)
+{
+	// Wikiの撃破報酬上限。レベル到達表の23,536とは1点異なる。
+	// 参考: https://diepio.fandom.com/wiki/Levels#Trivia
+	if (score <= 0)
+		return 0;
+	return score > 23537 ? 23537 : score;
 }
 
 bool PlayerProgress::ShouldGiveUpgradePoint(int level) const

@@ -468,7 +468,6 @@ void DefenderBoss::TakeDamage(float damage)
 	}
 	if (auto* player = FindGO<Player>("player"))
 	{
-		player->AddScore(30000);
 		player->AddExperience(30000);
 	}
 	// 敵側の停止と破棄はGameにまとめ、ボスから通常敵の所有関係を操作しない。
