@@ -361,7 +361,8 @@ void PlayerUpgradeUI::Render(RenderContext& rc)
 		const float ratio =
 		    BolvUI::Clamp01(static_cast<float>(m_player->GetStats().GetLevel(type)) / (maximum > 0 ? maximum : 1));
 		m_statBackground[i].Draw(rc);
-		m_statFill[i].SetMulColor(BolvUI::StatColor(smasher && i == 3 ? 7 : i));
+		const Vector4 statColor = BolvUI::StatColor(smasher && i == 3 ? 7 : i);
+		m_statFill[i].SetMulColor(statColor);
 		m_statFill[i].SetScale(Vector3(ratio, 1, 1));
 		m_statFill[i].Update();
 		if (ratio > 0)
@@ -369,9 +370,11 @@ void PlayerUpgradeUI::Render(RenderContext& rc)
 			m_statFill[i].Draw(rc);
 		}
 		const bool enabled = CanUpgradeRow(i);
+		// 強化可能な＋ボックスも各能力の色にそろえる。
+		const float brightness = hovered == i ? 1.0f : .75f;
 		m_plusBackground[i].SetMulColor(
-		    enabled ? (hovered == i ? Vector4(0.12f, 0.65f, 0.82f, 1) : Vector4(0.12f, 0.32f, 0.42f, 1))
-		            : Vector4(0.16f, 0.18f, 0.20f, 1));
+		    enabled ? Vector4(statColor.x * brightness, statColor.y * brightness, statColor.z * brightness, 1)
+		            : Vector4(.16f, .18f, .20f, 1));
 		m_plusFont[i].SetColor(enabled ? Vector4(1, 1, 1, 1) : Vector4(0.42f, 0.44f, 0.46f, 1));
 		m_plusBackground[i].Draw(rc);
 		m_plusFont[i].Draw(rc);
