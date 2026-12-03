@@ -49,23 +49,9 @@ void TrapRenderer::Render(RenderContext& rc)
 		               // Position
 		               const Vector3& position = trap->GetPosition();
 
-		               // Trap本来の回転
-		               const Quaternion& trapRotation = trap->GetRotation();
-
-		               // モデル姿勢補正
-		               // 3ds Max(Z-up) → ゲーム側で地面に寝かせる
-		               Quaternion modelCorrection;
-		               modelCorrection.SetRotationDeg(Vector3::AxisX, 90.0f);
-
-		               // 最終回転
-		               // 掛け順が重要
-		               Quaternion rotation = trapRotation * modelCorrection;
-
-		               // Scale
-		               // Trap.max自体が
-		               // Outer Radius = 12
-		               // なので追加縮小せず、
-		               // LevelScaleだけ適用。
+		               // Y-upの立体スパイク球なので、旧平面モデルの90度補正は不要。
+		               const Quaternion& rotation = trap->GetRotation();
+		               // 外半径12のモデルへ、既存のレベル倍率だけを適用する。
 		               const float levelScale = trap->GetLevelScale();
 
 		               const Vector3 scale(levelScale, levelScale, levelScale);

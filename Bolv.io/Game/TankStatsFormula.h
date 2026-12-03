@@ -6,6 +6,11 @@
 class TankStatsFormula
 {
 public:
+	/// <summary>
+	/// Trapperの威力を、小数を保持して取得する。
+	/// </summary>
+	static float GetTrapperDamage(int bulletDamageLevel);
+
 	// 砲身の太さは3D用の調整値。弾の直径は基本戦車の2倍。
 	static constexpr float DESTROYER_BARREL_WIDTH = 2.20f;
 	static constexpr float DESTROYER_BULLET_SIZE = 2.0f;

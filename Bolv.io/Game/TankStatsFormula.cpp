@@ -306,3 +306,10 @@ float TankStatsFormula::GetDestroyerReloadInterval(int reloadLevel)
 	static const int ticks[] = {60, 55, 51, 46, 42, 39, 35, 32};
 	return ticks[ClampStatLevel(reloadLevel, 7)] * 0.04f;
 }
+
+float TankStatsFormula::GetTrapperDamage(int bulletDamageLevel)
+{
+	// Wiki掲載の8.4 + 3.6/pt。命中してHPへ反映されるまで丸めない。
+	// 参考: https://diepio.fandom.com/wiki/Trapper
+	return 8.4f + 3.6f * ClampStatLevel(bulletDamageLevel, 7);
+}

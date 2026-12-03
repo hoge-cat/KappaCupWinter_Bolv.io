@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "TankWeapon.h"
+#include "TankStatsFormula.h"
 #include "Trap.h"
 #include "Player.h"
 
@@ -55,8 +56,8 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 	// Trap Damage
 	// 本家:
 	// 8.4 + 3.6 × Bullet Damage
-	// Bolv.ioはintなので四捨五入。
-	const int damage = static_cast<int>(8.4f + 3.6f * static_cast<float>(bulletDamageLevel) + 0.5f);
+	// 通常弾と同様、命中時まで小数を保持する。
+	const float damage = TankStatsFormula::GetTrapperDamage(bulletDamageLevel);
 
 	// Trap Penetration
 	// 本家:
