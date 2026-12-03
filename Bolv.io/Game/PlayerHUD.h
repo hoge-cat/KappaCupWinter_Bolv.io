@@ -25,6 +25,8 @@ private:
 	Player* m_player = nullptr;
 	SpriteRender m_xpOutline, m_xpTrack, m_xpFill;
 	SpriteRender m_hpTrack, m_hpFill;
+	SpriteRender m_hpRegenGlow, m_hpRegenShine;
+	float m_regenEffectTime = 0.0f;
 	SpriteRender m_scorePanel;
 	SpriteRender m_mapBorder, m_mapBackground, m_mapPlayer, m_mapBoss;
 	SpriteRender m_mapEnemies[32];

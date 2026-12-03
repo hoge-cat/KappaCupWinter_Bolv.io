@@ -127,30 +127,8 @@ void Player::Update()
 		m_health.SetMaxHP(targetMaxHP);
 	}
 
-	// Health Regen
-	// Diep.io通常回復式
-	// MaxHP / 30 *
-	// (0.03 + 0.12 * RegenLevel)
-	// 小数HPはAccumulatorに貯める。
-	if (!m_health.IsFullHP())
-	{
-		const float regenPerSecond = m_stats.GetHealthRegenPerSecond(m_health.GetMaxHP());
-
-		m_healthRegenAccumulator += regenPerSecond * deltaTime;
-
-		const int healAmount = static_cast<int>(m_healthRegenAccumulator);
-
-		if (healAmount > 0)
-		{
-			m_health.Heal(healAmount);
-
-			m_healthRegenAccumulator -= static_cast<float>(healAmount);
-		}
-	}
-	else
-	{
-		m_healthRegenAccumulator = 0.0f;
-	}
+	// 小数の通常回復と無被弾時間はHP管理側でまとめて進める。
+	m_health.UpdateRegeneration(deltaTime, m_stats.GetHealthRegenPerSecond(m_health.GetMaxHP()));
 
 	// 進化
 	m_evolution.Update(m_progress.GetLevel());

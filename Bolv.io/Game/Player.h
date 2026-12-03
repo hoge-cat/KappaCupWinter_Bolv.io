@@ -347,10 +347,6 @@ private:
 
 	PlayerEvolution::TankClass m_previousTankClass = PlayerEvolution::Basic;
 
-	// Health Regen
-	// 小数HPの回復量を保持する。
-	float m_healthRegenAccumulator = 0.0f;
-
 	bool m_debugLevelUpKeyPressed = false;
 
 	Vector3 m_position = Vector3(0.0f, 50.0f, 0.0f);
