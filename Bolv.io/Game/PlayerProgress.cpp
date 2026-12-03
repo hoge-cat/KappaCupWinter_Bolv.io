@@ -11,12 +11,16 @@ int PlayerProgress::GetRequiredExperience() const
 		return 0;
 	}
 
-	// 現在はテストしやすい値。
-	// Lv1 → 10
-	// Lv2 → 15
-	// Lv3 → 20
-	// Lv4 → 25
-	return 10 + (m_level - 1) * 5;
+	// Wikiの通常モードの累計経験値。添字0がLv1、添字44がLv45。
+	// 参考: https://diepio.fandom.com/wiki/Levels
+	static const int TOTAL_EXPERIENCE[] = {
+	    0,    4,    13,   28,   50,    78,    113,   157,   211,   275,   350,   437,   538,   655,   787,
+	    938,  1109, 1301, 1516, 1757,  2026,  2325,  2658,  3026,  3433,  3883,  4379,  4925,  5525,  6184,
+	    6907, 7698, 8537, 9426, 10368, 11367, 12426, 13549, 14739, 16000, 17337, 18754, 20256, 21849, 23536};
+	static_assert(sizeof(TOTAL_EXPERIENCE) / sizeof(TOTAL_EXPERIENCE[0]) == 45,
+	              "Expected cumulative experience for levels 1 through 45.");
+	// 次レベル欄の転記揺れを避け、累計値の差からレベル内の必要量を求める。
+	return TOTAL_EXPERIENCE[m_level] - TOTAL_EXPERIENCE[m_level - 1];
 }
 
 bool PlayerProgress::ShouldGiveUpgradePoint(int level) const
