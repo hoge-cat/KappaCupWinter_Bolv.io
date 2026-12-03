@@ -579,3 +579,22 @@ float TankStatsFormula::GetLevelScale(
                 )
         );
 }
+// 1tick = 0.04秒。単純なBasic倍率では段階ごとの短縮幅を再現できない。
+// 参考: https://diepio.fandom.com/wiki/Sniper
+float TankStatsFormula::GetSniperReloadInterval(int reloadLevel)
+{
+    static const int ticks[] = { 23, 21, 19, 18, 16, 15, 14, 12 };
+    return ticks[ClampStatLevel(reloadLevel, 7)] * 0.04f;
+}
+
+// 参考: https://diepio.fandom.com/wiki/Assassin
+float TankStatsFormula::GetAssassinReloadInterval(int reloadLevel)
+{
+    static const int ticks[] = { 30, 28, 26, 23, 21, 20, 18, 16 };
+    return ticks[ClampStatLevel(reloadLevel, 7)] * 0.04f;
+}
+
+float TankStatsFormula::GetSniperBulletSpeedMultiplier()
+{
+    return 1.4f;
+}
