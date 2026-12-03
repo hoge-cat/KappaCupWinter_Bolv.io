@@ -36,6 +36,7 @@ namespace
     const ProjectileParameters BULLET = { 12, 420.0f, 500, 200, 1.3f };
     const ProjectileParameters TRAP = { 24, 260.0f, 1800, 500, 2.2f };
     Vector3 Direction(float angle) { return Vector3(std::sin(angle), 0, std::cos(angle)); }
+
     Quaternion Rotation(float angle)
     {
         Quaternion rotation = Quaternion::Identity;
@@ -261,24 +262,24 @@ bool DefenderBoss::IsHit(const Vector3& start, const Vector3& end, float radius)
     return true;
 }
 bool DefenderBoss::HitByProjectile(const Vector3& start, const Vector3& end,
-    float radius, int damage, int& penetration)
+    float radius, float damage, float& penetration)
 {
     auto* boss = FindGO<DefenderBoss>("defenderBoss");
     if (!boss || damage <= 0 || penetration <= 0 || !boss->IsHit(start,end,radius)) { return false; }
     // 通常戦車と同じ貫通力の単位で、ボスの体当たり威力を弾の消耗へ換算する。
     constexpr int COST = BODY_DAMAGE * 100;
-    int actualDamage = damage;
-    if (penetration < COST) { actualDamage = static_cast<int>(damage * (penetration / static_cast<float>(COST))); }
-    if (actualDamage < 1) { actualDamage = 1; }
+    float actualDamage = damage;
+    if (penetration < COST) { actualDamage = damage * (penetration / static_cast<float>(COST)); }
     boss->TakeDamage(actualDamage);
     penetration -= COST;
     return true;
 }
-void DefenderBoss::TakeDamage(int damage)
+void DefenderBoss::TakeDamage(float damage)
 {
     if (m_state != State::Fighting || damage <= 0) { return; }
     if (m_flash <= 0) { BulletImpact::Emit(m_position + Vector3(0,BODY_HEIGHT,0), 1.0f, true); }
     m_hp -= damage; m_flash = 0.12f;
+    if (m_hp < 0.0001f) { m_hp = 0.0f; }
     if (m_hp > 0) { return; }
     m_hp = 0; m_state = State::Defeated; m_defeatTimer = 1.4f;
     BulletImpact::EmitDestruction(m_position + Vector3(0,BODY_HEIGHT * 0.5f,0), 4, Vector4(0.95f,0.3f,0.3f,1));
@@ -319,7 +320,7 @@ void DefenderBoss::Render(RenderContext& rc)
     m_barFill.SetScale(Vector3(ratio,1,1)); m_barFill.SetPosition(Vector3(-400+400*ratio,460,0)); m_barFill.Update();
     m_barFill.SetMulColor(m_flash > 0 ? Vector4(1,0.8f,0.8f,1) : Vector4(0.94f,0.25f,0.30f,1));
     m_barBackground.Draw(rc); m_barFill.Draw(rc);
-    wchar_t text[96]; swprintf_s(text,L"Defender　%d / %d",m_hp,MAX_HP);
+    wchar_t text[96]; swprintf_s(text,L"Defender　%d / %d",static_cast<int>(std::ceil(m_hp)),MAX_HP);
     BolvUI::Center(m_name,text,0,505,0.65f);
     m_name.SetShadowParam(true, 2.0f, Vector4(0.05f,0.05f,0.05f,1));
     m_name.Draw(rc);

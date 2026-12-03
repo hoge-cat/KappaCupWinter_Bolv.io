@@ -851,7 +851,7 @@ void Enemy::Render(
 // ============================================================
 
 void Enemy::TakeDamage(
-	int damage,
+	float damage,
 	bool rewardPlayer)
 {
 	if (damage <=
@@ -864,6 +864,7 @@ void Enemy::TakeDamage(
 
 	m_hp -=
 		damage;
+	if (m_hp < 0.0001f) { m_hp = 0.0f; }
 
 
 	if (m_hp >

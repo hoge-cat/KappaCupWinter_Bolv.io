@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 
 
 // 自機のHPを管理する。
@@ -7,15 +8,18 @@ class PlayerHealth
 public:
 
     void TakeDamage(
-        int damage
+        float damage
     );
 
 
     int GetHP() const
     {
-        return m_hp;
+        return static_cast<int>(std::ceil(m_hp));
     }
 
+
+    // 整数の表示値ではなく、内部HPで全快かどうか判定する。
+    bool IsFullHP() const { return m_hp >= m_maxHP; }
 
     int GetMaxHP() const
     {
@@ -111,6 +115,7 @@ private:
         50;
 
 
-    int m_hp =
+    // 弾の倍率による小数ダメージを、表示値への丸めと分離して保持する。
+    double m_hp =
         50;
 };

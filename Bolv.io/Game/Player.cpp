@@ -208,8 +208,7 @@ void Player::Update()
     // 小数HPはAccumulatorに貯める。
     // ============================================
 
-    if (m_health.GetHP() <
-        m_health.GetMaxHP())
+    if (!m_health.IsFullHP())
     {
         const float regenPerSecond =
             m_stats
