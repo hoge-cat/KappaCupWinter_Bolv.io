@@ -6,6 +6,15 @@
 class TankStatsFormula
 {
 public:
+	// 砲身の太さは3D用の調整値。弾の直径は基本戦車の2倍。
+	static constexpr float DESTROYER_BARREL_WIDTH = 2.20f;
+	static constexpr float DESTROYER_BULLET_SIZE = 2.0f;
+
+	/// <summary>
+	/// Destroyerの強化段階ごとの発射間隔を秒で取得する。
+	/// </summary>
+	static float GetDestroyerReloadInterval(int reloadLevel);
+
 	// Wiki掲載の連射表。プレイヤーと敵で同じ強化段階の間隔を使う。
 	/// <summary>
 	/// Sniperの発射間隔を取得する。
