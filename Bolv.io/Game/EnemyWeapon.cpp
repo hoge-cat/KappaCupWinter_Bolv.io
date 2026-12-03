@@ -23,10 +23,6 @@ namespace
         1.35f;
 
 
-    const float MACHINE_GUN_RELOAD_MULTIPLIER =
-        0.45f;
-
-
     const float MACHINE_GUN_SPREAD_DEG =
         6.0f;
 
@@ -214,8 +210,8 @@ void EnemyWeapon::Update(
         );
 
 
-        reloadInterval *=
-            MACHINE_GUN_RELOAD_MULTIPLIER;
+        reloadInterval = TankStatsFormula::GetMachineGunReloadInterval(
+            enemy.GetStats().GetLevel(EnemyStats::Reload));
 
 
         m_twinFireLeft =
@@ -582,6 +578,10 @@ void EnemyWeapon::Fire(
     {
         damageMultiplier *= 0.65f;
         penetration *= 0.9f;
+    }
+    else if (tankClass == EnemyEvolution::MachineGun)
+    {
+        damageMultiplier *= TankStatsFormula::GetMachineGunBulletDamageMultiplier();
     }
     damage *= damageMultiplier;
     collisionDamage *= damageMultiplier;

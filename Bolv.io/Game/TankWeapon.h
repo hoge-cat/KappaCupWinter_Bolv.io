@@ -213,7 +213,6 @@ private:
     );
 
 
-    float GetMachineGunReloadMultiplier() const;
 
 
     // ========================================================
