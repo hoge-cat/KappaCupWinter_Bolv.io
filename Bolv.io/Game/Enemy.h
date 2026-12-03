@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 
 #include "EnemyWeapon.h"
 #include "EnemyMovement.h"
@@ -39,7 +40,7 @@ public:
 	// ============================================
 
 	void TakeDamage(
-		int damage,
+		float damage,
 		bool rewardPlayer = true
 	);
 
@@ -50,7 +51,7 @@ public:
 
 	int GetHP() const
 	{
-		return m_hp;
+		return static_cast<int>(std::ceil(m_hp));
 	}
 
 
@@ -353,6 +354,7 @@ private:
 		50;
 
 
-	int m_hp =
+	// 弾の倍率による小数ダメージを、表示値への丸めと分離して保持する。
+	double m_hp =
 		50;
 };

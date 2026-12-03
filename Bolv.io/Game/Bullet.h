@@ -21,10 +21,10 @@ public:
     void Init(
         const Vector3& position,
         const Vector3& direction,
-        int damage,
+        float damage,
         float speed,
-        int penetration,
-        int collisionDamage,
+        float penetration,
+        float collisionDamage,
         float levelScale
     );
 
@@ -97,14 +97,15 @@ private:
     // Bullet Damage
     // ============================================
 
-    int m_damage =
+    float m_damage =
         7;
 
 
     // ============================================
     // Bullet Penetration
     //
-    // Bolv.io内部では整数スケールを使用。
+    // Bolv.io内部では100倍スケールを使用。
+    // 倍率補正や弾同士の接触で生じる端数も保持する。
     //
     // 0pt = 200
     // 1pt = 350
@@ -114,7 +115,7 @@ private:
     // を100倍したもの。
     // ============================================
 
-    int m_penetration =
+    float m_penetration =
         200;
 
 
@@ -122,6 +123,6 @@ private:
     // Bullet vs Bullet
     // ============================================
 
-    int m_collisionDamage =
+    float m_collisionDamage =
         100;
 };

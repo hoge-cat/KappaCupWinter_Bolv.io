@@ -103,10 +103,10 @@ namespace
 void Bullet::Init(
     const Vector3& position,
     const Vector3& direction,
-    int damage,
+    float damage,
     float speed,
-    int penetration,
-    int collisionDamage,
+    float penetration,
+    float collisionDamage,
     float levelScale)
 {
     // ============================================
@@ -494,7 +494,7 @@ void Bullet::Update()
             // 実際に与えるDamage
             // ====================================
 
-            int actualDamage =
+            float actualDamage =
                 m_damage;
 
 
@@ -518,25 +518,8 @@ void Bullet::Update()
                         );
 
 
-                actualDamage =
-                    static_cast<int>(
-                        static_cast<float>(
-                            m_damage
-                            ) *
-                        damageRate
-                        );
+                actualDamage = m_damage * damageRate;
 
-
-                // =================================
-                // 最低1Damage
-                // =================================
-
-                if (actualDamage <
-                    1)
-                {
-                    actualDamage =
-                        1;
-                }
             }
 
 
@@ -712,7 +695,7 @@ void Bullet::Update()
             // 1回の接触でBulletは消滅。
             // ====================================
 
-            int actualDamage =
+            float actualDamage =
                 m_damage;
 
 
@@ -728,25 +711,8 @@ void Bullet::Update()
                         );
 
 
-                actualDamage =
-                    static_cast<int>(
-                        static_cast<float>(
-                            m_damage
-                            ) *
-                        damageRate
-                        );
+                actualDamage = m_damage * damageRate;
 
-
-                // =================================
-                // 最低1Damage
-                // =================================
-
-                if (actualDamage <
-                    1)
-                {
-                    actualDamage =
-                        1;
-                }
             }
 
 
