@@ -44,10 +44,11 @@ namespace BolvUI
 	/// </summary>
 	inline Vector4 StatColor(int index)
 	{
-		const Vector4 colors[] = {{0.76f, 0.48f, 0.83f, 1}, {0.91f, 0.43f, 0.63f, 1}, {0.89f, 0.38f, 0.38f, 1},
-		                          {0.37f, 0.66f, 0.89f, 1}, {0.90f, 0.79f, 0.35f, 1}, {0.91f, 0.59f, 0.31f, 1},
-		                          {0.40f, 0.78f, 0.79f, 1}, {0.51f, 0.80f, 0.39f, 1}};
-		return colors[index % 8];
+		// 本家ui_replace_colorsの並びは移動速度から回復まで。強化欄用に逆順へ並べる。
+		// 参考: https://diepio.fandom.com/wiki/Console
+		const unsigned int colors[] = {0xFCAD76, 0xF943FF, 0x8543FF, 0x437FFF, 0xFFDE43, 0xFF4343, 0x82FF43, 0x43FFF9};
+		const unsigned int color = colors[index % 8];
+		return Vector4(((color >> 16) & 255) / 255.0f, ((color >> 8) & 255) / 255.0f, (color & 255) / 255.0f, 1.0f);
 	}
 
 	/// <summary>
