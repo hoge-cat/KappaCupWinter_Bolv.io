@@ -785,7 +785,7 @@ void TankWeapon::Fire(
     // 弾性能
     // ============================================
 
-    int damage =
+    float damage =
         1;
 
 
@@ -793,11 +793,11 @@ void TankWeapon::Fire(
         500.0f;
 
 
-    int penetration =
+    float penetration =
         100;
 
 
-    int collisionDamage =
+    float collisionDamage =
         100;
 
 
@@ -838,156 +838,35 @@ void TankWeapon::Fire(
             ->GetBulletCollisionDamage();
 
 
-        // ========================================
-        // Quad Tank
-        // ========================================
-
-        if (tankClass ==
-            PlayerEvolution::QuadTank)
+        // 基本値に砲身ごとの倍率を掛ける。HPへ反映するまで丸めず、
+        // Twinの4.55など、一発に含まれる小数も保持する。
+        float damageMultiplier = 1.0f;
+        float penetrationMultiplier = 1.0f;
+        if (tankClass == PlayerEvolution::Twin)
         {
-            damage =
-                static_cast<int>(
-                    static_cast<float>(
-                        damage
-                        ) *
-                    0.75f +
-                    0.5f
-                    );
-
-
-            if (damage <
-                1)
-            {
-                damage =
-                    1;
-            }
+            damageMultiplier = 0.65f;
+            penetrationMultiplier = 0.9f;
         }
-
-
-        // ========================================
-        // Twin Flank
-        //
-        // Damage:
-        // Basicの60%
-        //
-        // Penetration:
-        // Basicの90%
-        // ========================================
-
-        if (tankClass ==
-            PlayerEvolution::TwinFlank)
+        else if (tankClass == PlayerEvolution::TripleShot)
         {
-            // ====================================
-            // Bullet Damage
-            // ====================================
-
-            damage =
-                static_cast<int>(
-                    static_cast<float>(
-                        damage
-                        ) *
-                    GetTwinFlankBulletDamageMultiplier() +
-                    0.5f
-                    );
-
-
-            if (damage <
-                1)
-            {
-                damage =
-                    1;
-            }
-
-
-            // ====================================
-            // Bullet Penetration
-            // ====================================
-
-            penetration =
-                static_cast<int>(
-                    static_cast<float>(
-                        penetration
-                        ) *
-                    GetTwinFlankBulletPenetrationMultiplier() +
-                    0.5f
-                    );
-
-
-            if (penetration <
-                1)
-            {
-                penetration =
-                    1;
-            }
-
-
-            // ====================================
-            // Bullet vs Bullet Damage
-            // ====================================
-
-            collisionDamage =
-                static_cast<int>(
-                    static_cast<float>(
-                        collisionDamage
-                        ) *
-                    GetTwinFlankBulletDamageMultiplier() +
-                    0.5f
-                    );
-
-
-            if (collisionDamage <
-                1)
-            {
-                collisionDamage =
-                    1;
-            }
+            damageMultiplier = 0.7f;
         }
-
-
-        // ========================================
-        // Hunter
-        //
-        // Damage 75%
-        // ========================================
-
-        if (tankClass ==
-            PlayerEvolution::Hunter)
+        else if (tankClass == PlayerEvolution::QuadTank)
         {
-            damage =
-                static_cast<int>(
-                    static_cast<float>(
-                        damage
-                        ) *
-                    GetHunterBulletDamageMultiplier() +
-                    0.5f
-                    );
-
-
-            collisionDamage =
-                static_cast<int>(
-                    static_cast<float>(
-                        collisionDamage
-                        ) *
-                    GetHunterBulletDamageMultiplier() +
-                    0.5f
-                    );
-
-
-            if (damage <
-                1)
-            {
-                damage =
-                    1;
-            }
-
-
-            if (collisionDamage <
-                1)
-            {
-                collisionDamage =
-                    1;
-            }
+            damageMultiplier = 0.75f;
         }
+        else if (tankClass == PlayerEvolution::TwinFlank)
+        {
+            damageMultiplier = GetTwinFlankBulletDamageMultiplier();
+            penetrationMultiplier = GetTwinFlankBulletPenetrationMultiplier();
+        }
+        else if (tankClass == PlayerEvolution::Hunter)
+        {
+            damageMultiplier = GetHunterBulletDamageMultiplier();
+        }
+        damage *= damageMultiplier;
+        collisionDamage *= damageMultiplier;
+        penetration *= penetrationMultiplier;
 
 
         // ========================================

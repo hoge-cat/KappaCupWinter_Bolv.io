@@ -136,7 +136,7 @@ private:
         8;
 
 
-    int m_penetration =
+    float m_penetration =
         300;
 
 

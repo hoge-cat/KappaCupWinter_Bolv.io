@@ -427,7 +427,7 @@ bool ShapeBox::IsHit(
 // ============================================================
 
 void ShapeBox::TakeDamage(
-    int damage,
+    float damage,
     bool rewardPlayer)
 {
     if (m_hp <= 0 ||
@@ -439,6 +439,7 @@ void ShapeBox::TakeDamage(
 
     m_hp -=
         damage;
+    if (m_hp < 0.0001f) { m_hp = 0.0f; }
 
 
     if (m_hp <= 0)

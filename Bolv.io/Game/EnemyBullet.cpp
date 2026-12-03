@@ -47,10 +47,10 @@ namespace
 void EnemyBullet::Init(
     const Vector3& position,
     const Vector3& direction,
-    int damage,
+    float damage,
     float speed,
-    int penetration,
-    int collisionDamage,
+    float penetration,
+    float collisionDamage,
     float levelScale,
     Enemy* owner
 )
@@ -277,7 +277,7 @@ void EnemyBullet::Update()
         // 実Damage
         // ========================================
 
-        int actualDamage =
+        float actualDamage =
             m_damage;
 
 
@@ -293,21 +293,9 @@ void EnemyBullet::Update()
                     );
 
 
-            actualDamage =
-                static_cast<int>(
-                    static_cast<float>(
-                        m_damage
-                        ) *
-                    damageRate
-                    );
+            actualDamage = m_damage * damageRate;
 
 
-            if (actualDamage <
-                1)
-            {
-                actualDamage =
-                    1;
-            }
         }
 
 
@@ -420,7 +408,7 @@ void EnemyBullet::Update()
             // 実Damage
             // ====================================
 
-            int actualDamage =
+            float actualDamage =
                 m_damage;
 
 
@@ -436,21 +424,9 @@ void EnemyBullet::Update()
                         );
 
 
-                actualDamage =
-                    static_cast<int>(
-                        static_cast<float>(
-                            m_damage
-                            ) *
-                        damageRate
-                        );
+                actualDamage = m_damage * damageRate;
 
 
-                if (actualDamage <
-                    1)
-                {
-                    actualDamage =
-                        1;
-                }
             }
 
 
@@ -591,7 +567,7 @@ void EnemyBullet::Update()
             // 実Damage
             // ====================================
 
-            int actualDamage =
+            float actualDamage =
                 m_damage;
 
 
@@ -607,21 +583,9 @@ void EnemyBullet::Update()
                         );
 
 
-                actualDamage =
-                    static_cast<int>(
-                        static_cast<float>(
-                            m_damage
-                            ) *
-                        damageRate
-                        );
+                actualDamage = m_damage * damageRate;
 
 
-                if (actualDamage <
-                    1)
-                {
-                    actualDamage =
-                        1;
-                }
             }
 
 

@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <cmath>
 
 
 class ShapeBox : public IGameObject
@@ -54,8 +55,7 @@ public:
 
     int GetHP() const
     {
-        return
-            m_hp;
+        return static_cast<int>(std::ceil(m_hp));
     }
 
 
@@ -122,7 +122,7 @@ public:
     // ============================================
 
     void TakeDamage(
-        int damage,
+        float damage,
         bool giveReward = true
     );
 
@@ -162,7 +162,8 @@ private:
         Vector3::Zero;
 
 
-    int m_hp =
+    // 弾の倍率による小数ダメージを、表示値への丸めと分離して保持する。
+    double m_hp =
         MAX_HP;
 
 

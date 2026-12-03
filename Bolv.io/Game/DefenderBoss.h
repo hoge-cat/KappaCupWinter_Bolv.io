@@ -16,14 +16,14 @@ public:
     bool HasEncounterStarted() const { return m_state != State::Waiting; }
     bool IsClearReady() const { return m_state == State::Defeated && m_defeatTimer <= 0; }
     static bool HitByProjectile(const Vector3& start, const Vector3& end,
-        float radius, int damage, int& penetration);
+        float radius, float damage, float& penetration);
 private:
     enum class State { Waiting, Warning, Fighting, Defeated };
     void BeginWarning(const Player& player);
     void UpdateFight(Player& player, float deltaTime);
     void UpdateModels();
     void Fire(const Vector3& position, const Vector3& direction, bool trap);
-    void TakeDamage(int damage);
+    void TakeDamage(float damage);
     bool IsHit(const Vector3& start, const Vector3& end, float radius) const;
     static constexpr int MAX_HP = 1000;
     State m_state = State::Waiting;
@@ -33,7 +33,8 @@ private:
     MuzzleSmoke m_muzzleSmoke;
     float m_rotation = 0, m_warningTimer = 0, m_trapTimer = 1;
     float m_contactTimer = 0, m_defeatTimer = 0, m_flash = 0, m_regeneration = 0;
-    int m_hp = MAX_HP;
+    // 弾の倍率による小数ダメージを、表示値への丸めと分離して保持する。
+    double m_hp = MAX_HP;
     std::array<float, 3> m_shotTimers = { 0, 0.22f, 0.44f };
     std::array<Vector3, 3> m_turretPositions;
     ModelRender m_body;
