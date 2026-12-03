@@ -4,7 +4,8 @@ enum class EnemyMoveType
 {
 	Chase,
 	KeepDistance,
-	Orbit
+	Orbit,
+	Travel
 };
 
 /// <summary>
@@ -17,7 +18,8 @@ public:
 	/// 毎フレームの処理を更新する。
 	/// </summary>
 	void Update(Vector3& position, Vector3& aimDirection, const Vector3& targetPosition, EnemyMoveType type,
-	            float deltaTime, float movementSpeedMultiplier, float maxAimErrorDeg, float aimChangeInterval);
+	            float deltaTime, float movementSpeedMultiplier, float maxAimErrorDeg, float aimChangeInterval,
+	            const Vector3& aimTargetPosition);
 
 	/// <summary>
 	/// 周回する向きを設定する。

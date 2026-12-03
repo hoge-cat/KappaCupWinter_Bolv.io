@@ -7,6 +7,7 @@
 #include "ShapeBox.h"
 #include "CollisionGrid.h"
 #include <cmath>
+#include <functional>
 
 namespace
 {
@@ -112,6 +113,27 @@ void EnemyBullet::Update()
 	const Vector3 previousPosition = m_position;
 
 	const Vector3 nextPosition = m_position + m_direction * m_speed * deltaTime;
+
+	// 違う戦車が発射した弾同士も相殺し、敵AIの迎撃を実際の衝突へつなげる。
+	// 同じ組を両方のUpdateで処理しない。発射した本人の弾同士は無視する。
+	QueryGOs<EnemyBullet>("enemyBullet",
+	                      [&](EnemyBullet* other)
+	                      {
+		                      if (!other || other == this || other->IsDead() || other->GetOwner() == m_owner ||
+		                          std::less<const EnemyBullet*>{}(other, this))
+			                      return true;
+		                      if (!other->IsHitByBullet(previousPosition, nextPosition, m_radius))
+			                      return true;
+		                      const float otherDamage = other->GetCollisionDamage();
+		                      other->TakeCollisionDamage(m_collisionDamage);
+		                      m_bulletHealth -= otherDamage;
+		                      return m_bulletHealth > 0;
+	                      });
+	if (IsDead())
+	{
+		DeleteGO(this);
+		return;
+	}
 
 	// Player
 	Player* player = FindGO<Player>("player");

@@ -1,275 +1,338 @@
 #include "stdafx.h"
 #include "EnemyTargeting.h"
-
 #include "Enemy.h"
 #include "Player.h"
-
-#include <vector>
+#include "ShapeBox.h"
+#include "Bullet.h"
+#include "EnemyBullet.h"
 #include <cmath>
 #include <cstdlib>
+#include <limits>
 
 namespace
 {
-	// ターゲットを探す最大距離
-	const float TARGET_SEARCH_RADIUS = 900.0f;
+	constexpr float SEARCH_RADIUS = 900.0f;
+	constexpr float PROJECTILE_RADIUS = 450.0f;
 
-	struct TargetCandidate
+	float DistanceSquared(const Vector3& a, const Vector3& b)
 	{
-		bool isPlayer = false;
+		const float x = a.x - b.x, z = a.z - b.z;
+		return x * x + z * z;
+	}
 
-		Enemy* enemy = nullptr;
+	// 実際の当たり判定に入るコースだけを迎撃する。近くを通るだけの弾は無視する。
+	bool IsIncoming(const Enemy& owner, const Vector3& position, const Vector3& velocity, float bulletRadius,
+	                float remainingLifetime)
+	{
+		if (DistanceSquared(position, owner.GetPosition()) > PROJECTILE_RADIUS * PROJECTILE_RADIUS)
+			return false;
+		Vector3 center = owner.GetPosition();
+		center.y += 30.0f * owner.GetLevelScale();
+		const Vector3 offset = position - center;
+		const float speedSquared = velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z;
+		const float approach = offset.x * velocity.x + offset.y * velocity.y + offset.z * velocity.z;
+		// 通過済み・停止済み・消滅直前の弾を追い続けない。
+		if (speedSquared < .001f || approach >= 0 || remainingLifetime <= 0)
+			return false;
+		// 直近0.65秒だけ予測する。弾の半径と高さも通常の被弾判定とそろえる。
+		const float predictionTime = std::fmin(.65f, remainingLifetime);
+		return owner.IsHit(position, position + velocity * predictionTime, bulletRadius);
+	}
 
-		Vector3 position = Vector3::Zero;
+	// 交戦方向から左右25度以内だけ迎撃する。現在の砲身方向で判定すると、
+	// 迎撃を繰り返すたびに基準が横へずれてしまうため、戦車への方向を使う。
+	bool IsWithinInterceptAngle(const Enemy& owner, const Vector3& aimPosition, const Vector3& forward)
+	{
+		Vector3 aim = aimPosition - owner.GetPosition();
+		aim.y = 0;
+		Vector3 reference = forward;
+		reference.y = 0;
+		if (aim.LengthSq() < .001f || reference.LengthSq() < .001f)
+			return false;
+		aim.Normalize();
+		reference.Normalize();
+		constexpr float COS_INTERCEPT_ANGLE = .9063078f; // cos(25度)
+		return aim.x * reference.x + aim.z * reference.z >= COS_INTERCEPT_ANGLE;
+	}
 
-		float weight = 0.0f;
-	};
-} // namespace
+	Vector3 ProjectileAim(const Enemy& owner, const Vector3& position, const Vector3& velocity)
+	{
+		// 弾を追いかけず、射撃が届くまでの短い時間だけ先を狙う。
+		const float distance = std::sqrt(DistanceSquared(owner.GetPosition(), position));
+		const float time = std::fmin(.25f, distance / std::fmax(1.0f, owner.GetBulletSpeed()));
+		return position + velocity * time;
+	}
 
-// RandomRange
+	template <class T, class Valid>
+	bool RefreshObject(const char* name, const IGameObject* identity, Vector3& position, Valid valid)
+	{
+		bool found = false;
+		QueryGOs<T>(name,
+		            [&](T* object)
+		            {
+			            if (!object || object != identity || !valid(object))
+				            return true;
+			            position = object->GetPosition();
+			            found = true;
+			            return false;
+		            });
+		return found;
+	}
+}
+
 float EnemyTargeting::RandomRange(float minValue, float maxValue)
 {
-	const float random01 = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
-
-	return minValue + (maxValue - minValue) * random01;
+	return minValue + (maxValue - minValue) * (static_cast<float>(std::rand()) / RAND_MAX);
 }
 
-// Update
 void EnemyTargeting::Update(Enemy& owner, Player* player, float deltaTime)
 {
+	const bool wasRetreating = m_retreating;
+	const float hpRate = static_cast<float>(owner.GetHP()) / std::fmax(1.0f, static_cast<float>(owner.GetMaxHP()));
+	if (hpRate <= .30f)
+		m_retreating = true;
+	else if (hpRate >= .55f)
+		m_retreating = false;
+	m_combatTimer = std::fmax(0.0f, m_combatTimer - deltaTime);
+	m_dodgeTimer = std::fmax(0.0f, m_dodgeTimer - deltaTime);
 	m_reselectTimer -= deltaTime;
-
-	// 現在のターゲットがまだ有効か確認
-	const bool targetValid = RefreshTarget(owner, player);
-
-	// 死亡・消滅した場合、
-	// または一定時間が経過した場合に再選択
-	if (!targetValid || m_reselectTimer <= 0.0f)
+	const bool lostTarget = HasTarget() && !RefreshTarget(owner, player);
+	if (lostTarget || m_reselectTimer <= 0 || wasRetreating != m_retreating)
 	{
 		SelectTarget(owner, player);
-
-		// 毎回同じ周期にすると機械的なので
-		// 少しランダム化
-		m_reselectTimer = RandomRange(1.5f, 3.0f);
+		// 全員が同時に切り替えず、現在の対象への優先度も少し残す。
+		m_reselectTimer = m_targetType == TargetShape ? RandomRange(.10f, .18f) : RandomRange(.18f, .30f);
 	}
+	UpdateMovementTarget(owner, deltaTime);
 }
 
-// RefreshTarget
 bool EnemyTargeting::RefreshTarget(Enemy& owner, Player* player)
 {
-	// Playerを狙っている
-	if (m_targetType == TargetPlayer)
+	bool valid = false;
+	Vector3 velocity = Vector3::Zero;
+	switch (m_targetType)
 	{
-		if (player == nullptr)
-		{
-			return false;
-		}
-
-		if (player->GetHealth().IsDead())
-		{
-			return false;
-		}
-
-		m_targetPosition = player->GetPosition();
-
-		return true;
+	case TargetPlayer:
+		valid = player && !player->GetHealth().IsDead();
+		if (valid)
+			m_targetPosition = player->GetPosition();
+		break;
+	case TargetEnemy:
+		valid = RefreshObject<Enemy>("enemy", m_targetObject, m_targetPosition,
+		                             [&](Enemy* enemy) { return enemy != &owner && !enemy->IsDead(); });
+		break;
+	case TargetShape:
+		valid = RefreshObject<ShapeBox>("shapeBox", m_targetObject, m_targetPosition,
+		                                [](ShapeBox* shape) { return shape->IsAlive(); });
+		break;
+	case TargetPlayerBullet:
+		valid = RefreshObject<Bullet>("bullet", m_targetObject, m_targetPosition,
+		                              [&](Bullet* bullet)
+		                              {
+			                              velocity = bullet->GetVelocity();
+			                              if (bullet->IsDead() ||
+			                                  !IsIncoming(owner, bullet->GetPosition(), bullet->GetVelocity(),
+			                                              bullet->GetCollisionRadius(), bullet->GetRemainingLifetime()))
+				                              return false;
+			                              return true;
+		                              });
+		break;
+	case TargetEnemyBullet:
+		valid = RefreshObject<EnemyBullet>("enemyBullet", m_targetObject, m_targetPosition,
+		                                   [&](EnemyBullet* bullet)
+		                                   {
+			                                   velocity = bullet->GetVelocity();
+			                                   return !bullet->IsDead() && bullet->GetOwner() != &owner &&
+			                                          IsIncoming(owner, bullet->GetPosition(), bullet->GetVelocity(),
+			                                                     bullet->GetCollisionRadius(),
+			                                                     bullet->GetRemainingLifetime());
+		                                   });
+		break;
+	default:
+		break;
 	}
-
-	// Enemyを狙っている
-	// m_targetEnemyをいきなりdereferenceせず、
-	// 現在存在するEnemy一覧から同じポインタを探す。
-	bool found = false;
-
-	QueryGOs<Enemy>("enemy",
-	                [&](Enemy* enemy)
-	                {
-		                if (enemy == nullptr)
-		                {
-			                return true;
-		                }
-
-		                if (enemy == &owner)
-		                {
-			                return true;
-		                }
-
-		                if (enemy != m_targetEnemy)
-		                {
-			                return true;
-		                }
-
-		                if (enemy->IsDead())
-		                {
-			                return false;
-		                }
-
-		                m_targetPosition = enemy->GetPosition();
-
-		                found = true;
-
-		                return false;
-	                });
-
-	if (!found)
+	if (valid && IsTargetProjectile())
 	{
-		m_targetEnemy = nullptr;
+		m_targetPosition = ProjectileAim(owner, m_targetPosition, velocity);
+		valid = IsWithinInterceptAngle(owner, m_targetPosition, m_interceptForward);
 	}
-
-	return found;
+	return valid && DistanceSquared(owner.GetPosition(), m_targetPosition) <= SEARCH_RADIUS * SEARCH_RADIUS;
 }
 
-// SelectTarget
 void EnemyTargeting::SelectTarget(Enemy& owner, Player* player)
 {
-	std::vector<TargetCandidate> candidates;
-
-	const Vector3 ownerPosition = owner.GetPosition();
-
-	// Player候補
-	if (player != nullptr && !player->GetHealth().IsDead())
+	const Vector3 position = owner.GetPosition();
+	float bestScore = (std::numeric_limits<float>::max)();
+	int bestPriority = 4;
+	bool combatNearby = false;
+	float threatDistance = SEARCH_RADIUS * SEARCH_RADIUS;
+	TargetType selectedType = TargetNone;
+	const IGameObject* selectedObject = nullptr;
+	Vector3 selectedPosition = position;
+	m_hasThreat = false;
+	const auto consider = [&](TargetType type, const IGameObject* object, const Vector3& point, float weight)
 	{
-		const Vector3 playerPosition = player->GetPosition();
-
-		const float dx = playerPosition.x - ownerPosition.x;
-
-		const float dz = playerPosition.z - ownerPosition.z;
-
-		const float distance = std::sqrt(dx * dx + dz * dz);
-
-		if (distance <= TARGET_SEARCH_RADIUS)
+		const float distanceSquared = DistanceSquared(position, point);
+		if (distanceSquared > SEARCH_RADIUS * SEARCH_RADIUS)
+			return;
+		const bool projectile = type == TargetPlayerBullet || type == TargetEnemyBullet;
+		const bool tank = type == TargetPlayer || type == TargetEnemy;
+		if (projectile && !IsWithinInterceptAngle(owner, point, m_interceptForward))
+			return;
+		const bool closeTank = tank && distanceSquared <= 600.0f * 600.0f;
+		if (projectile || closeTank)
+			combatNearby = true;
+		// 距離だけで図形が勝たないよう、危険度を先に比較する。
+		// 直撃コースの弾 > 近い戦車 > 図形 > 遠い戦車。
+		const int priority = projectile ? 0 : (tank ? ((closeTank || m_combatTimer > 0) ? 1 : 3) : 2);
+		// プレイヤーと他の戦車は同じ基準。対象の維持補正は同じ優先度の中だけで使う。
+		float score = std::sqrt(distanceSquared) * weight;
+		if (object == m_targetObject && type == m_targetType)
+			score *= .75f;
+		if (priority < bestPriority || (priority == bestPriority && score < bestScore))
 		{
-			const float distanceRate = 1.0f - distance / TARGET_SEARCH_RADIUS;
-
-			TargetCandidate candidate;
-
-			candidate.isPlayer = true;
-
-			candidate.enemy = nullptr;
-
-			candidate.position = playerPosition;
-
-			// Playerだけが集中砲火されすぎないよう
-			// Enemy候補より少し低い基本値。
-			candidate.weight = 0.85f + distanceRate * 1.5f;
-
-			candidates.push_back(candidate);
+			bestPriority = priority;
+			bestScore = score;
+			selectedType = type;
+			selectedObject = object;
+			selectedPosition = point;
 		}
+	};
+	const auto threat = [&](const Vector3& point)
+	{
+		const float distance = DistanceSquared(position, point);
+		if (distance < threatDistance)
+		{
+			threatDistance = distance;
+			m_threatPosition = point;
+			m_hasThreat = true;
+		}
+	};
+	if (player && !player->GetHealth().IsDead())
+	{
+		consider(TargetPlayer, player, player->GetPosition(), 1.0f);
+		threat(player->GetPosition());
 	}
-
-	// 他Enemy候補
 	QueryGOs<Enemy>("enemy",
 	                [&](Enemy* enemy)
 	                {
-		                if (enemy == nullptr)
-		                {
+		                if (!enemy || enemy == &owner || enemy->IsDead())
 			                return true;
-		                }
-
-		                // 自分自身は狙わない。
-		                if (enemy == &owner)
-		                {
-			                return true;
-		                }
-
-		                if (enemy->IsDead())
-		                {
-			                return true;
-		                }
-
-		                const Vector3 enemyPosition = enemy->GetPosition();
-
-		                const float dx = enemyPosition.x - ownerPosition.x;
-
-		                const float dz = enemyPosition.z - ownerPosition.z;
-
-		                const float distance = std::sqrt(dx * dx + dz * dz);
-
-		                if (distance > TARGET_SEARCH_RADIUS)
-		                {
-			                return true;
-		                }
-
-		                const float distanceRate = 1.0f - distance / TARGET_SEARCH_RADIUS;
-
-		                TargetCandidate candidate;
-
-		                candidate.isPlayer = false;
-
-		                candidate.enemy = enemy;
-
-		                candidate.position = enemyPosition;
-
-		                candidate.weight = 1.0f + distanceRate * 1.5f;
-
-		                candidates.push_back(candidate);
-
+		                consider(TargetEnemy, enemy, enemy->GetPosition(), 1.0f);
+		                threat(enemy->GetPosition());
 		                return true;
 	                });
+	// 弾を評価する前に交戦相手への方向を確定する。相手がいなければ現在の向きを使う。
+	m_interceptForward = (selectedType == TargetPlayer || selectedType == TargetEnemy) && bestPriority <= 1
+	                         ? selectedPosition - position
+	                         : owner.GetDirection();
+	const bool canIntercept =
+	    owner.GetMoveType() != EnemyMoveType::Chase && owner.GetTankClass() != EnemyEvolution::Smasher;
+	QueryGOs<Bullet>("bullet",
+	                 [&](Bullet* bullet)
+	                 {
+		                 if (!bullet || bullet->IsDead() ||
+		                     !IsIncoming(owner, bullet->GetPosition(), bullet->GetVelocity(),
+		                                 bullet->GetCollisionRadius(), bullet->GetRemainingLifetime()))
+			                 return true;
+		                 combatNearby = true;
+		                 threat(bullet->GetPosition());
+		                 if (canIntercept)
+			                 consider(TargetPlayerBullet, bullet,
+			                          ProjectileAim(owner, bullet->GetPosition(), bullet->GetVelocity()), .35f);
+		                 return true;
+	                 });
+	QueryGOs<EnemyBullet>("enemyBullet",
+	                      [&](EnemyBullet* bullet)
+	                      {
+		                      if (!bullet || bullet->IsDead() || bullet->GetOwner() == &owner ||
+		                          !IsIncoming(owner, bullet->GetPosition(), bullet->GetVelocity(),
+		                                      bullet->GetCollisionRadius(), bullet->GetRemainingLifetime()))
+			                      return true;
+		                      combatNearby = true;
+		                      threat(bullet->GetPosition());
+		                      if (canIntercept)
+			                      consider(TargetEnemyBullet, bullet,
+			                               ProjectileAim(owner, bullet->GetPosition(), bullet->GetVelocity()), .35f);
+		                      return true;
+	                      });
+	if (combatNearby)
+		m_combatTimer = 2.5f;
+	// 交戦中は図形を選ばない。危険が去り、落ち着いたら図形狩りを再開する。
+	if (!m_retreating && m_combatTimer <= 0)
+		QueryGOs<ShapeBox>("shapeBox",
+		                   [&](ShapeBox* shape)
+		                   {
+			                   if (shape && shape->IsAlive())
+				                   consider(TargetShape, shape, shape->GetPosition(), .9f);
+			                   return true;
+		                   });
+	m_targetType = selectedType;
+	m_targetObject = selectedObject;
+	m_targetPosition = selectedPosition;
+}
 
-	// 誰も近くにいない
-	if (candidates.empty())
+void EnemyTargeting::UpdateMovementTarget(const Enemy& owner, float deltaTime)
+{
+	const Vector3 position = owner.GetPosition();
+	if (m_retreating && m_hasThreat)
 	{
-		// Playerが生きていれば、
-		// 遠くてもPlayerを目標にする。
-		if (player != nullptr && !player->GetHealth().IsDead())
+		Vector3 escape = position - m_threatPosition;
+		escape.y = 0;
+		if (escape.LengthSq() < .001f)
+			escape = Vector3(1, 0, 0);
+		escape.Normalize();
+		// 壁へ逃げ続けて停止しないよう、端に近づいたら壁に沿って逃げる。
+		if ((position.x > 1250 && escape.x > 0) || (position.x < -1250 && escape.x < 0))
 		{
-			m_targetType = TargetPlayer;
-
-			m_targetEnemy = nullptr;
-
-			m_targetPosition = player->GetPosition();
+			escape.x = 0;
+			if (std::fabs(escape.z) < .3f)
+				escape.z = position.z > 0 ? -1.0f : 1.0f;
 		}
-		else
+		if ((position.z > 1250 && escape.z > 0) || (position.z < -1250 && escape.z < 0))
 		{
-			// 誰もいない場合は自分の位置。
-			// 原点へ勝手に向かわないようにする。
-			m_targetType = TargetPlayer;
-
-			m_targetEnemy = nullptr;
-
-			m_targetPosition = ownerPosition;
+			escape.z = 0;
+			if (std::fabs(escape.x) < .3f)
+				escape.x = position.x > 0 ? -1.0f : 1.0f;
 		}
-
-		return;
+		escape.Normalize();
+		m_movementPosition = position + escape * 350.0f;
 	}
-
-	// Weight合計
-	float totalWeight = 0.0f;
-
-	for (const TargetCandidate& candidate : candidates)
+	else if (IsTargetProjectile() || IsDodging())
 	{
-		totalWeight += candidate.weight;
-	}
-
-	// 重み付きランダム選択
-	float randomValue = RandomRange(0.0f, totalWeight);
-
-	const TargetCandidate* selected = &candidates[0];
-
-	for (const TargetCandidate& candidate : candidates)
-	{
-		randomValue -= candidate.weight;
-
-		if (randomValue <= 0.0f)
+		if (!IsDodging())
 		{
-			selected = &candidate;
-
-			break;
+			Vector3 towards = m_targetPosition - position;
+			towards.y = 0;
+			if (towards.LengthSq() < .001f)
+				towards = Vector3(1, 0, 0);
+			towards.Normalize();
+			Vector3 side(-towards.z, 0, towards.x);
+			side *= RandomRange(-1, 1) < 0 ? -1.0f : 1.0f;
+			Vector3 destination = position + side * 180.0f;
+			// 壁に向かう場合は逆側へ避ける。対象が変わっても横移動は短時間続ける。
+			if (std::fabs(destination.x) > 1360 || std::fabs(destination.z) > 1360)
+				destination = position - side * 180.0f;
+			m_dodgePosition = destination;
+			m_dodgeTimer = .45f;
 		}
+		m_movementPosition = m_dodgePosition;
 	}
-
-	// 選択結果
-	if (selected->isPlayer)
+	else if (HasTarget())
 	{
-		m_targetType = TargetPlayer;
-
-		m_targetEnemy = nullptr;
+		m_movementPosition = m_targetPosition;
 	}
 	else
 	{
-		m_targetType = TargetEnemy;
-
-		m_targetEnemy = selected->enemy;
+		m_wanderTimer -= deltaTime;
+		if (m_wanderTimer <= 0 || DistanceSquared(position, m_wanderPosition) < 40.0f * 40.0f)
+		{
+			m_wanderPosition = position + Vector3(RandomRange(-350, 350), 0, RandomRange(-350, 350));
+			m_wanderPosition.x = std::fmax(-1250.0f, std::fmin(1250.0f, m_wanderPosition.x));
+			m_wanderPosition.z = std::fmax(-1250.0f, std::fmin(1250.0f, m_wanderPosition.z));
+			m_wanderTimer = RandomRange(2, 4);
+		}
+		m_movementPosition = m_wanderPosition;
+		m_targetPosition = m_wanderPosition;
 	}
-
-	m_targetPosition = selected->position;
 }

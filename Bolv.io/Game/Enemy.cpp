@@ -286,7 +286,7 @@ void Enemy::Update()
 	}
 
 	// 射撃
-	m_weapon.Update(*this, m_position, m_direction);
+	m_weapon.Update(*this, m_position, m_direction, m_targeting.HasTarget());
 }
 
 // Move
@@ -361,8 +361,13 @@ void Enemy::Move()
 	// 重要：
 	// Player固定ではなく、
 	// EnemyTargetingが選んだ相手へ向かう。
-	m_movement.Update(m_position, m_direction, m_targeting.GetTargetPosition(), m_moveType,
-	                  g_gameTime->GetFrameDeltaTime(), movementSpeedMultiplier, maxAimErrorDeg, aimChangeInterval);
+	const EnemyMoveType moveType = !m_targeting.HasTarget() || m_targeting.IsRetreating() ||
+	                                       m_targeting.IsTargetProjectile() || m_targeting.IsDodging()
+	                                   ? EnemyMoveType::Travel
+	                                   : m_moveType;
+	m_movement.Update(m_position, m_direction, m_targeting.GetMovementPosition(), moveType,
+	                  g_gameTime->GetFrameDeltaTime(), movementSpeedMultiplier, maxAimErrorDeg, aimChangeInterval,
+	                  m_targeting.GetTargetPosition());
 }
 
 // Render
