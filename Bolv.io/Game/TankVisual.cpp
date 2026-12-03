@@ -93,7 +93,7 @@ void TankVisual::OnShotFired(const Vector3& muzzlePosition, const Vector3& direc
 		count = 4;
 		break;
 	case PlayerEvolution::Sprayer:
-		count = 5;
+		barrels[0] = bulletSizeMultiplier < 1.0f ? &m_barrelRender1 : &m_machineGunBarrelRender;
 		break;
 	default:
 		break;
