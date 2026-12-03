@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "EnemyWeapon.h"
+#include "TankStatsFormula.h"
 
 #include "Enemy.h"
 #include "EnemyBullet.h"
@@ -16,14 +17,6 @@ namespace
 
     const float TWIN_BARREL_OFFSET =
         11.0f;
-
-
-    const float SNIPER_BULLET_SPEED_MULTIPLIER =
-        1.35f;
-
-
-    const float SNIPER_RELOAD_MULTIPLIER =
-        1.35f;
 
 
     const float SNIPER_MUZZLE_MULTIPLIER =
@@ -181,8 +174,8 @@ void EnemyWeapon::Update(
         );
 
 
-        reloadInterval *=
-            SNIPER_RELOAD_MULTIPLIER;
+        reloadInterval = TankStatsFormula::GetSniperReloadInterval(
+            enemy.GetStats().GetLevel(EnemyStats::Reload));
     }
 
 
@@ -576,7 +569,7 @@ void EnemyWeapon::Fire(
         EnemyEvolution::Sniper)
     {
         speed *=
-            SNIPER_BULLET_SPEED_MULTIPLIER;
+            TankStatsFormula::GetSniperBulletSpeedMultiplier();
     }
 
 
