@@ -3,10 +3,10 @@
 
 void PlayerScore::AddScore(int amount)
 {
-    if (amount <= 0)
-    {
-        return;
-    }
+	if (amount <= 0)
+	{
+		return;
+	}
 
-    m_score += amount;
+	m_score += amount;
 }
