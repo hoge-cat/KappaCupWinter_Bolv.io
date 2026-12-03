@@ -35,6 +35,38 @@ public:
 	void Init(const Vector3& position, const Vector3& direction, float damage, float speed, float penetration,
 	          float collisionDamage, float levelScale);
 
+	/// <summary>
+	/// 索敵時に無効な弾を除外する。
+	/// </summary>
+	bool IsDead() const
+	{
+		return m_penetration <= 0 || m_remainingTime <= 0;
+	}
+
+	/// <summary>
+	/// 迎撃の予測に使う現在の速度を取得する。
+	/// </summary>
+	Vector3 GetVelocity() const
+	{
+		return m_direction * m_speed;
+	}
+
+	/// <summary>
+	/// 迎撃の衝突予測に使う、実際の弾の半径を取得する。
+	/// </summary>
+	float GetCollisionRadius() const
+	{
+		return m_radius;
+	}
+
+	/// <summary>
+	/// 消滅前に到達できる距離の予測に使う、残り寿命を取得する。
+	/// </summary>
+	float GetRemainingLifetime() const
+	{
+		return m_remainingTime;
+	}
+
 	// Renderer用
 	/// <summary>
 	/// 座標を取得する。
