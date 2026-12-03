@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "PlayerHealth.h"
 
-void PlayerHealth::TakeDamage(int damage)
+void PlayerHealth::TakeDamage(float damage)
 {
     if (damage <= 0 || IsDead())
     {
@@ -11,7 +11,7 @@ void PlayerHealth::TakeDamage(int damage)
     m_hp -= damage;
 
     // HPがマイナスにならないようにする。
-    if (m_hp < 0)
+    if (m_hp < 0.0001f)
     {
         m_hp = 0;
     }

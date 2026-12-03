@@ -216,7 +216,7 @@ public:
 
 
     void TakeDamage(
-        int damage
+        float damage
     )
     {
         const bool wasAlive = !m_health.IsDead();

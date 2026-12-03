@@ -39,10 +39,10 @@ public:
     void Init(
         const Vector3& position,
         const Vector3& direction,
-        int damage,
+        float damage,
         float speed,
-        int penetration,
-        int collisionDamage,
+        float penetration,
+        float collisionDamage,
         float levelScale,
         Enemy* owner
     );
@@ -79,14 +79,14 @@ public:
     // Bullet Collision Damage
     // ============================================
 
-    int GetCollisionDamage() const
+    float GetCollisionDamage() const
     {
         return m_collisionDamage;
     }
 
 
     void TakeCollisionDamage(
-        int damage
+        float damage
     )
     {
         if (damage <=
@@ -162,19 +162,19 @@ private:
 
 
     // Tank・Shapeへ与えるDamage。
-    int m_damage =
+    float m_damage =
         1;
 
 
     // Bullet Penetration
     //
     // 弾そのもののHPとして扱う。
-    int m_bulletHealth =
+    float m_bulletHealth =
         100;
 
 
     // 弾同士で衝突した時のDamage。
-    int m_collisionDamage =
+    float m_collisionDamage =
         100;
 
 

@@ -548,7 +548,7 @@ void EnemyWeapon::Fire(
     // 弾性能
     // ============================================
 
-    int damage =
+    float damage =
         enemy
         .GetBulletDamage();
 
@@ -558,12 +558,12 @@ void EnemyWeapon::Fire(
         .GetBulletSpeed();
 
 
-    int penetration =
+    float penetration =
         enemy
         .GetBulletPenetration();
 
 
-    int collisionDamage =
+    float collisionDamage =
         enemy
         .GetBulletCollisionDamage();
 
@@ -584,39 +584,14 @@ void EnemyWeapon::Fire(
     // 小弾などの補正
     // ============================================
 
-    damage =
-        static_cast<int>(
-            static_cast<float>(
-                damage
-                ) *
-            damageMultiplier
-            );
-
-
-    collisionDamage =
-        static_cast<int>(
-            static_cast<float>(
-                collisionDamage
-                ) *
-            damageMultiplier
-            );
-
-
-    // 最低1ダメージ。
-    if (damage <
-        1)
+    // 敵のTwinにもプレイヤーと同じ一発の補正を適用する。
+    if (tankClass == EnemyEvolution::Twin)
     {
-        damage =
-            1;
+        damageMultiplier *= 0.65f;
+        penetration *= 0.9f;
     }
-
-
-    if (collisionDamage <
-        1)
-    {
-        collisionDamage =
-            1;
-    }
+    damage *= damageMultiplier;
+    collisionDamage *= damageMultiplier;
 
 
     // ============================================
