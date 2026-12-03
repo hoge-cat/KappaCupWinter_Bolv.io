@@ -6,278 +6,110 @@
 
 #include <cmath>
 
-
 namespace
 {
-    // ========================================================
-    // Trapper 本家値
-    // ========================================================
+	// Trapper 本家値
+	// Reload Lv0～7
+	// 23,21,19,18,16,15,14,12 tick
+	const int TRAPPER_RELOAD_TICKS[8] = {23, 21, 19, 18, 16, 15, 14, 12};
 
-    // Reload Lv0～7
-    //
-    // 23,21,19,18,16,15,14,12 tick
-    const int TRAPPER_RELOAD_TICKS[8] =
-    {
-        23,
-        21,
-        19,
-        18,
-        16,
-        15,
-        14,
-        12
-    };
+	// Diep.ioでは1tick = 0.04秒。
+	const float DIEP_TICK_SECONDS = 0.04f;
 
+	// Bullet Speed
+	// Tank基準の2倍。
+	const float TRAPPER_SPEED_MULTIPLIER = 2.0f;
 
-    // Diep.ioでは1tick = 0.04秒。
-    const float DIEP_TICK_SECONDS =
-        0.04f;
+	// Launcher先端。
+	const float TRAPPER_MUZZLE_DISTANCE = 48.0f;
+} // namespace
 
-
-    // Bullet Speed
-    // Tank基準の2倍。
-    const float TRAPPER_SPEED_MULTIPLIER =
-        2.0f;
-
-
-    // Launcher先端。
-    const float TRAPPER_MUZZLE_DISTANCE =
-        48.0f;
-}
-
-
-// ============================================================
 // FireTrapper
-// ============================================================
-
-void TankWeapon::FireTrapper(
-    const Vector3& playerPosition,
-    const Vector3& aimDirection
-)
+void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDirection)
 {
-    Player* player =
-        FindGO<Player>(
-            "player"
-        );
+	Player* player = FindGO<Player>("player");
 
+	if (player == nullptr)
+	{
+		return;
+	}
 
-    if (player ==
-        nullptr)
-    {
-        return;
-    }
+	Vector3 direction = aimDirection;
 
+	direction.y = 0.0f;
 
-    Vector3 direction =
-        aimDirection;
+	const float directionLengthSquared = direction.x * direction.x + direction.z * direction.z;
 
+	if (directionLengthSquared <= 0.0001f)
+	{
+		return;
+	}
 
-    direction.y =
-        0.0f;
+	direction.Normalize();
 
+	// Stat Level
+	const int bulletDamageLevel = player->GetStats().GetLevel(PlayerStats::BulletDamage);
 
-    const float directionLengthSquared =
-        direction.x *
-        direction.x +
-        direction.z *
-        direction.z;
+	const int bulletPenetrationLevel = player->GetStats().GetLevel(PlayerStats::BulletPenetration);
 
+	// Trap Damage
+	// 本家:
+	// 8.4 + 3.6 × Bullet Damage
+	// Bolv.ioはintなので四捨五入。
+	const int damage = static_cast<int>(8.4f + 3.6f * static_cast<float>(bulletDamageLevel) + 0.5f);
 
-    if (directionLengthSquared <=
-        0.0001f)
-    {
-        return;
-    }
+	// Trap Penetration
+	// 本家:
+	// 3 + 2.25 × Bullet Penetration
+	// Bolv.ioは100倍内部スケール。
+	const int penetration = 300 + 225 * bulletPenetrationLevel;
 
+	// Projectile同士のDamage
+	// Damageの25%を100倍スケール。
+	const int collisionDamage = 210 + 90 * bulletDamageLevel;
 
-    direction.Normalize();
+	// Speed
+	const float speed = player->GetBulletSpeed() * TRAPPER_SPEED_MULTIPLIER;
 
+	// Level Scale
+	const int currentLevel = player->GetProgress().GetLevel();
 
-    // ========================================================
-    // Stat Level
-    // ========================================================
+	const float levelScale = std::pow(1.01f, static_cast<float>(currentLevel - 1));
 
-    const int bulletDamageLevel =
-        player
-        ->GetStats()
-        .GetLevel(
-            PlayerStats::BulletDamage
-        );
+	// 発射位置
+	Vector3 firePosition = playerPosition;
 
+	firePosition.y += 30.0f * levelScale;
 
-    const int bulletPenetrationLevel =
-        player
-        ->GetStats()
-        .GetLevel(
-            PlayerStats::BulletPenetration
-        );
+	firePosition += direction * (TRAPPER_MUZZLE_DISTANCE * levelScale);
 
+	// Trap生成
+	Trap* trap = NewGO<Trap>(0, "trap");
 
-    // ========================================================
-    // Trap Damage
-    //
-    // 本家:
-    //
-    // 8.4 + 3.6 × Bullet Damage
-    //
-    // Bolv.ioはintなので四捨五入。
-    // ========================================================
+	if (trap == nullptr)
+	{
+		return;
+	}
 
-    const int damage =
-        static_cast<int>(
-            8.4f +
-            3.6f *
-            static_cast<float>(
-                bulletDamageLevel
-                ) +
-            0.5f
-            );
+	trap->Init(firePosition, direction, damage, speed, penetration, collisionDamage, levelScale);
 
+	player->NotifyShotFired(firePosition, direction);
 
-    // ========================================================
-    // Trap Penetration
-    //
-    // 本家:
-    //
-    // 3 + 2.25 × Bullet Penetration
-    //
-    // Bolv.ioは100倍内部スケール。
-    // ========================================================
-
-    const int penetration =
-        300 +
-        225 *
-        bulletPenetrationLevel;
-
-
-    // ========================================================
-    // Projectile同士のDamage
-    //
-    // Damageの25%を100倍スケール。
-    // ========================================================
-
-    const int collisionDamage =
-        210 +
-        90 *
-        bulletDamageLevel;
-
-
-    // ========================================================
-    // Speed
-    // ========================================================
-
-    const float speed =
-        player
-        ->GetBulletSpeed() *
-        TRAPPER_SPEED_MULTIPLIER;
-
-
-    // ========================================================
-    // Level Scale
-    // ========================================================
-
-    const int currentLevel =
-        player
-        ->GetProgress()
-        .GetLevel();
-
-
-    const float levelScale =
-        std::pow(
-            1.01f,
-            static_cast<float>(
-                currentLevel -
-                1
-                )
-        );
-
-
-    // ========================================================
-    // 発射位置
-    // ========================================================
-
-    Vector3 firePosition =
-        playerPosition;
-
-
-    firePosition.y +=
-        30.0f *
-        levelScale;
-
-
-    firePosition +=
-        direction *
-        (
-            TRAPPER_MUZZLE_DISTANCE *
-            levelScale
-            );
-
-
-    // ========================================================
-    // Trap生成
-    // ========================================================
-
-    Trap* trap =
-        NewGO<Trap>(
-            0,
-            "trap"
-        );
-
-
-    if (trap ==
-        nullptr)
-    {
-        return;
-    }
-
-
-    trap->Init(
-        firePosition,
-        direction,
-        damage,
-        speed,
-        penetration,
-        collisionDamage,
-        levelScale
-    );
-
-    player->NotifyShotFired(firePosition, direction);
-
-
-    m_twinFireLeft =
-        true;
+	m_twinFireLeft = true;
 }
 
-
-// ============================================================
 // GetTrapperReloadInterval
-// ============================================================
-
-float TankWeapon::GetTrapperReloadInterval(
-    int reloadLevel
-) const
+float TankWeapon::GetTrapperReloadInterval(int reloadLevel) const
 {
-    if (reloadLevel <
-        0)
-    {
-        reloadLevel =
-            0;
-    }
+	if (reloadLevel < 0)
+	{
+		reloadLevel = 0;
+	}
 
+	if (reloadLevel > 7)
+	{
+		reloadLevel = 7;
+	}
 
-    if (reloadLevel >
-        7)
-    {
-        reloadLevel =
-            7;
-    }
-
-
-    return
-        static_cast<float>(
-            TRAPPER_RELOAD_TICKS[
-                reloadLevel
-            ]
-            ) *
-        DIEP_TICK_SECONDS;
+	return static_cast<float>(TRAPPER_RELOAD_TICKS[reloadLevel]) * DIEP_TICK_SECONDS;
 }

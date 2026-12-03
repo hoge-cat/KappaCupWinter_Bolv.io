@@ -2,34 +2,52 @@
 
 class Player;
 
+/// <summary>
+/// プレイヤーを追従するカメラの位置と回転を管理する。
+/// </summary>
 class GameCamera : public IGameObject
 {
 public:
-    bool Start();
-    void Update();
-    void ResetMouseInput() { m_mouseReady = false; m_cursorVisible = true; }
+	/// <summary>
+	/// 初期化する。
+	/// </summary>
+	bool Start();
+	/// <summary>
+	/// 毎フレームの処理を更新する。
+	/// </summary>
+	void Update();
+
+	/// <summary>
+	/// マウス入力の基準位置を初期化する。
+	/// </summary>
+	void ResetMouseInput()
+	{
+		m_mouseReady = false;
+		m_cursorVisible = true;
+	}
 
 private:
-    void UpdateMouseRotation();
+	/// <summary>
+	/// マウス入力からカメラを回転する。
+	/// </summary>
+	void UpdateMouseRotation();
 
-    // レベルに応じてカメラ距離を変更する。
-    void UpdateLevelDistance();
+	// レベルに応じてカメラ距離を変更する。
+	/// <summary>
+	/// レベルと戦車の種類に応じてカメラ距離を更新する。
+	/// </summary>
+	void UpdateLevelDistance();
 
-    Player* m_player = nullptr;
+	Player* m_player = nullptr;
 
-    Vector3 m_offset =
-        Vector3(
-            0.0f,
-            300.0f,
-            -600.0f
-        );
+	Vector3 m_offset = Vector3(0.0f, 300.0f, -600.0f);
 
-    // Lv1時のカメラ距離。
-    float m_baseCameraDistance = 0.0f;
+	// Lv1時のカメラ距離。
+	float m_baseCameraDistance = 0.0f;
 
-    // カメラ回転用のマウス初期化フラグ。
-    bool m_mouseReady = false;
+	// カメラ回転用のマウス初期化フラグ。
+	bool m_mouseReady = false;
 
-    // 現在カーソルを表示しているか。
-    bool m_cursorVisible = false;
+	// 現在カーソルを表示しているか。
+	bool m_cursorVisible = false;
 };

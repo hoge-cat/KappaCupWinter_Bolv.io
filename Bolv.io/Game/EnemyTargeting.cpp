@@ -8,538 +8,268 @@
 #include <cmath>
 #include <cstdlib>
 
-
 namespace
 {
-    // ============================================
-    // ターゲットを探す最大距離
-    // ============================================
+	// ターゲットを探す最大距離
+	const float TARGET_SEARCH_RADIUS = 900.0f;
 
-    const float TARGET_SEARCH_RADIUS =
-        900.0f;
+	struct TargetCandidate
+	{
+		bool isPlayer = false;
 
+		Enemy* enemy = nullptr;
 
-    struct TargetCandidate
-    {
-        bool isPlayer =
-            false;
+		Vector3 position = Vector3::Zero;
 
+		float weight = 0.0f;
+	};
+} // namespace
 
-        Enemy* enemy =
-            nullptr;
-
-
-        Vector3 position =
-            Vector3::Zero;
-
-
-        float weight =
-            0.0f;
-    };
-}
-
-
-// ============================================================
 // RandomRange
-// ============================================================
-
-float EnemyTargeting::RandomRange(
-    float minValue,
-    float maxValue)
+float EnemyTargeting::RandomRange(float minValue, float maxValue)
 {
-    const float random01 =
-        static_cast<float>(
-            std::rand()
-            ) /
-        static_cast<float>(
-            RAND_MAX
-            );
+	const float random01 = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
 
-
-    return
-        minValue +
-        (
-            maxValue -
-            minValue
-            ) *
-        random01;
+	return minValue + (maxValue - minValue) * random01;
 }
 
-
-// ============================================================
 // Update
-// ============================================================
-
-void EnemyTargeting::Update(
-    Enemy& owner,
-    Player* player,
-    float deltaTime)
+void EnemyTargeting::Update(Enemy& owner, Player* player, float deltaTime)
 {
-    m_reselectTimer -=
-        deltaTime;
+	m_reselectTimer -= deltaTime;
 
+	// 現在のターゲットがまだ有効か確認
+	const bool targetValid = RefreshTarget(owner, player);
 
-    // ============================================
-    // 現在のターゲットがまだ有効か確認
-    // ============================================
+	// 死亡・消滅した場合、
+	// または一定時間が経過した場合に再選択
+	if (!targetValid || m_reselectTimer <= 0.0f)
+	{
+		SelectTarget(owner, player);
 
-    const bool targetValid =
-        RefreshTarget(
-            owner,
-            player
-        );
-
-
-    // ============================================
-    // 死亡・消滅した場合、
-    // または一定時間が経過した場合に再選択
-    // ============================================
-
-    if (!targetValid ||
-        m_reselectTimer <=
-        0.0f)
-    {
-        SelectTarget(
-            owner,
-            player
-        );
-
-
-        // ========================================
-        // 毎回同じ周期にすると機械的なので
-        // 少しランダム化
-        // ========================================
-
-        m_reselectTimer =
-            RandomRange(
-                1.5f,
-                3.0f
-            );
-    }
+		// 毎回同じ周期にすると機械的なので
+		// 少しランダム化
+		m_reselectTimer = RandomRange(1.5f, 3.0f);
+	}
 }
 
-
-// ============================================================
 // RefreshTarget
-// ============================================================
-
-bool EnemyTargeting::RefreshTarget(
-    Enemy& owner,
-    Player* player)
+bool EnemyTargeting::RefreshTarget(Enemy& owner, Player* player)
 {
-    // ========================================================
-    // Playerを狙っている
-    // ========================================================
+	// Playerを狙っている
+	if (m_targetType == TargetPlayer)
+	{
+		if (player == nullptr)
+		{
+			return false;
+		}
 
-    if (m_targetType ==
-        TargetPlayer)
-    {
-        if (player ==
-            nullptr)
-        {
-            return false;
-        }
+		if (player->GetHealth().IsDead())
+		{
+			return false;
+		}
 
+		m_targetPosition = player->GetPosition();
 
-        if (player
-            ->GetHealth()
-            .IsDead())
-        {
-            return false;
-        }
+		return true;
+	}
 
+	// Enemyを狙っている
+	// m_targetEnemyをいきなりdereferenceせず、
+	// 現在存在するEnemy一覧から同じポインタを探す。
+	bool found = false;
 
-        m_targetPosition =
-            player
-            ->GetPosition();
+	QueryGOs<Enemy>("enemy",
+	                [&](Enemy* enemy)
+	                {
+		                if (enemy == nullptr)
+		                {
+			                return true;
+		                }
 
+		                if (enemy == &owner)
+		                {
+			                return true;
+		                }
 
-        return true;
-    }
+		                if (enemy != m_targetEnemy)
+		                {
+			                return true;
+		                }
 
+		                if (enemy->IsDead())
+		                {
+			                return false;
+		                }
 
-    // ========================================================
-    // Enemyを狙っている
-    //
-    // m_targetEnemyをいきなりdereferenceせず、
-    // 現在存在するEnemy一覧から同じポインタを探す。
-    // ========================================================
+		                m_targetPosition = enemy->GetPosition();
 
-    bool found =
-        false;
+		                found = true;
 
+		                return false;
+	                });
 
-    QueryGOs<Enemy>(
-        "enemy",
-        [&](Enemy* enemy)
-        {
-            if (enemy ==
-                nullptr)
-            {
-                return true;
-            }
+	if (!found)
+	{
+		m_targetEnemy = nullptr;
+	}
 
-
-            if (enemy ==
-                &owner)
-            {
-                return true;
-            }
-
-
-            if (enemy !=
-                m_targetEnemy)
-            {
-                return true;
-            }
-
-
-            if (enemy
-                ->IsDead())
-            {
-                return false;
-            }
-
-
-            m_targetPosition =
-                enemy
-                ->GetPosition();
-
-
-            found =
-                true;
-
-
-            return false;
-        }
-    );
-
-
-    if (!found)
-    {
-        m_targetEnemy =
-            nullptr;
-    }
-
-
-    return found;
+	return found;
 }
 
-
-// ============================================================
 // SelectTarget
-// ============================================================
-
-void EnemyTargeting::SelectTarget(
-    Enemy& owner,
-    Player* player)
+void EnemyTargeting::SelectTarget(Enemy& owner, Player* player)
 {
-    std::vector<TargetCandidate>
-        candidates;
+	std::vector<TargetCandidate> candidates;
 
+	const Vector3 ownerPosition = owner.GetPosition();
 
-    const Vector3 ownerPosition =
-        owner
-        .GetPosition();
+	// Player候補
+	if (player != nullptr && !player->GetHealth().IsDead())
+	{
+		const Vector3 playerPosition = player->GetPosition();
 
+		const float dx = playerPosition.x - ownerPosition.x;
 
-    // ========================================================
-    // Player候補
-    // ========================================================
+		const float dz = playerPosition.z - ownerPosition.z;
 
-    if (player !=
-        nullptr &&
-        !player
-        ->GetHealth()
-        .IsDead())
-    {
-        const Vector3 playerPosition =
-            player
-            ->GetPosition();
+		const float distance = std::sqrt(dx * dx + dz * dz);
 
+		if (distance <= TARGET_SEARCH_RADIUS)
+		{
+			const float distanceRate = 1.0f - distance / TARGET_SEARCH_RADIUS;
 
-        const float dx =
-            playerPosition.x -
-            ownerPosition.x;
+			TargetCandidate candidate;
 
+			candidate.isPlayer = true;
 
-        const float dz =
-            playerPosition.z -
-            ownerPosition.z;
+			candidate.enemy = nullptr;
 
+			candidate.position = playerPosition;
 
-        const float distance =
-            std::sqrt(
-                dx * dx +
-                dz * dz
-            );
+			// Playerだけが集中砲火されすぎないよう
+			// Enemy候補より少し低い基本値。
+			candidate.weight = 0.85f + distanceRate * 1.5f;
 
+			candidates.push_back(candidate);
+		}
+	}
 
-        if (distance <=
-            TARGET_SEARCH_RADIUS)
-        {
-            const float distanceRate =
-                1.0f -
-                distance /
-                TARGET_SEARCH_RADIUS;
+	// 他Enemy候補
+	QueryGOs<Enemy>("enemy",
+	                [&](Enemy* enemy)
+	                {
+		                if (enemy == nullptr)
+		                {
+			                return true;
+		                }
 
+		                // 自分自身は狙わない。
+		                if (enemy == &owner)
+		                {
+			                return true;
+		                }
 
-            TargetCandidate candidate;
+		                if (enemy->IsDead())
+		                {
+			                return true;
+		                }
 
+		                const Vector3 enemyPosition = enemy->GetPosition();
 
-            candidate.isPlayer =
-                true;
+		                const float dx = enemyPosition.x - ownerPosition.x;
 
+		                const float dz = enemyPosition.z - ownerPosition.z;
 
-            candidate.enemy =
-                nullptr;
+		                const float distance = std::sqrt(dx * dx + dz * dz);
 
+		                if (distance > TARGET_SEARCH_RADIUS)
+		                {
+			                return true;
+		                }
 
-            candidate.position =
-                playerPosition;
+		                const float distanceRate = 1.0f - distance / TARGET_SEARCH_RADIUS;
 
+		                TargetCandidate candidate;
 
-            // ====================================
-            // Playerだけが集中砲火されすぎないよう
-            // Enemy候補より少し低い基本値。
-            // ====================================
+		                candidate.isPlayer = false;
 
-            candidate.weight =
-                0.85f +
-                distanceRate *
-                1.5f;
+		                candidate.enemy = enemy;
 
+		                candidate.position = enemyPosition;
 
-            candidates.push_back(
-                candidate
-            );
-        }
-    }
+		                candidate.weight = 1.0f + distanceRate * 1.5f;
 
+		                candidates.push_back(candidate);
 
-    // ========================================================
-    // 他Enemy候補
-    // ========================================================
+		                return true;
+	                });
 
-    QueryGOs<Enemy>(
-        "enemy",
-        [&](Enemy* enemy)
-        {
-            if (enemy ==
-                nullptr)
-            {
-                return true;
-            }
+	// 誰も近くにいない
+	if (candidates.empty())
+	{
+		// Playerが生きていれば、
+		// 遠くてもPlayerを目標にする。
+		if (player != nullptr && !player->GetHealth().IsDead())
+		{
+			m_targetType = TargetPlayer;
 
+			m_targetEnemy = nullptr;
 
-            // 自分自身は狙わない。
-            if (enemy ==
-                &owner)
-            {
-                return true;
-            }
+			m_targetPosition = player->GetPosition();
+		}
+		else
+		{
+			// 誰もいない場合は自分の位置。
+			// 原点へ勝手に向かわないようにする。
+			m_targetType = TargetPlayer;
 
+			m_targetEnemy = nullptr;
 
-            if (enemy
-                ->IsDead())
-            {
-                return true;
-            }
+			m_targetPosition = ownerPosition;
+		}
 
+		return;
+	}
 
-            const Vector3 enemyPosition =
-                enemy
-                ->GetPosition();
+	// Weight合計
+	float totalWeight = 0.0f;
 
+	for (const TargetCandidate& candidate : candidates)
+	{
+		totalWeight += candidate.weight;
+	}
 
-            const float dx =
-                enemyPosition.x -
-                ownerPosition.x;
+	// 重み付きランダム選択
+	float randomValue = RandomRange(0.0f, totalWeight);
 
+	const TargetCandidate* selected = &candidates[0];
 
-            const float dz =
-                enemyPosition.z -
-                ownerPosition.z;
+	for (const TargetCandidate& candidate : candidates)
+	{
+		randomValue -= candidate.weight;
 
+		if (randomValue <= 0.0f)
+		{
+			selected = &candidate;
 
-            const float distance =
-                std::sqrt(
-                    dx * dx +
-                    dz * dz
-                );
+			break;
+		}
+	}
 
+	// 選択結果
+	if (selected->isPlayer)
+	{
+		m_targetType = TargetPlayer;
 
-            if (distance >
-                TARGET_SEARCH_RADIUS)
-            {
-                return true;
-            }
+		m_targetEnemy = nullptr;
+	}
+	else
+	{
+		m_targetType = TargetEnemy;
 
+		m_targetEnemy = selected->enemy;
+	}
 
-            const float distanceRate =
-                1.0f -
-                distance /
-                TARGET_SEARCH_RADIUS;
-
-
-            TargetCandidate candidate;
-
-
-            candidate.isPlayer =
-                false;
-
-
-            candidate.enemy =
-                enemy;
-
-
-            candidate.position =
-                enemyPosition;
-
-
-            candidate.weight =
-                1.0f +
-                distanceRate *
-                1.5f;
-
-
-            candidates.push_back(
-                candidate
-            );
-
-
-            return true;
-        }
-    );
-
-
-    // ========================================================
-    // 誰も近くにいない
-    // ========================================================
-
-    if (candidates.empty())
-    {
-        // ========================================
-        // Playerが生きていれば、
-        // 遠くてもPlayerを目標にする。
-        // ========================================
-
-        if (player !=
-            nullptr &&
-            !player
-            ->GetHealth()
-            .IsDead())
-        {
-            m_targetType =
-                TargetPlayer;
-
-
-            m_targetEnemy =
-                nullptr;
-
-
-            m_targetPosition =
-                player
-                ->GetPosition();
-        }
-        else
-        {
-            // ====================================
-            // 誰もいない場合は自分の位置。
-            // 原点へ勝手に向かわないようにする。
-            // ====================================
-
-            m_targetType =
-                TargetPlayer;
-
-
-            m_targetEnemy =
-                nullptr;
-
-
-            m_targetPosition =
-                ownerPosition;
-        }
-
-
-        return;
-    }
-
-
-    // ========================================================
-    // Weight合計
-    // ========================================================
-
-    float totalWeight =
-        0.0f;
-
-
-    for (const TargetCandidate& candidate :
-        candidates)
-    {
-        totalWeight +=
-            candidate.weight;
-    }
-
-
-    // ========================================================
-    // 重み付きランダム選択
-    // ========================================================
-
-    float randomValue =
-        RandomRange(
-            0.0f,
-            totalWeight
-        );
-
-
-    const TargetCandidate* selected =
-        &candidates[0];
-
-
-    for (const TargetCandidate& candidate :
-        candidates)
-    {
-        randomValue -=
-            candidate.weight;
-
-
-        if (randomValue <=
-            0.0f)
-        {
-            selected =
-                &candidate;
-
-
-            break;
-        }
-    }
-
-
-    // ========================================================
-    // 選択結果
-    // ========================================================
-
-    if (selected->isPlayer)
-    {
-        m_targetType =
-            TargetPlayer;
-
-
-        m_targetEnemy =
-            nullptr;
-    }
-    else
-    {
-        m_targetType =
-            TargetEnemy;
-
-
-        m_targetEnemy =
-            selected->enemy;
-    }
-
-
-    m_targetPosition =
-        selected->position;
+	m_targetPosition = selected->position;
 }

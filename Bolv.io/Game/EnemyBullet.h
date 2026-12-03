@@ -1,193 +1,182 @@
 ﻿#pragma once
 
-
 class Enemy;
 
-
+/// <summary>
+/// 敵の弾の移動・命中・貫通力を管理する。
+/// </summary>
 class EnemyBullet : public IGameObject
 {
 public:
+	/// <summary>
+	/// 初期化する。
+	/// </summary>
+	bool Start();
 
-    bool Start();
+	// ボス弾も既存の相殺・被弾処理を使い、寿命・移動・図形との接触を切り替える。
+	/// <summary>
+	/// ボス弾の移動・寿命・図形との接触を設定する。
+	/// </summary>
+	/// <param name="trap">トラップとして移動・描画する場合はtrue。</param>
+	/// <param name="direction">高さを含む発射方向。</param>
+	/// <param name="ignoreShapes">図形を傷つけず通り抜ける場合はtrue。</param>
+	void ConfigureBossProjectile(bool trap, const Vector3& direction, bool ignoreShapes = false)
+	{
+		m_bossProjectile = true;
+		m_bossTrap = trap;
+		m_ignoreShapes = ignoreShapes;
+		m_remainingTime = trap ? 8.0f : 4.0f;
+		// 通常敵弾の水平移動は変えず、ボス砲塔だけ高さを含む狙い撃ちに対応する。
+		m_direction = direction;
+		if (m_direction.LengthSq() > 0.000001f)
+		{
+			m_direction.Normalize();
+		}
+		if (trap)
+		{
+			m_radius = 14.0f * m_levelScale;
+		}
+	}
 
-    // ボス弾も既存の相殺・被弾処理を使い、寿命・移動・図形との接触を切り替える。
-    void ConfigureBossProjectile(bool trap, const Vector3& direction, bool ignoreShapes = false)
-    {
-        m_bossProjectile = true;
-        m_bossTrap = trap;
-        m_ignoreShapes = ignoreShapes;
-        m_remainingTime = trap ? 8.0f : 4.0f;
-        // 通常敵弾の水平移動は変えず、ボス砲塔だけ高さを含む狙い撃ちに対応する。
-        m_direction = direction;
-        if (m_direction.LengthSq() > 0.000001f) { m_direction.Normalize(); }
-        if (trap) { m_radius = 14.0f * m_levelScale; }
-    }
-    void DestroyProjectile() { m_bulletHealth = 0; }
-    bool IsBossProjectile() const { return m_bossProjectile; }
-    bool IsBossTrap() const { return m_bossTrap; }
+	/// <summary>
+	/// 弾を消滅する状態にする。
+	/// </summary>
+	void DestroyProjectile()
+	{
+		m_bulletHealth = 0;
+	}
 
-    void Update();
+	/// <summary>
+	/// ボスが発射した弾か判定する。
+	/// </summary>
+	bool IsBossProjectile() const
+	{
+		return m_bossProjectile;
+	}
 
-    void Render(
-        RenderContext& rc
-    );
+	/// <summary>
+	/// ボスが発射したトラップか判定する。
+	/// </summary>
+	bool IsBossTrap() const
+	{
+		return m_bossTrap;
+	}
 
+	/// <summary>
+	/// 毎フレームの処理を更新する。
+	/// </summary>
+	void Update();
 
-    // ============================================
-    // 初期化
-    // ============================================
+	/// <summary>
+	/// 画面へ描画する。
+	/// </summary>
+	void Render(RenderContext& rc);
 
-    void Init(
-        const Vector3& position,
-        const Vector3& direction,
-        float damage,
-        float speed,
-        float penetration,
-        float collisionDamage,
-        float levelScale,
-        Enemy* owner
-    );
+	// 初期化
+	/// <summary>
+	/// 初期状態を設定する。
+	/// </summary>
+	/// <param name="position">弾の生成座標。</param>
+	/// <param name="direction">弾の進行方向。</param>
+	/// <param name="damage">戦車・図形へ与えるダメージ。</param>
+	/// <param name="speed">1秒あたりの移動速度。</param>
+	/// <param name="penetration">弾の耐久力。ゲーム内部では100倍の単位で扱う。</param>
+	/// <param name="collisionDamage">相殺時に相手の弾へ与えるダメージ。</param>
+	/// <param name="levelScale">弾の拡大率。</param>
+	/// <param name="owner">発射した敵。Defenderの弾ではnullptr。</param>
+	void Init(const Vector3& position, const Vector3& direction, float damage, float speed, float penetration,
+	          float collisionDamage, float levelScale, Enemy* owner);
 
+	// Renderer用
+	/// <summary>
+	/// 座標を取得する。
+	/// </summary>
+	const Vector3& GetPosition() const
+	{
+		return m_position;
+	}
 
-    // ============================================
-    // Renderer用
-    // ============================================
+	/// <summary>
+	/// レベルに応じた拡大率を取得する。
+	/// </summary>
+	float GetLevelScale() const
+	{
+		return m_levelScale;
+	}
 
-    const Vector3& GetPosition() const
-    {
-        return m_position;
-    }
+	// 状態
+	/// <summary>
+	/// HPが0になっているか判定する。
+	/// </summary>
+	bool IsDead() const
+	{
+		return m_bulletHealth <= 0;
+	}
 
+	/// <summary>
+	/// 弾同士の衝突威力を取得する。
+	/// </summary>
+	float GetCollisionDamage() const
+	{
+		return m_collisionDamage;
+	}
 
-    float GetLevelScale() const
-    {
-        return m_levelScale;
-    }
+	/// <summary>
+	/// 弾の衝突によって貫通力を減らす。
+	/// </summary>
+	void TakeCollisionDamage(float damage)
+	{
+		if (damage <= 0)
+		{
+			return;
+		}
 
+		m_bulletHealth -= damage;
+	}
 
-    // ============================================
-    // 状態
-    // ============================================
-
-    bool IsDead() const
-    {
-        return
-            m_bulletHealth <= 0;
-    }
-
-
-    // ============================================
-    // Bullet Collision Damage
-    // ============================================
-
-    float GetCollisionDamage() const
-    {
-        return m_collisionDamage;
-    }
-
-
-    void TakeCollisionDamage(
-        float damage
-    )
-    {
-        if (damage <=
-            0)
-        {
-            return;
-        }
-
-
-        m_bulletHealth -=
-            damage;
-    }
-
-
-    // ============================================
-    // Player Bulletとの衝突
-    // ============================================
-
-    bool IsHitByBullet(
-        const Vector3& start,
-        const Vector3& end,
-        float bulletRadius
-    ) const;
-
+	// Player Bulletとの衝突
+	/// <summary>
+	/// プレイヤーの弾との命中を判定する。
+	/// </summary>
+	bool IsHitByBullet(const Vector3& start, const Vector3& end, float bulletRadius) const;
 
 private:
-
-    // ============================================
-    // Playerとの衝突判定
-    // ============================================
-
-    bool IsHitPlayer(
-        const Vector3& start,
-        const Vector3& end,
-        const Vector3& playerPosition,
-        float playerRadius
-    ) const;
-
+	// Playerとの衝突判定
+	/// <summary>
+	/// 弾がプレイヤーに命中したか判定する。
+	/// </summary>
+	bool IsHitPlayer(const Vector3& start, const Vector3& end, const Vector3& playerPosition, float playerRadius) const;
 
 private:
+	bool m_bossProjectile = false;
+	bool m_bossTrap = false;
+	bool m_ignoreShapes = false;
+	Vector3 m_position = Vector3::Zero;
 
-    bool m_bossProjectile = false;
-    bool m_bossTrap = false;
-    bool m_ignoreShapes = false;
-    Vector3 m_position =
-        Vector3::Zero;
+	Vector3 m_direction = Vector3::Zero;
 
+	// 発射者
+	// 自分自身の弾が
+	// 自分に当たるのを防ぐ。
+	Enemy* m_owner = nullptr;
 
-    Vector3 m_direction =
-        Vector3::Zero;
+	// Bullet性能
+	float m_speed = 300.0f;
 
+	float m_remainingTime = 3.0f;
 
-    // ============================================
-    // 発射者
-    //
-    // 自分自身の弾が
-    // 自分に当たるのを防ぐ。
-    // ============================================
+	// Tank・Shapeへ与えるDamage。
+	float m_damage = 1;
 
-    Enemy* m_owner =
-        nullptr;
+	// Bullet Penetration
+	// 弾そのもののHPとして扱う。
+	float m_bulletHealth = 100;
 
+	// 弾同士で衝突した時のDamage。
+	float m_collisionDamage = 100;
 
-    // ============================================
-    // Bullet性能
-    // ============================================
+	// サイズ
+	float m_levelScale = 1.0f;
 
-    float m_speed =
-        300.0f;
-
-
-    float m_remainingTime =
-        3.0f;
-
-
-    // Tank・Shapeへ与えるDamage。
-    float m_damage =
-        1;
-
-
-    // Bullet Penetration
-    //
-    // 弾そのもののHPとして扱う。
-    float m_bulletHealth =
-        100;
-
-
-    // 弾同士で衝突した時のDamage。
-    float m_collisionDamage =
-        100;
-
-
-    // ============================================
-    // サイズ
-    // ============================================
-
-    float m_levelScale =
-        1.0f;
-
-
-    float m_radius =
-        6.0f;
+	float m_radius = 6.0f;
 };
