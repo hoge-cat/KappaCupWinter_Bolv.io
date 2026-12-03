@@ -22,6 +22,10 @@ namespace
 
     const float ASSASSIN_CAMERA_DISTANCE_MULTIPLIER =
         1.30f;
+
+    // Hunterの視野拡大。倍率は本家の内部値ではなく、既存3Dカメラ用の調整値。
+    const float HUNTER_CAMERA_DISTANCE_MULTIPLIER =
+        1.24f;
 }
 
 
@@ -177,6 +181,12 @@ void GameCamera::UpdateLevelDistance()
     {
         classDistanceScale =
             ASSASSIN_CAMERA_DISTANCE_MULTIPLIER;
+    }
+
+
+    else if (tankClass == PlayerEvolution::Hunter)
+    {
+        classDistanceScale = HUNTER_CAMERA_DISTANCE_MULTIPLIER;
     }
 
 

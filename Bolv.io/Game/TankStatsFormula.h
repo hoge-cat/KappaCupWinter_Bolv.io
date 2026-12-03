@@ -5,6 +5,11 @@ class TankStatsFormula
 {
 public:
 
+    // Wiki掲載の連射表。プレイヤーと敵で同じ強化段階の間隔を使う。
+    static float GetSniperReloadInterval(int reloadLevel);
+    static float GetAssassinReloadInterval(int reloadLevel);
+    static float GetSniperBulletSpeedMultiplier();
+
     // ============================================
     // Max Health
     //

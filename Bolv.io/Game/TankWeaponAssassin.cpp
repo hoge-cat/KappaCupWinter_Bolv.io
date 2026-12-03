@@ -17,10 +17,6 @@ namespace
         1.50f;
 
 
-    const float ASSASSIN_RELOAD_MULTIPLIER =
-        1.50f;
-
-
     const float ASSASSIN_MUZZLE_DISTANCE_MULTIPLIER =
         1.32f;
 }
@@ -45,17 +41,6 @@ void TankWeapon::FireAssassin(
 
     m_twinFireLeft =
         true;
-}
-
-
-// ============================================================
-// GetAssassinReloadMultiplier
-// ============================================================
-
-float TankWeapon::GetAssassinReloadMultiplier() const
-{
-    return
-        ASSASSIN_RELOAD_MULTIPLIER;
 }
 
 
