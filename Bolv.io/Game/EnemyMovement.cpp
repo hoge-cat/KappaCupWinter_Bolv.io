@@ -88,7 +88,7 @@ void EnemyMovement::UpdateAimError(float deltaTime, float maxAimErrorDeg, float 
 // Update
 void EnemyMovement::Update(Vector3& position, Vector3& aimDirection, const Vector3& targetPosition, EnemyMoveType type,
                            float deltaTime, float movementSpeedMultiplier, float maxAimErrorDeg,
-                           float aimChangeInterval)
+                           float aimChangeInterval, const Vector3& aimTargetPosition)
 {
 	// 実際の移動速度
 	if (movementSpeedMultiplier < 0.1f)
@@ -135,8 +135,13 @@ void EnemyMovement::Update(Vector3& position, Vector3& aimDirection, const Vecto
 		{
 			float signedDistance = 0.0f;
 
+			// 巡回・退避では指定した地点まで進む。照準は移動先と独立する。
+			if (type == EnemyMoveType::Travel)
+			{
+				signedDistance = std::fmax(0.0f, distance - 12.0f);
+			}
 			// Chase
-			if (type == EnemyMoveType::Chase)
+			else if (type == EnemyMoveType::Chase)
 			{
 				if (distance > 55.0f)
 				{
@@ -222,7 +227,7 @@ void EnemyMovement::Update(Vector3& position, Vector3& aimDirection, const Vecto
 	UpdateAimError(deltaTime, maxAimErrorDeg, aimChangeInterval);
 
 	// 移動後の位置からプレイヤー方向
-	Vector3 aim = targetPosition - position;
+	Vector3 aim = aimTargetPosition - position;
 
 	aim.y = 0.0f;
 

@@ -12,7 +12,7 @@ public:
 	/// <summary>
 	/// 毎フレームの処理を更新する。
 	/// </summary>
-	void Update(Enemy& enemy, const Vector3& position, const Vector3& direction);
+	void Update(Enemy& enemy, const Vector3& position, const Vector3& direction, bool hasTarget);
 
 private:
 	/// <summary>
