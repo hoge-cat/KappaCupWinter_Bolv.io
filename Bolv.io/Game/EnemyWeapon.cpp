@@ -17,23 +17,26 @@ namespace
 
 	const float MACHINE_GUN_SPREAD_DEG = 6.0f;
 
-	// SprayerはMachine Gunよりさらに
-	// 弾幕を作る。
-	const float SPRAYER_RELOAD_MULTIPLIER = 0.40f;
-
-	const float SPRAYER_SPREAD_DEG = 6.0f;
 } // namespace
 
 // Update
 void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& direction)
 {
+	const float deltaTime = g_gameTime->GetFrameDeltaTime();
+	m_sprayerPattern.Advance(deltaTime);
+	const EnemyEvolution::TankClass tankClass = enemy.GetTankClass();
+	if (tankClass != EnemyEvolution::Sprayer)
+	{
+		m_sprayerPattern.Reset();
+	}
+
 	// プレイヤーと同様、フレームをまたいだリロードの超過時間を保持する。
 	if (m_remainingTime > 0.0f)
 	{
-		m_remainingTime -= g_gameTime->GetFrameDeltaTime();
+		m_remainingTime -= deltaTime;
 	}
 
-	if (m_remainingTime > 0.0f)
+	if (m_remainingTime > 0.0f && tankClass != EnemyEvolution::Sprayer)
 	{
 		return;
 	}
@@ -52,15 +55,11 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 
 	aimDirection.Normalize();
 
-	const EnemyEvolution::TankClass tankClass = enemy.GetTankClass();
-
 	// Smasher
 	if (tankClass == EnemyEvolution::Smasher)
 	{
 		m_remainingTime = std::fmax(0.0f, m_remainingTime);
 		m_twinFireLeft = true;
-
-		m_sprayerSecondShot = false;
 
 		return;
 	}
@@ -118,38 +117,25 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 		Fire(enemy, position, backDirection);
 	}
 
-	// Sprayer
-	// 本家の基本パターン：
-	// 1回目
-	// 大弾
-	// 2回目
-	// 大弾 + 小弾
-	// → 合計3発の周期
+	// プレイヤーと同じ大小の発射間隔・弾性能を使う。
 	else if (tankClass == EnemyEvolution::Sprayer)
 	{
-		// 大砲側
-		const float random01 = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
-
-		const float spreadAngle = (random01 * 2.0f - 1.0f) * SPRAYER_SPREAD_DEG;
-
-		Fire(enemy, position, aimDirection, 0.0f, spreadAngle);
-
-		// 2回目は中央の小弾も同時発射
-		if (m_sprayerSecondShot)
+		const int reloadLevel = enemy.GetStats().GetLevel(EnemyStats::Reload);
+		const SprayerShotPattern::Shots shots = m_sprayerPattern.ConsumeShots(reloadLevel);
+		for (int barrel = 0; barrel < 2; ++barrel)
 		{
-			Fire(enemy, position, aimDirection, 0.0f, 0.0f,
-
-			     // 本家では小弾がかなり弱い。
-			     // 現在のBolv.io整数ダメージへ
-			     // 落とし込むため約1/7。
-			     1.0f / 7.0f,
-
-			     0.65f);
+			const bool smallShot = barrel == 1;
+			if (smallShot ? !shots.smallShot : !shots.large)
+			{
+				continue;
+			}
+			const float random = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+			const float spread = (random * 2.0f - 1.0f) * SprayerShotPattern::GetSpreadDegrees(smallShot);
+			const float size = smallShot ? SprayerShotPattern::SMALL_BULLET_SIZE : 1.0f;
+			Fire(enemy, position, aimDirection, 0.0f, spread, SprayerShotPattern::GetDamageMultiplier(smallShot), size,
+			     SprayerShotPattern::GetMuzzleDistanceMultiplier(smallShot));
 		}
-
-		m_sprayerSecondShot = !m_sprayerSecondShot;
-
-		reloadInterval *= SPRAYER_RELOAD_MULTIPLIER;
+		return;
 	}
 
 	// Basic
@@ -158,8 +144,6 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 		Fire(enemy, position, aimDirection);
 
 		m_twinFireLeft = true;
-
-		m_sprayerSecondShot = false;
 	}
 
 	// 安全下限
@@ -175,7 +159,8 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 
 // Fire
 void EnemyWeapon::Fire(Enemy& enemy, const Vector3& position, const Vector3& originalDirection, float sideOffset,
-                       float spreadAngleDeg, float damageMultiplier, float bulletScaleMultiplier)
+                       float spreadAngleDeg, float damageMultiplier, float bulletScaleMultiplier,
+                       float muzzleDistanceMultiplier)
 {
 	Vector3 direction = originalDirection;
 
@@ -234,7 +219,13 @@ void EnemyWeapon::Fire(Enemy& enemy, const Vector3& position, const Vector3& ori
 		muzzleDistance *= SNIPER_MUZZLE_MULTIPLIER;
 	}
 
-	firePosition += direction * (muzzleDistance * levelScale);
+	if (tankClass == EnemyEvolution::MachineGun)
+	{
+		// プレイヤーと同じ砲身寸法で砲口位置をそろえる。
+		muzzleDistance = 56.0f * SprayerShotPattern::GetMuzzleDistanceMultiplier(false);
+	}
+
+	firePosition += direction * (muzzleDistance * muzzleDistanceMultiplier * levelScale);
 
 	// 弾性能
 	float damage = enemy.GetBulletDamage();

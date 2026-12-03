@@ -273,6 +273,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Preview|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="system\system.cpp" />
+    <ClCompile Include="SprayerShotPattern.cpp" />
     <ClCompile Include="TankStatsFormula.cpp" />
     <ClCompile Include="TankVisual.cpp" />
     <ClCompile Include="TankVisualAssassin.cpp" />
@@ -296,6 +297,7 @@
     <ClCompile Include="TankWeaponMachineGun.cpp" />
     <ClCompile Include="TankWeaponQuadTank.cpp" />
     <ClCompile Include="TankWeaponSniper.cpp" />
+    <ClCompile Include="TankWeaponSprayer.cpp" />
     <ClCompile Include="TankWeaponTrapper.cpp" />
     <ClCompile Include="TankWeaponTripleShot.cpp" />
     <ClCompile Include="TankWeaponTwin.cpp" />
@@ -353,6 +355,7 @@
     <ClInclude Include="StageWall.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="system\system.h" />
+    <ClInclude Include="SprayerShotPattern.h" />
     <ClInclude Include="TankStatsFormula.h" />
     <ClInclude Include="TankVisual.h" />
     <ClInclude Include="TankWeapon.h" />

@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "EnemyRenderer.h"
+#include "SprayerShotPattern.h"
 #include "Enemy.h"
 
 #include <cmath>
@@ -235,7 +236,11 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    {
 			    const Quaternion barrelRotation = CreateBarrelRotation(direction);
 
-			    m_machineGunBarrelRender.UpdateInstancingData(instanceNo, modelPosition, barrelRotation, bodyScale);
+			    // プレイヤーと同じ太さで、先端が広がる砲身を表示する。
+			    const Vector3 barrelScale(levelScale * SprayerShotPattern::LARGE_BARREL_WIDTH,
+			                              levelScale * SprayerShotPattern::LARGE_BARREL_WIDTH,
+			                              levelScale * SprayerShotPattern::LARGE_BARREL_LENGTH);
+			    m_machineGunBarrelRender.UpdateInstancingData(instanceNo, modelPosition, barrelRotation, barrelScale);
 		    }
 
 		    // Flank Guard
@@ -271,19 +276,15 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    {
 			    const Quaternion barrelRotation = CreateBarrelRotation(direction);
 
-			    // 主砲
-			    // Machine Gun系の大型砲身。
-			    m_machineGunBarrelRender.UpdateInstancingData(instanceNo, modelPosition, barrelRotation, bodyScale);
-
-			    // 小砲身
-			    // 同じ方向へ小さく表示。
-			    const Vector3 smallBarrelScale(levelScale * 0.65f,
-
-			                                   levelScale * 0.65f,
-
-			                                   levelScale * 0.85f);
-
-			    m_barrelRender1.UpdateInstancingData(instanceNo, modelPosition, barrelRotation, smallBarrelScale);
+			    // 太い円錐台と、その先へ伸びる細い円柱を同じ軸で重ねる。
+			    const Vector3 largeScale(levelScale * SprayerShotPattern::LARGE_BARREL_WIDTH,
+			                             levelScale * SprayerShotPattern::LARGE_BARREL_WIDTH,
+			                             levelScale * SprayerShotPattern::LARGE_BARREL_LENGTH);
+			    const Vector3 smallScale(levelScale * SprayerShotPattern::SMALL_BARREL_WIDTH,
+			                             levelScale * SprayerShotPattern::SMALL_BARREL_WIDTH,
+			                             levelScale * SprayerShotPattern::SMALL_BARREL_LENGTH);
+			    m_machineGunBarrelRender.UpdateInstancingData(instanceNo, modelPosition, barrelRotation, largeScale);
+			    m_barrelRender1.UpdateInstancingData(instanceNo, modelPosition, barrelRotation, smallScale);
 		    }
 
 		    ++instanceNo;

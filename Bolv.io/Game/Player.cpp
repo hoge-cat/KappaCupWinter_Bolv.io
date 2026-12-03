@@ -30,6 +30,7 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 		recoilMultiplier = 0.4f;
 		break;
 	case PlayerEvolution::MachineGun:
+	case PlayerEvolution::Sprayer:
 		recoilMultiplier = 0.65f;
 		break;
 	case PlayerEvolution::Sniper:
