@@ -59,9 +59,11 @@ void EnemyWeapon::Update(
     const Vector3& direction
 )
 {
-    m_remainingTime -=
-        g_gameTime
-        ->GetFrameDeltaTime();
+    // プレイヤーと同様、フレームをまたいだリロードの超過時間を保持する。
+    if (m_remainingTime > 0.0f)
+    {
+        m_remainingTime -= g_gameTime->GetFrameDeltaTime();
+    }
 
 
     if (m_remainingTime >
@@ -89,6 +91,7 @@ void EnemyWeapon::Update(
     if (lengthSquared <=
         0.0001f)
     {
+        m_remainingTime = std::fmax(0.0f, m_remainingTime);
         return;
     }
 
@@ -108,6 +111,7 @@ void EnemyWeapon::Update(
     if (tankClass ==
         EnemyEvolution::Smasher)
     {
+        m_remainingTime = std::fmax(0.0f, m_remainingTime);
         m_twinFireLeft =
             true;
 
@@ -372,8 +376,11 @@ void EnemyWeapon::Update(
     }
 
 
-    m_remainingTime =
-        reloadInterval;
+    // 通常の超過分だけを引き継ぎ、長い処理落ちによる連射の蓄積は捨てる。
+    // 1フレームに行う射撃処理は従来どおり1回まで。
+    m_remainingTime = (m_remainingTime > -reloadInterval)
+        ? m_remainingTime + reloadInterval
+        : reloadInterval;
 }
 
 
