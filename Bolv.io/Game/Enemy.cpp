@@ -41,9 +41,9 @@ void Enemy::Configure(int level, EnemyEvolution::BuildType buildType)
 	BuildStats();
 
 	// HP
-	m_maxHP = m_stats.GetMaxHealthValue(m_level);
-
-	m_hp = m_maxHP;
+	// 再設定時も、前の被弾や回復の待ち時間を持ち越さない。
+	m_health = PlayerHealth();
+	m_health.SetMaxHP(m_stats.GetMaxHealthValue(m_level));
 
 	// AI
 	switch (m_evolution.GetBuildType())
@@ -257,6 +257,9 @@ void Enemy::Update()
 
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
 
+	// 回復してから退避・戦闘復帰を判断する。ポーズ中はUpdate自体が止まる。
+	m_health.UpdateRegeneration(deltaTime, m_stats.GetHealthRegenPerSecond(m_health.GetMaxHP()));
+
 	// ターゲット選択
 	m_targeting.Update(*this, m_player, deltaTime);
 
@@ -391,18 +394,11 @@ void Enemy::TakeDamage(float damage, bool rewardPlayer)
 		return;
 	}
 
-	m_hp -= damage;
-	if (m_hp < 0.0001f)
-	{
-		m_hp = 0.0f;
-	}
-
-	if (m_hp > 0)
+	m_health.TakeDamage(damage);
+	if (!m_health.IsDead())
 	{
 		return;
 	}
-
-	m_hp = 0;
 	BulletImpact::EmitDestruction(m_position + Vector3(0, 30 * GetLevelScale(), 0), GetLevelScale(),
 	                              Vector4(0.95f, 0.30f, 0.34f, 1));
 

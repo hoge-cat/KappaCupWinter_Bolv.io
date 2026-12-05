@@ -1,9 +1,9 @@
 #pragma once
 #include <cmath>
 
-// 自機のHPを管理する。
+// プレイヤーと敵戦車で共通のHP・自動回復を管理する。
 /// <summary>
-/// プレイヤーの現在HPと最大HPを管理する。
+/// 戦車の現在HP・最大HP・無被弾時の自動回復を管理する。
 /// </summary>
 class PlayerHealth
 {
