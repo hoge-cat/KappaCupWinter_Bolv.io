@@ -62,7 +62,10 @@ public:
 		// Triple Shot系 Lv45
 		Triplet,
 		PentaShot,
-		SpreadShot
+		SpreadShot,
+
+		// Quad Tank系 Lv45
+		OctoTank
 	};
 
 public:

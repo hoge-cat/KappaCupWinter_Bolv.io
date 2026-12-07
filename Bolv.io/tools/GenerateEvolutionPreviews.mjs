@@ -1,5 +1,5 @@
 // ゲームと同じTKMを真上から投影し、進化カード用の透過DDSを生成する。
-// 実行: node Bolv.io/tools/GenerateEvolutionPreviews.mjs
+// 実行: node Bolv.io/tools/GenerateEvolutionPreviews.mjs [OctoTankなどの戦車名]
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -104,6 +104,7 @@ const models = {
 	Triplet : twinPattern('triplet'),
 	PentaShot : twinPattern('penta'),
 	SpreadShot : twinPattern('spread'),
+	OctoTank : twinPattern('octo'),
 	Destroyer : [ barrel(0, 0, number('TankStatsFormula.h', 'DESTROYER_BARREL_WIDTH')) ],
 };
 
@@ -205,7 +206,13 @@ function render(name, barrels)
 	fs.writeFileSync(path.join(output, name + '.dds'), result);
 }
 
+// 名前を指定した場合は、その画像だけを生成する。
+const requested = process.argv.slice(2);
+for (const name of requested)
+	if (!Object.hasOwn(models, name))
+		throw new Error('未登録の戦車: ' + name);
+const entries = Object.entries(models).filter(([name]) => !requested.length || requested.includes(name));
 fs.mkdirSync(output, {recursive : true});
-for (const [name, barrels] of Object.entries(models))
+for (const [name, barrels] of entries)
 	render(name, barrels);
-console.log(Object.keys(models).length + '種類の戦車上面プレビューを生成しました。');
+console.log(entries.length + '種類の戦車上面プレビューを生成しました。');

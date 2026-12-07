@@ -28,7 +28,7 @@ public:
 
 private:
 	static const int MAX_OPTION_COUNT = 8;
-	static const int PREVIEW_COUNT = PlayerEvolution::SpreadShot + 1;
+	static const int PREVIEW_COUNT = PlayerEvolution::OctoTank + 1;
 	static constexpr float CARD_SIZE = 140.0f;
 	static constexpr float CARD_SPACING = 154.0f;
 

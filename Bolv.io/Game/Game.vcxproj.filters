@@ -1035,6 +1035,9 @@
     <None Include="Assets\sprite\evolution\SpreadShot.dds">
       <Filter>08_素材\画像</Filter>
     </None>
+    <None Include="Assets\sprite\evolution\OctoTank.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
     <None Include="Assets\sprite\evolution\Destroyer.dds">
       <Filter>08_素材\画像</Filter>
     </None>
