@@ -16,6 +16,18 @@ void TankWeapon::FireTwinEvolution(const Vector3& position, const Vector3& direc
 		m_tripletStep = (m_tripletStep + 1) % 3;
 		return;
 	}
+	if (tankClass == PlayerEvolution::OctoTank)
+	{
+		// 対向する4本を同時発射する。次は45度ずれた4本を使う。
+		const int first = m_octoDiagonalNext ? 1 : 0;
+		for (int i = first; i < pattern->count; i += 2)
+		{
+			const auto& barrel = pattern->barrels[i];
+			Fire(position, direction, barrel.sideOffset, barrel.angle, barrel.bulletSize, barrel.length);
+		}
+		m_octoDiagonalNext = !m_octoDiagonalNext;
+		return;
+	}
 	// Penta・Spreadは2020年以降の仕様に合わせ、全砲身から同時発射する。
 	for (int i = 0; i < pattern->count; ++i)
 	{
