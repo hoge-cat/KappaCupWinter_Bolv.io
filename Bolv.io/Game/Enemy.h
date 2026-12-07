@@ -5,6 +5,7 @@
 #include "EnemyMovement.h"
 #include "EnemyContact.h"
 #include "EnemyStats.h"
+#include "PlayerHealth.h"
 #include "EnemyEvolution.h"
 #include "EnemyTargeting.h"
 
@@ -64,7 +65,7 @@ public:
 	/// </summary>
 	int GetHP() const
 	{
-		return static_cast<int>(std::ceil(m_hp));
+		return m_health.GetHP();
 	}
 
 	/// <summary>
@@ -72,7 +73,7 @@ public:
 	/// </summary>
 	int GetMaxHP() const
 	{
-		return m_maxHP;
+		return m_health.GetMaxHP();
 	}
 
 	/// <summary>
@@ -80,7 +81,7 @@ public:
 	/// </summary>
 	bool IsDead() const
 	{
-		return m_hp <= 0;
+		return m_health.IsDead();
 	}
 
 	/// <summary>
@@ -300,8 +301,6 @@ private:
 
 	EnemyContact m_contact;
 
-	int m_maxHP = 50;
-
-	// 弾の倍率による小数ダメージを、表示値への丸めと分離して保持する。
-	double m_hp = 50;
+	// プレイヤーと同じHP管理を使い、回復量・無被弾時間・死亡判定をそろえる。
+	PlayerHealth m_health;
 };
