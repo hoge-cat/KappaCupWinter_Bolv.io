@@ -30,6 +30,8 @@ private:
 	int m_tripletStep = 0;
 	// Octo Tankの十字砲身と斜め砲身を交互に切り替える。
 	bool m_octoDiagonalNext = false;
+	// Triple Twinの3組の砲身で、同じ側を同時に撃つ。
+	bool m_tripleTwinRightNext = false;
 	bool m_waitForFireRelease = false;
 	SprayerShotPattern m_sprayerPattern;
 
