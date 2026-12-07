@@ -287,6 +287,8 @@
     <ClCompile Include="TankVisualSprayer.cpp" />
     <ClCompile Include="TankVisualTrapper.cpp" />
     <ClCompile Include="TankVisualTripleShot.cpp" />
+    <ClCompile Include="TankVisualTwinEvolution.cpp" />
+    <ClCompile Include="TankWeaponTwinEvolution.cpp" />
     <ClCompile Include="TankVisualTwin.cpp" />
     <ClCompile Include="TankVisualTwinFlank.cpp" />
     <ClCompile Include="TankWeapon.cpp" />
@@ -357,6 +359,7 @@
     <ClInclude Include="system\system.h" />
     <ClInclude Include="SprayerShotPattern.h" />
     <ClInclude Include="TankStatsFormula.h" />
+    <ClInclude Include="TwinEvolution.h" />
     <ClInclude Include="TankVisual.h" />
     <ClInclude Include="TankWeapon.h" />
     <ClInclude Include="TitleUI.h" />
@@ -519,6 +522,9 @@
     <None Include="Assets\sprite\TitleCircle.dds" />
     <None Include="Assets\sprite\evolution\Assassin.dds" />
     <None Include="Assets\sprite\evolution\Basic.dds" />
+    <None Include="Assets\sprite\evolution\Triplet.dds" />
+    <None Include="Assets\sprite\evolution\PentaShot.dds" />
+    <None Include="Assets\sprite\evolution\SpreadShot.dds" />
     <None Include="Assets\sprite\evolution\Destroyer.dds" />
     <None Include="Assets\sprite\evolution\FlankGuard.dds" />
     <None Include="Assets\sprite\evolution\Hunter.dds" />

@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "SprayerShotPattern.h"
+#include "PlayerEvolution.h"
 
 // 自機の射撃を管理する。
 /// <summary>
@@ -24,6 +25,9 @@ public:
 	void Update(const Vector3& playerPosition, const Vector3& aimDirection);
 
 private:
+	/// <summary>Triple Shot系の最終進化の砲身から発射する。</summary>
+	void FireTwinEvolution(const Vector3& position, const Vector3& direction, PlayerEvolution::TankClass tankClass);
+	int m_tripletStep = 0;
 	bool m_waitForFireRelease = false;
 	SprayerShotPattern m_sprayerPattern;
 
