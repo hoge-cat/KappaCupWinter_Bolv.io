@@ -333,6 +333,12 @@
     <ClCompile Include="TankVisualTripleShot.cpp">
       <Filter>03_戦車\トリプルショット（TripleShot）</Filter>
     </ClCompile>
+    <ClCompile Include="TankVisualTwinEvolution.cpp">
+      <Filter>03_戦車\ツイン（Twin）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankWeaponTwinEvolution.cpp">
+      <Filter>03_戦車\ツイン（Twin）</Filter>
+    </ClCompile>
     <ClCompile Include="TankVisualTwin.cpp">
       <Filter>03_戦車\ツイン（Twin）</Filter>
     </ClCompile>
@@ -538,6 +544,9 @@
     </ClInclude>
     <ClInclude Include="TankStatsFormula.h">
       <Filter>03_戦車\共通</Filter>
+    </ClInclude>
+    <ClInclude Include="TwinEvolution.h">
+      <Filter>03_戦車\ツイン（Twin）</Filter>
     </ClInclude>
     <ClInclude Include="TankVisual.h">
       <Filter>03_戦車\共通</Filter>
@@ -1015,6 +1024,15 @@
       <Filter>08_素材\画像</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Basic.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Triplet.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\PentaShot.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\SpreadShot.dds">
       <Filter>08_素材\画像</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Destroyer.dds">

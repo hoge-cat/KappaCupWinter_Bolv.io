@@ -20,8 +20,10 @@ namespace
 	                               "Assets/sprite/evolution/QuadTank.dds",   "Assets/sprite/evolution/TwinFlank.dds",
 	                               "Assets/sprite/evolution/Assassin.dds",   "Assets/sprite/evolution/Hunter.dds",
 	                               "Assets/sprite/evolution/Trapper.dds",    "Assets/sprite/evolution/Smasher.dds",
-	                               "Assets/sprite/evolution/Sprayer.dds",    "Assets/sprite/evolution/Destroyer.dds"};
-	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::Destroyer + 1,
+	                               "Assets/sprite/evolution/Sprayer.dds",    "Assets/sprite/evolution/Destroyer.dds",
+	                               "Assets/sprite/evolution/Triplet.dds",    "Assets/sprite/evolution/PentaShot.dds",
+	                               "Assets/sprite/evolution/SpreadShot.dds"};
+	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::SpreadShot + 1,
 	              "進化先を追加したらプレビューも登録してください。");
 }
 

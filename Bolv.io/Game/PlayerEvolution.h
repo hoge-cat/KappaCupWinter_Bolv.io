@@ -57,7 +57,12 @@ public:
 		Sprayer,
 
 		// Machine Gun系 Lv30
-		Destroyer
+		Destroyer,
+
+		// Triple Shot系 Lv45
+		Triplet,
+		PentaShot,
+		SpreadShot
 	};
 
 public:

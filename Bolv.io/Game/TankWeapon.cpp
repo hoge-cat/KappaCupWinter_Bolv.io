@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "TankWeapon.h"
+#include "TwinEvolution.h"
 #include "TankStatsFormula.h"
 #include "Bullet.h"
 #include "system/system.h"
@@ -153,8 +154,12 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		return;
 	}
 
-	// Basic
-	if (tankClass == PlayerEvolution::Basic)
+	// 最終進化は共通の配置から弾を生成する。
+	if (TwinEvolution::Find(tankClass) != nullptr)
+	{
+		FireTwinEvolution(playerPosition, aimDirection, tankClass);
+	}
+	else if (tankClass == PlayerEvolution::Basic)
 	{
 		FireBasic(playerPosition, aimDirection);
 	}
@@ -236,8 +241,12 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	{
 		float reloadInterval = player->GetReloadInterval();
 
-		// Twin
-		if (tankClass == PlayerEvolution::Twin)
+		if (TwinEvolution::Find(tankClass) != nullptr)
+		{
+			reloadInterval =
+			    TwinEvolution::GetReloadInterval(tankClass, player->GetStats().GetLevel(PlayerStats::Reload));
+		}
+		else if (tankClass == PlayerEvolution::Twin)
 		{
 			reloadInterval *= GetTwinReloadMultiplier();
 		}
@@ -392,7 +401,12 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 		// Twinの4.55など、一発に含まれる小数も保持する。
 		float damageMultiplier = 1.0f;
 		float penetrationMultiplier = 1.0f;
-		if (tankClass == PlayerEvolution::Twin)
+		if (const auto* pattern = TwinEvolution::Find(tankClass))
+		{
+			damageMultiplier = pattern->damage;
+			penetrationMultiplier = pattern->penetration;
+		}
+		else if (tankClass == PlayerEvolution::Twin)
 		{
 			damageMultiplier = 0.65f;
 			penetrationMultiplier = 0.9f;
@@ -478,8 +492,12 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 	// 砲口まで前へ移動
 	float muzzleDistance = 56.0f;
 
-	// Sniper
-	if (tankClass == PlayerEvolution::Sniper)
+	if (TwinEvolution::Find(tankClass) != nullptr)
+	{
+		// 円柱砲身の先端に弾の半径を加える。
+		muzzleDistance = 50.0f * muzzleDistanceMultiplier + 6.0f * bulletSizeMultiplier;
+	}
+	else if (tankClass == PlayerEvolution::Sniper)
 	{
 		muzzleDistance *= GetSniperMuzzleDistanceMultiplier();
 	}
