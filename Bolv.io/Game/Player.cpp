@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "Player.h"
+#include "TwinEvolution.h"
 
 #include <cmath>
 
@@ -46,6 +47,11 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 		break;
 	default:
 		break;
+	}
+
+	if (const auto* pattern = TwinEvolution::Find(m_evolution.GetCurrentClass()))
+	{
+		recoilMultiplier = pattern->recoil;
 	}
 
 	// Destroyerは上で反動を指定済みなので、大型弾の面積を二重に掛けない。

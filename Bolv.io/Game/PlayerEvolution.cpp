@@ -20,7 +20,10 @@ namespace
 	    PlayerEvolution::Sprayer,
 
 	    // Machine Gun系 Lv30
-	    PlayerEvolution::Destroyer};
+	    PlayerEvolution::Destroyer,
+
+	    // Triple Shot系 Lv45
+	    PlayerEvolution::Triplet, PlayerEvolution::PentaShot, PlayerEvolution::SpreadShot};
 
 	const int EVOLUTION_CANDIDATE_COUNT = sizeof(EVOLUTION_CANDIDATES) / sizeof(EVOLUTION_CANDIDATES[0]);
 } // namespace
@@ -209,7 +212,7 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 	// Triple Shot
 	if (m_currentClass == TripleShot)
 	{
-		return false;
+		return m_currentLevel >= 45 && (tankClass == Triplet || tankClass == PentaShot || tankClass == SpreadShot);
 	}
 
 	// Quad Tank
@@ -295,7 +298,7 @@ PlayerEvolution::EvolutionStage PlayerEvolution::GetAvailableStage() const
 	// Lv45
 	if (m_currentLevel >= 45)
 	{
-		if (m_currentClass == MachineGun)
+		if (m_currentClass == MachineGun || m_currentClass == TripleShot)
 		{
 			return Level45;
 		}
