@@ -82,6 +82,12 @@ namespace BolvUI
 			return L"スマッシャー";
 		case PlayerEvolution::Destroyer:
 			return L"デストロイヤー";
+		case PlayerEvolution::Triplet:
+			return L"トリプレット";
+		case PlayerEvolution::PentaShot:
+			return L"ペンタショット";
+		case PlayerEvolution::SpreadShot:
+			return L"スプレッドショット";
 		case PlayerEvolution::Sprayer:
 			return L"スプレイヤー";
 		default:

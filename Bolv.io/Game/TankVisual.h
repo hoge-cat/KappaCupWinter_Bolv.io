@@ -239,7 +239,12 @@ private:
 	/// <summary>
 	/// 反動を管理する砲身の一覧を取得する。
 	/// </summary>
-	std::array<RecoilBarrelRender*, 7> GetBarrels();
+	std::array<RecoilBarrelRender*, 18> GetBarrels();
+	/// <summary>Triple Shot系最終進化の砲身配置を更新する。</summary>
+	void UpdateTwinEvolution(const Vector3& position, const Vector3& direction);
+	/// <summary>Triple Shot系最終進化を描画する。</summary>
+	void RenderTwinEvolution(RenderContext& rc);
+	std::array<RecoilBarrelRender, 11> m_twinEvolutionBarrels;
 	/// <summary>
 	/// 砲身の反動を初期状態に戻す。
 	/// </summary>

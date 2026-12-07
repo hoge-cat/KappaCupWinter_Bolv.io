@@ -1,0 +1,26 @@
+﻿#include "stdafx.h"
+#include "TankWeapon.h"
+#include "TwinEvolution.h"
+
+void TankWeapon::FireTwinEvolution(const Vector3& position, const Vector3& direction,
+                                   PlayerEvolution::TankClass tankClass)
+{
+	const auto* pattern = TwinEvolution::Find(tankClass);
+	if (pattern == nullptr)
+		return;
+	if (tankClass == PlayerEvolution::Triplet)
+	{
+		// 中央・左右の順に、同じ発射間隔で切り替える。
+		const auto& barrel = pattern->barrels[m_tripletStep];
+		Fire(position, direction, barrel.sideOffset, barrel.angle, barrel.bulletSize, barrel.length);
+		m_tripletStep = (m_tripletStep + 1) % 3;
+		return;
+	}
+	// Penta・Spreadは2020年以降の仕様に合わせ、全砲身から同時発射する。
+	for (int i = 0; i < pattern->count; ++i)
+	{
+		const auto& barrel = pattern->barrels[i];
+		const float damage = tankClass == PlayerEvolution::SpreadShot && i != 0 ? 0.55f : 1.0f;
+		Fire(position, direction, barrel.sideOffset, barrel.angle, barrel.bulletSize, barrel.length, damage);
+	}
+}

@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "TankVisual.h"
+#include "TwinEvolution.h"
 #include "TankStatsFormula.h"
 
 #include <cmath>
@@ -51,10 +52,13 @@ void TankVisual::RecoilBarrelRender::ResetRecoil()
 	ApplyRecoil();
 }
 
-std::array<TankVisual::RecoilBarrelRender*, 7> TankVisual::GetBarrels()
+std::array<TankVisual::RecoilBarrelRender*, 18> TankVisual::GetBarrels()
 {
 	return {{&m_barrelRender1, &m_barrelRender2, &m_barrelRender3, &m_barrelRender4, &m_barrelRender5,
-	         &m_machineGunBarrelRender, &m_trapperBarrelRender}};
+	         &m_machineGunBarrelRender, &m_trapperBarrelRender, &m_twinEvolutionBarrels[0], &m_twinEvolutionBarrels[1],
+	         &m_twinEvolutionBarrels[2], &m_twinEvolutionBarrels[3], &m_twinEvolutionBarrels[4],
+	         &m_twinEvolutionBarrels[5], &m_twinEvolutionBarrels[6], &m_twinEvolutionBarrels[7],
+	         &m_twinEvolutionBarrels[8], &m_twinEvolutionBarrels[9], &m_twinEvolutionBarrels[10]}};
 }
 
 void TankVisual::ResetRecoil()
@@ -98,6 +102,13 @@ void TankVisual::OnShotFired(const Vector3& muzzlePosition, const Vector3& direc
 		break;
 	default:
 		break;
+	}
+
+	if (const auto* pattern = TwinEvolution::Find(m_tankClass))
+	{
+		count = pattern->count;
+		for (int i = 0; i < count; ++i)
+			barrels[i] = &m_twinEvolutionBarrels[i];
 	}
 
 	// Match the actual shot to the rendered barrel by facing and lateral offset.
@@ -146,6 +157,11 @@ void TankVisual::Init()
 
 	// Trapper専用砲身
 	m_trapperBarrelRender.Init("Assets/modelData/tank/TankTrapperBarrel.tkm");
+
+	for (auto& barrel : m_twinEvolutionBarrels)
+	{
+		barrel.Init("Assets/modelData/tank/TankBarrel.tkm");
+	}
 
 	// Smasher
 	m_smasherShellRender.Init("Assets/modelData/tank/TankSmasherShell.tkm");
@@ -304,8 +320,11 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 
 	m_trapperBarrelRender.SetRotation(forwardRotation);
 
-	// Basic
-	if (m_tankClass == PlayerEvolution::Basic)
+	if (TwinEvolution::Find(m_tankClass) != nullptr)
+	{
+		UpdateTwinEvolution(modelPosition, direction);
+	}
+	else if (m_tankClass == PlayerEvolution::Basic)
 	{
 		UpdateBasic();
 	}
@@ -414,6 +433,11 @@ void TankVisual::Render(RenderContext& rc)
 {
 	// 本体
 	m_bodyRender.Draw(rc);
+	if (TwinEvolution::Find(m_tankClass) != nullptr)
+	{
+		RenderTwinEvolution(rc);
+		return;
+	}
 
 	// Basic
 	if (m_tankClass == PlayerEvolution::Basic)

@@ -70,6 +70,17 @@ const largeWidth = number('SprayerShotPattern.h', 'LARGE_BARREL_WIDTH');
 const largeLength = number('SprayerShotPattern.h', 'LARGE_BARREL_LENGTH');
 const barrel = (angle = 0, side = 0, width = 1, length = 1, model = 'TankBarrel', forward = 0) =>
     ({angle, side, width, length, model, forward});
+// ゲーム側の砲身寸法を読み、カードと実際のモデルを一致させる。
+const twinPattern = name => {
+	const text = source('TwinEvolution.h');
+	const body = text.match(new RegExp('static const Barrel ' + name + '\\[\\] = \\{([\\s\\S]*?)\\};'));
+	if (!body)
+		throw new Error('砲身配置が見つからない: ' + name);
+	return [...body[1].matchAll(/\{([^{}]+)\}/g)].map(match => {
+		const values = match[1].split(',').map(value => Number(value.trim().replace(/f$/, '')));
+		return barrel(values[0], values[1], values[3], values[2]);
+	});
+};
 const models = {
 	Basic : [ barrel() ],
 	Twin : [ barrel(0, -11), barrel(0, 11) ],
@@ -90,6 +101,9 @@ const models = {
 		barrel(0, 0, number('SprayerShotPattern.h', 'SMALL_BARREL_WIDTH'),
 		       number('SprayerShotPattern.h', 'SMALL_BARREL_LENGTH'))
 	],
+	Triplet : twinPattern('triplet'),
+	PentaShot : twinPattern('penta'),
+	SpreadShot : twinPattern('spread'),
 	Destroyer : [ barrel(0, 0, number('TankStatsFormula.h', 'DESTROYER_BARREL_WIDTH')) ],
 };
 
