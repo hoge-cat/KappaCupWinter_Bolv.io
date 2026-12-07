@@ -22,8 +22,9 @@ namespace
 	                               "Assets/sprite/evolution/Trapper.dds",    "Assets/sprite/evolution/Smasher.dds",
 	                               "Assets/sprite/evolution/Sprayer.dds",    "Assets/sprite/evolution/Destroyer.dds",
 	                               "Assets/sprite/evolution/Triplet.dds",    "Assets/sprite/evolution/PentaShot.dds",
-	                               "Assets/sprite/evolution/SpreadShot.dds", "Assets/sprite/evolution/OctoTank.dds"};
-	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::OctoTank + 1,
+	                               "Assets/sprite/evolution/SpreadShot.dds", "Assets/sprite/evolution/OctoTank.dds",
+	                               "Assets/sprite/evolution/TripleTwin.dds"};
+	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::TripleTwin + 1,
 	              "進化先を追加したらプレビューも登録してください。");
 }
 
@@ -32,10 +33,11 @@ Vector3 PlayerEvolutionUI::OptionCenter(int index) const
 	return Vector3(-854.0f + (index % 2) * CARD_SPACING, 315.0f - (index / 2) * CARD_SPACING, 0);
 }
 
-Vector3 PlayerEvolutionUI::IgnoreCenter() const
+Vector3 PlayerEvolutionUI::IgnoreCenter(int optionCount) const
 {
-	const int rows = (m_optionCount + 1) / 2;
-	return Vector3(-777.0f, 315.0f - (rows - 1) * CARD_SPACING - 101.0f, 0);
+	const int rows = (optionCount + 1) / 2;
+	const float centerX = optionCount == 1 ? OptionCenter(0).x : -777.0f;
+	return Vector3(centerX, 315.0f - (rows - 1) * CARD_SPACING - 101.0f, 0);
 }
 
 bool PlayerEvolutionUI::Start()
@@ -50,7 +52,7 @@ bool PlayerEvolutionUI::Start()
 		BolvUI::Rect(m_cardShade[i], CARD_SIZE - 10, 46, center.x, center.y - 42, Vector4(0, 0, 0, .16f));
 	}
 	for (int i = 0; i < PREVIEW_COUNT; ++i)
-		m_tankPreview[i].Init(PREVIEW_FILES[i], 132, 132);
+		m_tankPreview[i].Init(PREVIEW_FILES[i], 104, 104);
 	BolvUI::Rect(m_ignoreBorder, 126, 40, -777, 0, Vector4(.30f, .32f, .33f, 1));
 	BolvUI::Rect(m_ignoreFill, 116, 30, -777, 0, Vector4(.68f, .69f, .70f, 1));
 	return true;
@@ -93,6 +95,8 @@ void PlayerEvolutionUI::Update()
 void PlayerEvolutionUI::UpdateCards()
 {
 	const auto& evolution = m_player->GetEvolution();
+	// 候補が1枚なら、見出しもそのカードの中央へそろえる。
+	BolvUI::Center(m_titleFontRender, L"進化", m_optionCount == 1 ? OptionCenter(0).x : -777.0f, 420.0f, 0.65f);
 	for (int i = 0; i < m_optionCount; ++i)
 	{
 		const Vector3 center = OptionCenter(i);
@@ -115,11 +119,11 @@ void PlayerEvolutionUI::UpdateCards()
 		const int preview = static_cast<int>(tankClass);
 		if (preview >= 0 && preview < PREVIEW_COUNT)
 		{
-			m_tankPreview[preview].SetPosition(center + Vector3(0, 9, 0));
+			m_tankPreview[preview].SetPosition(center + Vector3(0, 18, 0));
 			m_tankPreview[preview].Update();
 		}
 	}
-	const Vector3 ignore = IgnoreCenter();
+	const Vector3 ignore = IgnoreCenter(m_optionCount);
 	m_ignoreBorder.SetPosition(ignore);
 	m_ignoreBorder.Update();
 	m_ignoreFill.SetPosition(ignore);
@@ -132,7 +136,7 @@ void PlayerEvolutionUI::UpdateCards()
 void PlayerEvolutionUI::HandleSelection()
 {
 	auto& evolution = m_player->GetEvolutionMutable();
-	if (IsMouseOver(IgnoreCenter(), 126, 40))
+	if (IsMouseOver(IgnoreCenter(m_optionCount), 126, 40))
 	{
 		// 閉じた後は左上ホバー、または次の進化段階で再表示する。
 		evolution.SkipEvolution();
@@ -216,8 +220,7 @@ bool PlayerEvolutionUI::IsMouseOverControls() const
 	for (int i = 0; i < count; ++i)
 		if (IsMouseOver(OptionCenter(i), CARD_SIZE, CARD_SIZE))
 			return true;
-	const int rows = (count + 1) / 2;
-	const Vector3 ignore(-777, 315 - (rows - 1) * CARD_SPACING - 101, 0);
+	const Vector3 ignore = IgnoreCenter(count);
 	return count > 0 && IsMouseOver(ignore, 126, 40);
 }
 

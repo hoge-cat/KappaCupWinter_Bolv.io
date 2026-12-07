@@ -65,7 +65,10 @@ public:
 		SpreadShot,
 
 		// Quad Tank系 Lv45
-		OctoTank
+		OctoTank,
+
+		// Twin Flank系 Lv45
+		TripleTwin
 	};
 
 public:
