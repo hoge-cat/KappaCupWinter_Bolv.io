@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "PlayerEvolution.h"
 
-// 射撃・モデル・カードで共通の砲身配置を使う。
+// Twin系の最終進化は、射撃・モデル・カードで共通の砲身配置を使う。
 namespace TwinEvolution
 {
 	struct Barrel
@@ -22,7 +22,7 @@ namespace TwinEvolution
 		float recoil;
 	};
 
-	/// <summary>Triple Shot系の最終進化の砲身配置と、Basic基準の弾性能を取得する。</summary>
+	/// <summary>Twin系の最終進化の砲身配置と、Basic基準の弾性能を取得する。</summary>
 	inline const Pattern* Find(PlayerEvolution::TankClass tankClass)
 	{
 		// 参照: diepio.fandom.com/wiki/Triplet、Penta_Shot、Spread_Shot
@@ -43,12 +43,21 @@ namespace TwinEvolution
 		    {-30, 0, 1.05f, 0.60f, 0.60f}, {30, 0, 1.05f, 0.60f, 0.60f},  {-45, 0, 1.0f, 0.60f, 0.60f},
 		    {45, 0, 1.0f, 0.60f, 0.60f},   {-60, 0, 0.95f, 0.60f, 0.60f}, {60, 0, 0.95f, 0.60f, 0.60f},
 		    {-75, 0, 0.90f, 0.60f, 0.60f}, {75, 0, 0.90f, 0.60f, 0.60f}};
+		// Octo Tankは45度間隔の8砲身。十字4本と斜め4本を半周期ずらして撃つ。
+		// 参照: https://diepio.fandom.com/wiki/Octo_Tank （威力4.55+1.95n、Basicの0.65倍）
+		static const Barrel octo[] = {{0, 0, 1.0f, 1.0f, 1.0f},   {45, 0, 1.0f, 1.0f, 1.0f},
+		                              {90, 0, 1.0f, 1.0f, 1.0f},  {135, 0, 1.0f, 1.0f, 1.0f},
+		                              {180, 0, 1.0f, 1.0f, 1.0f}, {225, 0, 1.0f, 1.0f, 1.0f},
+		                              {270, 0, 1.0f, 1.0f, 1.0f}, {315, 0, 1.0f, 1.0f, 1.0f}};
+		static const Pattern octoPattern = {octo, 8, 0.65f, 1.0f, 0.0f};
 		// 反動は3Dの移動速度に合わせた値。Spreadは小弾の面積補正も適用する。
 		static const Pattern tripletPattern = {triplet, 3, 0.60f, 0.70f, 0.30f};
 		static const Pattern pentaPattern = {penta, 5, 0.50f, 1.0f, 0.80f};
 		static const Pattern spreadPattern = {spread, 11, 1.0f, 1.0f, 0.08f};
 		switch (tankClass)
 		{
+		case PlayerEvolution::OctoTank:
+			return &octoPattern;
 		case PlayerEvolution::Triplet:
 			return &tripletPattern;
 		case PlayerEvolution::PentaShot:
@@ -60,7 +69,7 @@ namespace TwinEvolution
 		}
 	}
 
-	/// <summary>砲身の発射間隔を取得する。Tripletは1周期を3本で等分する。</summary>
+	/// <summary>射撃グループの発射間隔を取得する。各砲身の1周期をTripletは3、Octoは2で等分する。</summary>
 	inline float GetReloadInterval(PlayerEvolution::TankClass tankClass, int level)
 	{
 		if (level < 0)
@@ -73,6 +82,8 @@ namespace TwinEvolution
 			return ticks[level] * 0.04f;
 		}
 		const float interval = (15 - level) * 0.04f;
+		if (tankClass == PlayerEvolution::OctoTank)
+			return interval * 0.5f;
 		return tankClass == PlayerEvolution::Triplet ? interval / 3.0f : interval;
 	}
 }
