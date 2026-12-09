@@ -23,7 +23,10 @@ namespace
 	    PlayerEvolution::Destroyer,
 
 	    // Triple Shot系 Lv45
-	    PlayerEvolution::Triplet, PlayerEvolution::PentaShot, PlayerEvolution::SpreadShot};
+	    PlayerEvolution::Triplet, PlayerEvolution::PentaShot, PlayerEvolution::SpreadShot,
+
+	    // Quad Tank系 Lv45
+	    PlayerEvolution::OctoTank};
 
 	const int EVOLUTION_CANDIDATE_COUNT = sizeof(EVOLUTION_CANDIDATES) / sizeof(EVOLUTION_CANDIDATES[0]);
 } // namespace
@@ -218,7 +221,7 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 	// Quad Tank
 	if (m_currentClass == QuadTank)
 	{
-		return false;
+		return m_currentLevel >= 45 && tankClass == OctoTank;
 	}
 
 	// Twin Flank
@@ -298,7 +301,7 @@ PlayerEvolution::EvolutionStage PlayerEvolution::GetAvailableStage() const
 	// Lv45
 	if (m_currentLevel >= 45)
 	{
-		if (m_currentClass == MachineGun || m_currentClass == TripleShot)
+		if (m_currentClass == MachineGun || m_currentClass == TripleShot || m_currentClass == QuadTank)
 		{
 			return Level45;
 		}

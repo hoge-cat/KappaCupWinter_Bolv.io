@@ -25,9 +25,11 @@ public:
 	void Update(const Vector3& playerPosition, const Vector3& aimDirection);
 
 private:
-	/// <summary>Triple Shot系の最終進化の砲身から発射する。</summary>
+	/// <summary>Twin系の最終進化の砲身から発射する。</summary>
 	void FireTwinEvolution(const Vector3& position, const Vector3& direction, PlayerEvolution::TankClass tankClass);
 	int m_tripletStep = 0;
+	// Octo Tankの十字砲身と斜め砲身を交互に切り替える。
+	bool m_octoDiagonalNext = false;
 	bool m_waitForFireRelease = false;
 	SprayerShotPattern m_sprayerPattern;
 

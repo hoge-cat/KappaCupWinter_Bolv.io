@@ -525,6 +525,7 @@
     <None Include="Assets\sprite\evolution\Triplet.dds" />
     <None Include="Assets\sprite\evolution\PentaShot.dds" />
     <None Include="Assets\sprite\evolution\SpreadShot.dds" />
+    <None Include="Assets\sprite\evolution\OctoTank.dds" />
     <None Include="Assets\sprite\evolution\Destroyer.dds" />
     <None Include="Assets\sprite\evolution\FlankGuard.dds" />
     <None Include="Assets\sprite\evolution\Hunter.dds" />
