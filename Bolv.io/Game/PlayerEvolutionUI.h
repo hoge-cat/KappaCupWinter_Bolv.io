@@ -28,7 +28,7 @@ public:
 
 private:
 	static const int MAX_OPTION_COUNT = 8;
-	static const int PREVIEW_COUNT = PlayerEvolution::OctoTank + 1;
+	static const int PREVIEW_COUNT = PlayerEvolution::TripleTwin + 1;
 	static constexpr float CARD_SIZE = 140.0f;
 	static constexpr float CARD_SPACING = 154.0f;
 
@@ -37,7 +37,7 @@ private:
 	/// <summary>2列に配置したカードの中心を求める。</summary>
 	Vector3 OptionCenter(int index) const;
 	/// <summary>カードの行数に合わせて保留ボタンの位置を求める。</summary>
-	Vector3 IgnoreCenter() const;
+	Vector3 IgnoreCenter(int optionCount) const;
 	/// <summary>クライアント座標をUI座標へ変換し、矩形内か判定する。</summary>
 	bool IsMouseOver(const Vector3& center, float width, float height) const;
 	/// <summary>現在表示中のカードまたは保留ボタンの上か判定する。</summary>

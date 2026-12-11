@@ -82,6 +82,8 @@ namespace BolvUI
 			return L"スマッシャー";
 		case PlayerEvolution::Destroyer:
 			return L"デストロイヤー";
+		case PlayerEvolution::TripleTwin:
+			return L"トリプルツイン";
 		case PlayerEvolution::OctoTank:
 			return L"オクトタンク";
 		case PlayerEvolution::Triplet:

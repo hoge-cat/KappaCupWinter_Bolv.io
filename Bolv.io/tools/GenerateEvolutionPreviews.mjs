@@ -105,6 +105,7 @@ const models = {
 	PentaShot : twinPattern('penta'),
 	SpreadShot : twinPattern('spread'),
 	OctoTank : twinPattern('octo'),
+	TripleTwin : twinPattern('tripleTwin'),
 	Destroyer : [ barrel(0, 0, number('TankStatsFormula.h', 'DESTROYER_BARREL_WIDTH')) ],
 };
 
@@ -155,9 +156,10 @@ function render(name, barrels)
 	{
 		const angle = part.angle * Math.PI / 180, cosine = Math.cos(angle), sine = Math.sin(angle);
 		draw(part.model, [ 165, 168, 170 ], ([ x, y, z ]) => {
-			x *= part.width;
+			// 左右位置も砲身と一緒に回転する。固定軸へ足すと斜めのTwinが重なる。
+			x = x * part.width + part.side;
 			y = y * part.length + part.forward;
-			return [ x * cosine + y * sine + part.side, y * cosine - x * sine, z * part.width ];
+			return [ x * cosine + y * sine, y * cosine - x * sine, z * part.width ];
 		});
 	}
 	draw('TankBody', [ 0, 187, 225 ], identity, true);
