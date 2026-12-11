@@ -49,6 +49,14 @@ namespace TwinEvolution
 		                              {90, 0, 1.0f, 1.0f, 1.0f},  {135, 0, 1.0f, 1.0f, 1.0f},
 		                              {180, 0, 1.0f, 1.0f, 1.0f}, {225, 0, 1.0f, 1.0f, 1.0f},
 		                              {270, 0, 1.0f, 1.0f, 1.0f}, {315, 0, 1.0f, 1.0f, 1.0f}};
+		// Triple Twinは120度間隔のTwinを3組配置し、各組の左右を交互に撃つ。
+		// https://diepio.fandom.com/wiki/Triple_Twin: 能力値はTwin Flankと共通。
+		// Wiki掲載値の威力4.2+1.8n、貫通1.8+1.35nを基準とする。
+		// 更新履歴にある2025-12-24の威力強化の正確な倍率は未確認。
+		static const Barrel tripleTwin[] = {{0, -11, 1.0f, 1.0f, 1.0f},   {0, 11, 1.0f, 1.0f, 1.0f},
+		                                    {120, -11, 1.0f, 1.0f, 1.0f}, {120, 11, 1.0f, 1.0f, 1.0f},
+		                                    {240, -11, 1.0f, 1.0f, 1.0f}, {240, 11, 1.0f, 1.0f, 1.0f}};
+		static const Pattern tripleTwinPattern = {tripleTwin, 6, 0.60f, 0.90f, 0.0f};
 		static const Pattern octoPattern = {octo, 8, 0.65f, 1.0f, 0.0f};
 		// 反動は3Dの移動速度に合わせた値。Spreadは小弾の面積補正も適用する。
 		static const Pattern tripletPattern = {triplet, 3, 0.60f, 0.70f, 0.30f};
@@ -56,6 +64,8 @@ namespace TwinEvolution
 		static const Pattern spreadPattern = {spread, 11, 1.0f, 1.0f, 0.08f};
 		switch (tankClass)
 		{
+		case PlayerEvolution::TripleTwin:
+			return &tripleTwinPattern;
 		case PlayerEvolution::OctoTank:
 			return &octoPattern;
 		case PlayerEvolution::Triplet:
@@ -82,7 +92,7 @@ namespace TwinEvolution
 			return ticks[level] * 0.04f;
 		}
 		const float interval = (15 - level) * 0.04f;
-		if (tankClass == PlayerEvolution::OctoTank)
+		if (tankClass == PlayerEvolution::OctoTank || tankClass == PlayerEvolution::TripleTwin)
 			return interval * 0.5f;
 		return tankClass == PlayerEvolution::Triplet ? interval / 3.0f : interval;
 	}
