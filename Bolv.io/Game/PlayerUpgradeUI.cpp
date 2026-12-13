@@ -1,4 +1,6 @@
 ﻿#include "stdafx.h"
+#include "ControllerInput.h"
+#include "PlayerEvolutionUI.h"
 #include "PlayerUpgradeUI.h"
 #include "Player.h"
 #include "PlayerStats.h"
@@ -222,6 +224,17 @@ void PlayerUpgradeUI::Update()
 {
 	if (CanAcceptInput())
 	{
+		if (ControllerInput::IsCurrent() && !PlayerEvolutionUI::ControllerHasFocus())
+		{
+			const int rows = GetRowCount();
+			m_selectedRow %= rows;
+			if (ControllerInput::Pressed(XINPUT_GAMEPAD_DPAD_UP))
+				m_selectedRow = (m_selectedRow + rows - 1) % rows;
+			if (ControllerInput::Pressed(XINPUT_GAMEPAD_DPAD_DOWN))
+				m_selectedRow = (m_selectedRow + 1) % rows;
+			if (ControllerInput::Pressed(XINPUT_GAMEPAD_A))
+				QueueUpgrade(m_selectedRow);
+		}
 		for (int i = 0; i < m_requestCount; ++i)
 		{
 			// 数字キー・クリックともに既存の成功判定、ポイント消費、強化SEを利用する。
@@ -336,6 +349,14 @@ void PlayerUpgradeUI::UpdateText()
 	BolvUI::Center(m_pointFontRender, m_pointFontRender.GetText(), -730, -164, 0.60f);
 	const wchar_t* hint = isSmasher ? L"数字1～4／テンキー・右クリック長押し＋［＋］で強化"
 	                                : L"数字1～8／テンキー・右クリック長押し＋［＋］で強化";
+	if (ControllerInput::IsCurrent())
+	{
+		const auto& evolution = m_player->GetEvolution();
+		hint = evolution.HasAvailableEvolution() || evolution.IsEvolutionSkipped()
+		    ? L"十字キー：選択　A：強化　Y：進化へ" : L"十字キー：選択　A：強化";
+		if (PlayerEvolutionUI::ControllerHasFocus())
+			hint = L"十字キー：選択　A：進化　Y：強化へ";
+	}
 	BolvUI::Center(m_hintFontRender, hint, -730, -193, 0.32f);
 }
 
@@ -360,6 +381,9 @@ void PlayerUpgradeUI::Render(RenderContext& rc)
 		const int maximum = m_player->GetStats().GetMaxLevel(type, smasher);
 		const float ratio =
 		    BolvUI::Clamp01(static_cast<float>(m_player->GetStats().GetLevel(type)) / (maximum > 0 ? maximum : 1));
+		const bool selected = ControllerInput::IsCurrent() &&
+		    !PlayerEvolutionUI::ControllerHasFocus() && m_selectedRow == i;
+		m_statBackground[i].SetMulColor(selected ? Vector4(.04f, .40f, .55f, 1) : Vector4(0.20f, 0.20f, 0.20f, 0.80f));
 		m_statBackground[i].Draw(rc);
 		const Vector4 statColor = BolvUI::StatColor(smasher && i == 3 ? 7 : i);
 		m_statFill[i].SetMulColor(statColor);
@@ -371,10 +395,10 @@ void PlayerUpgradeUI::Render(RenderContext& rc)
 		}
 		const bool enabled = CanUpgradeRow(i);
 		// 強化可能な＋ボックスも各能力の色にそろえる。
-		const float brightness = hovered == i ? 1.0f : .75f;
+		const float brightness = (hovered == i || selected) ? 1.0f : .75f;
 		m_plusBackground[i].SetMulColor(
 		    enabled ? Vector4(statColor.x * brightness, statColor.y * brightness, statColor.z * brightness, 1)
-		            : Vector4(.16f, .18f, .20f, 1));
+		            : (selected ? Vector4(.04f, .40f, .55f, 1) : Vector4(.16f, .18f, .20f, 1)));
 		m_plusFont[i].SetColor(enabled ? Vector4(1, 1, 1, 1) : Vector4(0.42f, 0.44f, 0.46f, 1));
 		m_plusBackground[i].Draw(rc);
 		m_plusFont[i].Draw(rc);

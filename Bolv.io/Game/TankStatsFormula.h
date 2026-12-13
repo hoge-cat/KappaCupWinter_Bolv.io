@@ -12,8 +12,23 @@ public:
 	static float GetTrapperDamage(int bulletDamageLevel);
 
 	// 砲身の太さは3D用の調整値。弾の直径は基本戦車の2倍。
+	// Flank Guardの後方砲身は短い。弾性能は前方と同じ。
+	static constexpr float FLANK_GUARD_REAR_LENGTH = 0.82f;
+
 	static constexpr float DESTROYER_BARREL_WIDTH = 2.20f;
 	static constexpr float DESTROYER_BULLET_SIZE = 2.0f;
+
+	// Wikiの弾径は車体の約96.6%。車体モデル半径は30、基本弾モデル半径は6。
+	static constexpr float ANNIHILATOR_BULLET_SIZE = 30.0f * 0.966f / 6.0f;
+	static constexpr float ANNIHILATOR_BARREL_WIDTH = 2.82f;
+	static constexpr float ANNIHILATOR_BARREL_HEIGHT = 2.35f;
+	static constexpr float ANNIHILATOR_BARREL_DROP = 6.5f;
+	// 砲身の根元を車体中心付近まで入れ、砲口を中心から55の位置に置く。
+	static constexpr float ANNIHILATOR_BARREL_LENGTH = 1.78f;
+	static constexpr float ANNIHILATOR_BARREL_SETBACK = 34.0f;
+	// コミュニティ実測表の弾速と、同表のDestroyerに対する反動比。
+	static constexpr float ANNIHILATOR_BULLET_SPEED_MULTIPLIER = 0.75f;
+	static constexpr float ANNIHILATOR_RECOIL_MULTIPLIER = 17.0f / 15.0f;
 
 	/// <summary>
 	/// Destroyerの強化段階ごとの発射間隔を秒で取得する。

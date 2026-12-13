@@ -1,6 +1,8 @@
 ﻿#include "stdafx.h"
 #include "TankVisual.h"
 #include "TwinEvolution.h"
+#include "HunterEvolution.h"
+#include "GunnerSettings.h"
 #include "TankStatsFormula.h"
 
 #include <cmath>
@@ -20,10 +22,21 @@ void TankVisual::RecoilBarrelRender::SetRotation(const Quaternion& rotation)
 	ApplyRecoil();
 }
 
-void TankVisual::RecoilBarrelRender::ApplyRecoil()
+void TankVisual::RecoilBarrelRender::SetRecoilDirection(const Vector3& direction)
+{
+	m_forward = direction;
+	ApplyRecoil();
+}
+
+Vector3 TankVisual::RecoilBarrelRender::GetVisualPosition() const
 {
 	const float phase = m_recoilTime / 0.14f;
-	ModelRender::SetPosition(m_restPosition - m_forward * (m_recoilDistance * phase * phase));
+	return m_restPosition - m_forward * (m_recoilDistance * phase * phase);
+}
+
+void TankVisual::RecoilBarrelRender::ApplyRecoil()
+{
+	ModelRender::SetPosition(GetVisualPosition());
 }
 
 void TankVisual::RecoilBarrelRender::Kick(float distance)
@@ -71,14 +84,40 @@ void TankVisual::ResetRecoil()
 
 void TankVisual::OnShotFired(const Vector3& muzzlePosition, const Vector3& direction, float bulletSizeMultiplier)
 {
+	if (const auto* pattern = HunterEvolution::Find(m_tankClass))
+	{
+		if (m_tankClass == PlayerEvolution::Streamliner)
+			return;
+		const auto barrels = GetCoaxialBarrels();
+		const Vector3 offset = muzzlePosition - barrels[0]->GetRestPosition();
+		const float distance = (offset.x * direction.x + offset.z * direction.z) / m_levelScale;
+		int selected = 0;
+		float nearest = 1.0e30f;
+		for (int i = 0; i < pattern->count; ++i)
+		{
+			const float difference = std::fabs(distance - (50.0f * pattern->barrels[i].length + 6.0f * bulletSizeMultiplier));
+			if (difference < nearest)
+			{
+				nearest = difference;
+				selected = i;
+			}
+		}
+		barrels[selected]->Kick(1.6f * m_levelScale);
+		return;
+	}
 	auto barrels = GetBarrels();
 	int count = 1;
 	switch (m_tankClass)
 	{
 	case PlayerEvolution::Smasher:
 		return;
+	case PlayerEvolution::Stalker:
 	case PlayerEvolution::MachineGun:
 		barrels[0] = &m_machineGunBarrelRender;
+		break;
+	case PlayerEvolution::GunnerTrapper:
+		barrels[2] = &m_trapperBarrelRender;
+		count = 3;
 		break;
 	case PlayerEvolution::Trapper:
 		barrels[0] = &m_trapperBarrelRender;
@@ -93,6 +132,7 @@ void TankVisual::OnShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	case PlayerEvolution::TripleShot:
 		count = 3;
 		break;
+	case PlayerEvolution::Gunner:
 	case PlayerEvolution::QuadTank:
 	case PlayerEvolution::TwinFlank:
 		count = 4;
@@ -359,10 +399,24 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 		UpdateSniper();
 	}
 
+	else if (m_tankClass == PlayerEvolution::Stalker)
+	{
+		UpdateStalker(modelPosition, bodyRotation, direction);
+	}
+	else if (m_tankClass == PlayerEvolution::Ranger)
+	{
+		UpdateRanger(modelPosition, direction);
+	}
+
 	// Assassin
 	else if (m_tankClass == PlayerEvolution::Assassin)
 	{
 		UpdateAssassin();
+	}
+
+	else if (HunterEvolution::Find(m_tankClass))
+	{
+		UpdateHunterEvolution(modelPosition, direction);
 	}
 
 	// Hunter
@@ -377,6 +431,27 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 		UpdateTrapper(modelPosition, direction);
 	}
 
+	else if (m_tankClass == PlayerEvolution::Gunner || m_tankClass == PlayerEvolution::GunnerTrapper)
+	{
+		const bool trapper = m_tankClass == PlayerEvolution::GunnerTrapper;
+		const auto barrels = GetCoaxialBarrels();
+		const int count = trapper ? GunnerSettings::TRAPPER_BARREL_COUNT : GunnerSettings::BARREL_COUNT;
+		for (int i = 0; i < count; ++i)
+		{
+			const auto& layout = trapper ? GunnerSettings::TRAPPER_BARRELS[i] : GunnerSettings::BARRELS[i];
+			barrels[i]->SetPosition(modelPosition + right * (layout.offset * m_levelScale));
+			barrels[i]->SetScale(Vector3(layout.width, layout.width, layout.length) * m_levelScale);
+		}
+		if (trapper)
+		{
+			const Vector3 rear = direction * -1.0f;
+			m_trapperBarrelRender.SetRotation(CreateBarrelRotation(rear));
+			m_trapperBarrelRender.SetPosition(modelPosition + rear * (GunnerSettings::REAR_LAUNCHER_OFFSET * m_levelScale));
+			m_trapperBarrelRender.SetScale(Vector3(GunnerSettings::REAR_LAUNCHER_WIDTH, GunnerSettings::REAR_LAUNCHER_WIDTH,
+			    GunnerSettings::REAR_LAUNCHER_LENGTH) * m_levelScale);
+		}
+	}
+
 	// Machine Gun
 	else if (m_tankClass == PlayerEvolution::MachineGun)
 	{
@@ -388,6 +463,15 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 		// 台形砲身ではなく、一定の太さの大型円柱砲身を使う。
 		const float width = m_levelScale * TankStatsFormula::DESTROYER_BARREL_WIDTH;
 		m_barrelRender1.SetScale(Vector3(width, width, m_levelScale));
+	}
+	else if (m_tankClass == PlayerEvolution::Annihilator)
+	{
+		Vector3 barrelPosition = modelPosition - direction * (TankStatsFormula::ANNIHILATOR_BARREL_SETBACK * m_levelScale);
+		barrelPosition.y -= TankStatsFormula::ANNIHILATOR_BARREL_DROP * m_levelScale;
+		m_barrelRender1.SetPosition(barrelPosition);
+		m_barrelRender1.SetScale(Vector3(TankStatsFormula::ANNIHILATOR_BARREL_WIDTH,
+		                               TankStatsFormula::ANNIHILATOR_BARREL_HEIGHT,
+		                               TankStatsFormula::ANNIHILATOR_BARREL_LENGTH) * m_levelScale);
 	}
 
 	// Flank Guard
@@ -429,8 +513,14 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 }
 
 // Render
-void TankVisual::Render(RenderContext& rc)
+void TankVisual::Render(RenderContext& rc, float opacity)
 {
+	if (m_tankClass == PlayerEvolution::Stalker && opacity < 1.0f)
+	{
+		if (opacity > 0.0f)
+			RenderStalkerFade(opacity);
+		return;
+	}
 	// 本体
 	m_bodyRender.Draw(rc);
 	if (TwinEvolution::Find(m_tankClass) != nullptr)
@@ -487,11 +577,28 @@ void TankVisual::Render(RenderContext& rc)
 		return;
 	}
 
+	if (m_tankClass == PlayerEvolution::Stalker)
+	{
+		m_machineGunBarrelRender.Draw(rc);
+		return;
+	}
+	if (m_tankClass == PlayerEvolution::Ranger)
+	{
+		RenderRanger(rc);
+		return;
+	}
+
 	// Assassin
 	if (m_tankClass == PlayerEvolution::Assassin)
 	{
 		RenderAssassin(rc);
 
+		return;
+	}
+
+	if (HunterEvolution::Find(m_tankClass))
+	{
+		RenderHunterEvolution(rc);
 		return;
 	}
 
@@ -511,6 +618,22 @@ void TankVisual::Render(RenderContext& rc)
 		return;
 	}
 
+	if (m_tankClass == PlayerEvolution::GunnerTrapper)
+	{
+		m_barrelRender1.Draw(rc);
+		m_barrelRender2.Draw(rc);
+		RenderTrapper(rc);
+		return;
+	}
+
+	if (m_tankClass == PlayerEvolution::Gunner)
+	{
+		const auto barrels = GetCoaxialBarrels();
+		for (int i = 0; i < GunnerSettings::BARREL_COUNT; ++i)
+			barrels[i]->Draw(rc);
+		return;
+	}
+
 	// Machine Gun
 	if (m_tankClass == PlayerEvolution::MachineGun)
 	{
@@ -519,7 +642,7 @@ void TankVisual::Render(RenderContext& rc)
 		return;
 	}
 
-	if (m_tankClass == PlayerEvolution::Destroyer)
+	if (m_tankClass == PlayerEvolution::Destroyer || m_tankClass == PlayerEvolution::Annihilator)
 	{
 		m_barrelRender1.Draw(rc);
 		return;

@@ -9,11 +9,6 @@ namespace
 	// 本家内部の正確な角度値として断定する値ではなく、
 	// 見た目と挙動を近づけるための調整値。
 	const float TRIPLE_SHOT_SIDE_ANGLE = 35.0f;
-
-	// 左右砲身の発射位置
-	// 砲身自体は角度が付いているため
-	// 少しだけ左右へ分ける。
-	const float TRIPLE_SHOT_SIDE_OFFSET = 6.0f;
 } // namespace
 
 // FireTripleShot
@@ -23,10 +18,10 @@ void TankWeapon::FireTripleShot(const Vector3& playerPosition, const Vector3& ai
 	Fire(playerPosition, aimDirection, 0.0f, 0.0f);
 
 	// 左
-	Fire(playerPosition, aimDirection, -TRIPLE_SHOT_SIDE_OFFSET, -TRIPLE_SHOT_SIDE_ANGLE);
+	Fire(playerPosition, aimDirection, 0.0f, -TRIPLE_SHOT_SIDE_ANGLE);
 
 	// 右
-	Fire(playerPosition, aimDirection, TRIPLE_SHOT_SIDE_OFFSET, TRIPLE_SHOT_SIDE_ANGLE);
+	Fire(playerPosition, aimDirection, 0.0f, TRIPLE_SHOT_SIDE_ANGLE);
 }
 
 // GetTripleShotReloadMultiplier

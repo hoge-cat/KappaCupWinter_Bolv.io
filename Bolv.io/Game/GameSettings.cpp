@@ -7,6 +7,10 @@ namespace
 {
 	int volumes[] = {100, 100, 100};
 	bool fullscreen = true;
+	int stickDeadZones[] = {18, 18};
+	bool autoFire = false;
+	bool controllerVibration = false;
+	const wchar_t* STICK_KEYS[] = {L"LeftDeadZone", L"RightDeadZone"};
 	std::wstring settingsPath;
 
 	int ClampPercent(int value)
@@ -37,6 +41,13 @@ void GameSettings::Load()
 		    ClampPercent(static_cast<int>(GetPrivateProfileIntW(L"Audio", VOLUME_KEYS[i], 100, settingsPath.c_str())));
 	}
 	fullscreen = GetPrivateProfileIntW(L"Display", L"Fullscreen", 1, settingsPath.c_str()) != 0;
+	for (int i = 0; i < 2; ++i)
+	{
+		const UINT value = GetPrivateProfileIntW(L"Controller", STICK_KEYS[i], 18, settingsPath.c_str());
+		stickDeadZones[i] = value <= 50 ? static_cast<int>(value) : 18;
+	}
+	autoFire = GetPrivateProfileIntW(L"Controller", L"AutoFire", 0, settingsPath.c_str()) != 0;
+	controllerVibration = GetPrivateProfileIntW(L"Controller", L"Vibration", 0, settingsPath.c_str()) != 0;
 }
 
 bool GameSettings::Save()
@@ -58,6 +69,13 @@ bool GameSettings::Save()
 	{
 		success = false;
 	}
+	for (int i = 0; i < 2; ++i)
+	{
+		const auto value = std::to_wstring(stickDeadZones[i]);
+		success = WritePrivateProfileStringW(L"Controller", STICK_KEYS[i], value.c_str(), settingsPath.c_str()) && success;
+	}
+	success = WritePrivateProfileStringW(L"Controller", L"AutoFire", autoFire ? L"1" : L"0", settingsPath.c_str()) && success;
+	success = WritePrivateProfileStringW(L"Controller", L"Vibration", controllerVibration ? L"1" : L"0", settingsPath.c_str()) && success;
 	return success;
 }
 
@@ -100,3 +118,18 @@ bool GameSettings::SetFullscreen(bool value)
 	fullscreen = value;
 	return true;
 }
+
+int GameSettings::GetStickDeadZone(bool rightStick)
+{
+	return stickDeadZones[rightStick];
+}
+
+void GameSettings::SetStickDeadZone(bool rightStick, int percent)
+{
+	stickDeadZones[rightStick] = percent < 0 ? 0 : (percent > 50 ? 50 : percent);
+}
+
+bool GameSettings::GetAutoFire() { return autoFire; }
+void GameSettings::SetAutoFire(bool enabled) { autoFire = enabled; }
+bool GameSettings::GetControllerVibration() { return controllerVibration; }
+void GameSettings::SetControllerVibration(bool enabled) { controllerVibration = enabled; }

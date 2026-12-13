@@ -249,7 +249,8 @@ void DefenderBoss::UpdateFight(Player& player, float deltaTime)
 	const float distance = difference.Length();
 	// 索敵範囲外でもゆっくり漂い、静止した砲台にはしない。
 	Vector3 desiredVelocity = Direction(m_rotation + PI * 0.5f) * 8;
-	if (distance > 0.001f && distance < TARGET_RANGE)
+	const bool canTargetPlayer = !player.IsCloaked() && distance < TARGET_RANGE;
+	if (canTargetPlayer && distance > 0.001f)
 	{
 		difference.Normalize();
 		// 接近・後退・横移動をつなぎ、近距離で棒立ちになるのを避ける。
@@ -291,7 +292,7 @@ void DefenderBoss::UpdateFight(Player& player, float deltaTime)
 		m_shotTimers[i] -= deltaTime;
 		m_recoil[i] *= std::exp(-12.0f * deltaTime);
 		Vector3 aim = player.GetPosition() + Vector3(0, 30, 0) - m_turretPositions[i];
-		if (aim.LengthSq() > 0.001f && distance < TARGET_RANGE)
+		if (canTargetPlayer && aim.LengthSq() > 0.001f)
 		{
 			aim.Normalize();
 			// 台座は水平旋回だけを行う。砲身を別モデルにし、上下の照準で台座が転がるのを防ぐ。

@@ -28,6 +28,7 @@ private:
 	FontRender m_resultFontRender;
 
 	bool m_resultFixed = false;
+	bool m_controllerHint = false;
 	SpriteRender m_panelBorder;
 	SpriteRender m_panel;
 };

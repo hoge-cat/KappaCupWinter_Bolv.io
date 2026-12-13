@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "ControllerInput.h"
 #include "PlayerEvolutionUI.h"
 #include "Player.h"
 #include "Game.h"
@@ -23,8 +24,11 @@ namespace
 	                               "Assets/sprite/evolution/Sprayer.dds",    "Assets/sprite/evolution/Destroyer.dds",
 	                               "Assets/sprite/evolution/Triplet.dds",    "Assets/sprite/evolution/PentaShot.dds",
 	                               "Assets/sprite/evolution/SpreadShot.dds", "Assets/sprite/evolution/OctoTank.dds",
-	                               "Assets/sprite/evolution/TripleTwin.dds"};
-	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::TripleTwin + 1,
+	                               "Assets/sprite/evolution/TripleTwin.dds", "Assets/sprite/evolution/Ranger.dds",
+	                               "Assets/sprite/evolution/Stalker.dds", "Assets/sprite/evolution/Predator.dds",
+	                               "Assets/sprite/evolution/Streamliner.dds", "Assets/sprite/evolution/Gunner.dds",
+	                               "Assets/sprite/evolution/GunnerTrapper.dds", "Assets/sprite/evolution/Annihilator.dds"};
+	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::Annihilator + 1,
 	              "進化先を追加したらプレビューも登録してください。");
 }
 
@@ -43,7 +47,7 @@ Vector3 PlayerEvolutionUI::IgnoreCenter(int optionCount) const
 bool PlayerEvolutionUI::Start()
 {
 	m_player = FindGO<Player>("player");
-	BolvUI::Center(m_titleFontRender, L"進化", -777.0f, 420.0f, 0.65f);
+	BolvUI::Center(m_titleFontRender, ControllerInput::IsCurrent() ? L"進化（A）" : L"進化", -777.0f, 420.0f, 0.65f);
 	for (int i = 0; i < MAX_OPTION_COUNT; ++i)
 	{
 		const Vector3 center = OptionCenter(i);
@@ -68,6 +72,7 @@ bool PlayerEvolutionUI::CanAcceptInput() const
 void PlayerEvolutionUI::Update()
 {
 	const bool pressed = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+	m_controllerConsumedSelection = false;
 	if (!CanAcceptInput())
 	{
 		m_optionCount = 0;
@@ -75,20 +80,72 @@ void PlayerEvolutionUI::Update()
 		return;
 	}
 	auto& evolution = m_player->GetEvolutionMutable();
-	if (evolution.IsEvolutionSkipped() && IsMouseOverRecallArea())
+	const bool controller = ControllerInput::IsCurrent();
+	if (!controller)
+		m_controllerFocused = false;
+
+	const bool toggled = controller && ControllerInput::Pressed(XINPUT_GAMEPAD_Y) &&
+	                     (evolution.HasAvailableEvolution() || evolution.IsEvolutionSkipped());
+	if (toggled)
+	{
+		m_controllerFocused = !m_controllerFocused;
+		m_controllerConsumedSelection = true;
+		if (m_controllerFocused && evolution.IsEvolutionSkipped())
+			evolution.ResumeEvolution();
+	}
+	if (!controller && evolution.IsEvolutionSkipped() && IsMouseOverRecallArea())
 		evolution.ResumeEvolution();
 	if (!evolution.HasAvailableEvolution())
 	{
+		m_controllerFocused = false;
 		m_optionCount = 0;
 		m_leftMousePressed = pressed;
 		return;
 	}
+	const int previousCount = m_optionCount;
 	m_optionCount = m_player->GetEvolution().GetAvailableEvolutionCount();
 	if (m_optionCount > MAX_OPTION_COUNT)
 		m_optionCount = MAX_OPTION_COUNT;
+	if (previousCount != m_optionCount || m_selectedCard >= m_optionCount)
+		m_selectedCard = 0;
+
+	if (m_controllerFocused && !toggled)
+	{
+		int next = m_selectedCard;
+		if (ControllerInput::Pressed(XINPUT_GAMEPAD_DPAD_LEFT))
+			--next;
+		if (ControllerInput::Pressed(XINPUT_GAMEPAD_DPAD_RIGHT))
+			++next;
+		if (ControllerInput::Pressed(XINPUT_GAMEPAD_DPAD_UP))
+			next -= 2;
+		if (ControllerInput::Pressed(XINPUT_GAMEPAD_DPAD_DOWN))
+			next += 2;
+		m_selectedCard = next < 0 ? 0 : (next >= m_optionCount ? m_optionCount - 1 : next);
+	}
 	UpdateCards();
-	if (pressed && !m_leftMousePressed)
-		HandleSelection();
+
+	if (m_controllerFocused && !toggled)
+	{
+		if (ControllerInput::Pressed(XINPUT_GAMEPAD_B))
+			SelectCard(-1);
+		else if (ControllerInput::Pressed(XINPUT_GAMEPAD_A))
+			SelectCard(m_selectedCard);
+	}
+	else if (!controller && pressed && !m_leftMousePressed)
+	{
+		if (IsMouseOver(IgnoreCenter(m_optionCount), 126, 40))
+			SelectCard(-1);
+		else
+		{
+			for (int i = 0; i < m_optionCount; ++i)
+			{
+				if (!IsMouseOver(OptionCenter(i), CARD_SIZE, CARD_SIZE))
+					continue;
+				SelectCard(i);
+				break;
+			}
+		}
+	}
 	m_leftMousePressed = pressed;
 }
 
@@ -106,7 +163,9 @@ void PlayerEvolutionUI::UpdateCards()
 		const Vector2 measured = g_graphicsEngine->GetFontEngine().MeasureText(name);
 		const float scale = std::fmin(0.39f, (CARD_SIZE - 18) / std::fmax(1.0f, measured.x));
 		BolvUI::Center(m_optionFontRender[i], name, center.x, center.y - 45, scale);
-		const bool hover = IsMouseOver(center, CARD_SIZE, CARD_SIZE);
+		const bool hover = ControllerInput::IsCurrent()
+		    ? m_controllerFocused && i == m_selectedCard
+		    : IsMouseOver(center, CARD_SIZE, CARD_SIZE);
 		Vector4 color = CARD_COLORS[i];
 		if (hover)
 		{
@@ -115,7 +174,7 @@ void PlayerEvolutionUI::UpdateCards()
 			color.z = std::fmin(1.0f, color.z * 1.08f);
 		}
 		m_cardFill[i].SetMulColor(color);
-		m_cardBackground[i].SetMulColor(hover ? Vector4(.15f, .22f, .26f, 1) : Vector4(.30f, .32f, .33f, 1));
+		m_cardBackground[i].SetMulColor(hover ? Vector4(.06f, .75f, .95f, 1) : Vector4(.30f, .32f, .33f, 1));
 		const int preview = static_cast<int>(tankClass);
 		if (preview >= 0 && preview < PREVIEW_COUNT)
 		{
@@ -130,39 +189,33 @@ void PlayerEvolutionUI::UpdateCards()
 	m_ignoreFill.SetMulColor(IsMouseOver(ignore, 126, 40) ? Vector4(.80f, .81f, .82f, 1)
 	                                                      : Vector4(.68f, .69f, .70f, 1));
 	m_ignoreFill.Update();
-	BolvUI::Center(m_ignoreFontRender, L"無視する", ignore.x, ignore.y, .38f);
+	const wchar_t* ignoreLabel = L"無視する";
+	if (ControllerInput::IsCurrent())
+		ignoreLabel = m_controllerFocused ? L"B：無視する" : L"Y：進化を選択";
+	BolvUI::Center(m_ignoreFontRender, ignoreLabel, ignore.x, ignore.y, .38f);
 }
 
-void PlayerEvolutionUI::HandleSelection()
+void PlayerEvolutionUI::SelectCard(int index)
 {
+	if (m_controllerFocused)
+	{
+		m_controllerConsumedSelection = true;
+		m_controllerFocused = false;
+	}
 	auto& evolution = m_player->GetEvolutionMutable();
-	if (IsMouseOver(IgnoreCenter(m_optionCount), 126, 40))
-	{
-		// 閉じた後は左上ホバー、または次の進化段階で再表示する。
+	if (index < 0)
 		evolution.SkipEvolution();
-		if (auto* audio = FindGO<AudioManager>("audioManager"))
-			audio->PlaySelectSE();
-		m_player->ResetInputAfterPause();
-		m_optionCount = 0;
+	else if (!evolution.EvolveTo(evolution.GetAvailableEvolution(index)))
 		return;
-	}
-	for (int i = 0; i < m_optionCount; ++i)
+
+	if (auto* audio = FindGO<AudioManager>("audioManager"))
 	{
-		if (!IsMouseOver(OptionCenter(i), CARD_SIZE, CARD_SIZE))
-			continue;
-		if (evolution.EvolveTo(evolution.GetAvailableEvolution(i)))
-		{
-			if (auto* audio = FindGO<AudioManager>("audioManager"))
-			{
-				audio->PlaySelectSE();
-				audio->PlayEvolveSE(true);
-			}
-			// 選択したクリックを進化後の射撃へ持ち越さない。
-			m_player->ResetInputAfterPause();
-			m_optionCount = 0;
-		}
-		return;
+		audio->PlaySelectSE();
+		if (index >= 0)
+			audio->PlayEvolveSE(true);
 	}
+	m_player->ResetInputAfterPause();
+	m_optionCount = 0;
 }
 
 void PlayerEvolutionUI::Render(RenderContext& rc)
@@ -222,6 +275,12 @@ bool PlayerEvolutionUI::IsMouseOverControls() const
 			return true;
 	const Vector3 ignore = IgnoreCenter(count);
 	return count > 0 && IsMouseOver(ignore, 126, 40);
+}
+
+bool PlayerEvolutionUI::ControllerHasFocus()
+{
+	const auto* ui = FindGO<PlayerEvolutionUI>("playerEvolutionUI");
+	return ui && (ui->m_controllerFocused || ui->m_controllerConsumedSelection);
 }
 
 bool PlayerEvolutionUI::PointerBlocksShooting()

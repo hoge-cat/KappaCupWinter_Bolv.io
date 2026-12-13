@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "TankVisual.h"
+#include "TankStatsFormula.h"
 
 // UpdateFlankGuard
 void TankVisual::UpdateFlankGuard(const Vector3& direction)
@@ -13,6 +14,7 @@ void TankVisual::UpdateFlankGuard(const Vector3& direction)
 	const Quaternion backwardRotation = CreateBarrelRotation(backward);
 
 	m_barrelRender2.SetRotation(backwardRotation);
+	m_barrelRender2.SetScale(Vector3(1.0f, 1.0f, TankStatsFormula::FLANK_GUARD_REAR_LENGTH) * m_levelScale);
 }
 
 // RenderFlankGuard

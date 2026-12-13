@@ -113,7 +113,7 @@ bool EnemyTargeting::RefreshTarget(Enemy& owner, Player* player)
 	switch (m_targetType)
 	{
 	case TargetPlayer:
-		valid = player && !player->GetHealth().IsDead();
+		valid = player && !player->GetHealth().IsDead() && !player->IsCloaked();
 		if (valid)
 			m_targetPosition = player->GetPosition();
 		break;
@@ -208,7 +208,7 @@ void EnemyTargeting::SelectTarget(Enemy& owner, Player* player)
 			m_hasThreat = true;
 		}
 	};
-	if (player && !player->GetHealth().IsDead())
+	if (player && !player->GetHealth().IsDead() && !player->IsCloaked())
 	{
 		consider(TargetPlayer, player, player->GetPosition(), 1.0f);
 		threat(player->GetPosition());

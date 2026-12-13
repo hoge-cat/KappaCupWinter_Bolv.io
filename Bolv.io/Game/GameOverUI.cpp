@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "ControllerInput.h"
 #include "GameOverUI.h"
 #include "Player.h"
 #include "AudioManager.h"
@@ -27,16 +28,23 @@ bool GameOverUI::Start()
 
 void GameOverUI::Update()
 {
-	if (m_player == nullptr || !m_player->GetHealth().IsDead() || m_resultFixed)
+	if (m_player == nullptr || !m_player->GetHealth().IsDead())
 	{
 		return;
 	}
+
+	const bool controllerHint = ControllerInput::IsCurrent();
+	if (m_resultFixed && m_controllerHint == controllerHint)
+		return;
+	m_controllerHint = controllerHint;
 
 	const PlayerProgress& progress = m_player->GetProgress();
 
 	wchar_t text[256];
 
-	swprintf_s(text, 256, L"スコア：%d　レベル：%d　[R] 再挑戦　[T] タイトルへ", m_player->GetScore(),
+	swprintf_s(text, 256, controllerHint ? L"スコア：%d　レベル：%d　[A] 再挑戦　[B] タイトルへ"
+	                                             : L"スコア：%d　レベル：%d　[R] 再挑戦　[T] タイトルへ",
+	           m_player->GetScore(),
 	           progress.GetLevel());
 
 	m_resultFontRender.SetText(text);
@@ -45,7 +53,9 @@ void GameOverUI::Update()
 	m_resultFontRender.SetPivot(size.x * 0.5f, 1.0f - size.y * 0.5f);
 	m_resultFontRender.SetPosition(Vector3(0.0f, -38.0f, 0.0f));
 
-	// ゲーム終了時の結果を一度だけ記録する。
+	if (m_resultFixed)
+		return;
+	// ゲームオーバー音は一度だけ再生する。
 	m_resultFixed = true;
 
 	if (auto* audio = FindGO<AudioManager>("audioManager"))

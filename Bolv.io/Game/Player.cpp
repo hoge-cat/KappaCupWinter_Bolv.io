@@ -1,4 +1,7 @@
 ﻿#include "stdafx.h"
+#include "ControllerInput.h"
+#include "GameSettings.h"
+#include "system/system.h"
 #include "Player.h"
 #include "TwinEvolution.h"
 
@@ -6,6 +9,7 @@
 
 void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direction, float bulletSizeMultiplier)
 {
+	m_cloakTime = 0;
 	if (m_health.IsDead() || bulletSizeMultiplier <= 0.0f)
 	{
 		return;
@@ -17,12 +21,16 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	// Velocity impulse per successful shot, in Bolv.io world units / second.
 	// Existing movement friction handles recovery; do not multiply by delta time.
 	constexpr float BASE_SHOT_RECOIL = 30.0f;
+	constexpr float DESTROYER_SHOT_RECOIL = 0.65f * 15.0f;
+	bool scaleRecoilByBulletArea = true;
 	float recoilMultiplier = 1.0f;
 	switch (m_evolution.GetCurrentClass())
 	{
 	case PlayerEvolution::Smasher:
 		return;
 	case PlayerEvolution::Twin:
+		recoilMultiplier = 0.25f;
+		break;
 	case PlayerEvolution::TwinFlank:
 	case PlayerEvolution::QuadTank:
 		recoilMultiplier = 0.5f;
@@ -30,16 +38,26 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	case PlayerEvolution::TripleShot:
 		recoilMultiplier = 0.4f;
 		break;
+	case PlayerEvolution::Gunner:
+		recoilMultiplier = 0.45f;
+		break;
 	case PlayerEvolution::MachineGun:
 	case PlayerEvolution::Sprayer:
 		recoilMultiplier = 0.65f;
 		break;
 	case PlayerEvolution::Destroyer:
 		// Wiki記載のMachine Gunに対する1発の反動15倍を適用する。
-		recoilMultiplier = 0.65f * 15.0f;
+		recoilMultiplier = DESTROYER_SHOT_RECOIL;
+		scaleRecoilByBulletArea = false;
+		break;
+	case PlayerEvolution::Annihilator:
+		recoilMultiplier = DESTROYER_SHOT_RECOIL * TankStatsFormula::ANNIHILATOR_RECOIL_MULTIPLIER;
+		scaleRecoilByBulletArea = false;
 		break;
 	case PlayerEvolution::Sniper:
 	case PlayerEvolution::Assassin:
+	case PlayerEvolution::Ranger:
+	case PlayerEvolution::Stalker:
 		recoilMultiplier = 1.25f;
 		break;
 	case PlayerEvolution::Trapper:
@@ -54,19 +72,29 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 		recoilMultiplier = pattern->recoil;
 	}
 
-	// Destroyerは上で反動を指定済みなので、大型弾の面積を二重に掛けない。
-	const float sizeRecoil = m_evolution.GetCurrentClass() == PlayerEvolution::Destroyer
-	                             ? 1.0f
-	                             : bulletSizeMultiplier * bulletSizeMultiplier;
+	const float sizeRecoil = scaleRecoilByBulletArea ? bulletSizeMultiplier * bulletSizeMultiplier : 1.0f;
 	const float power = BASE_SHOT_RECOIL * recoilMultiplier * sizeRecoil;
 	AddKnockback(direction * -1.0f, power);
 }
 
 void Player::ResetInputAfterPause()
 {
+#ifdef _DEBUG
 	m_debugLevelUpKeyPressed = (GetAsyncKeyState(VK_F2) & 0x8000) != 0;
+#endif
 	m_tankWeapon.ResetInputAfterPause();
 }
+
+#ifdef _DEBUG
+void Player::DebugLevelUp()
+{
+	if (m_health.IsDead() || m_progress.GetLevel() >= 45)
+		return;
+	const int experience = m_progress.GetRequiredExperience() - m_progress.GetCurrentExperience();
+	if (experience > 0)
+		m_progress.AddExperience(experience);
+}
+#endif
 
 bool Player::Start()
 {
@@ -101,26 +129,12 @@ void Player::Update()
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
 
 	// F2 デバッグレベルアップ
-	const bool debugLevelUpKey = (GetAsyncKeyState(VK_F2) & 0x8000) != 0;
-
-	if (debugLevelUpKey && !m_debugLevelUpKeyPressed)
-	{
-		if (m_progress.GetLevel() < 45)
-		{
-			const int required = m_progress.GetRequiredExperience();
-
-			const int current = m_progress.GetCurrentExperience();
-
-			const int addExperience = required - current;
-
-			if (addExperience > 0)
-			{
-				m_progress.AddExperience(addExperience);
-			}
-		}
-	}
-
+#ifdef _DEBUG
+	const bool debugLevelUpKey = GetForegroundWindow() == g_hWnd && (GetAsyncKeyState(VK_F2) & 0x8000) != 0;
+	if ((debugLevelUpKey && !m_debugLevelUpKeyPressed) || ControllerInput::Pressed(XINPUT_GAMEPAD_X))
+		DebugLevelUp();
 	m_debugLevelUpKeyPressed = debugLevelUpKey;
+#endif
 
 	// Diep.io風
 	// レベルによる最大HP増加
@@ -143,7 +157,20 @@ void Player::Update()
 	HandleEvolutionStatChanges();
 
 	// 移動
+	const Vector3 previousPosition = m_position;
 	Move();
+
+	// 低速の位置補正は停止とみなし、照準だけ動かしても解除しない。
+	Vector3 travel = m_position - previousPosition;
+	travel.y = 0;
+	constexpr float STATIONARY_SPEED = 2.0f;
+	const float movementThreshold = STATIONARY_SPEED * deltaTime;
+	const bool moving = travel.LengthSq() > movementThreshold * movementThreshold;
+	if (m_evolution.GetCurrentClass() != PlayerEvolution::Stalker || moving ||
+	    (ControllerInput::IsCurrent() && GameSettings::GetAutoFire()))
+		m_cloakTime = 0;
+	else
+		m_cloakTime = std::fmin(STALKER_CLOAK_DELAY, m_cloakTime + deltaTime);
 
 	// レベルによるサイズ
 	const int currentLevel = m_progress.GetLevel();
@@ -185,6 +212,14 @@ void Player::Update()
 
 	// 射撃
 	m_tankWeapon.Update(m_position, aimDirection);
+
+	// 停止中は約2秒で消え、解除時は短いフェードで元に戻る。
+	constexpr float REVEAL_DURATION = 0.35f;
+	const float targetOpacity = 1.0f - m_cloakTime / STALKER_CLOAK_DELAY;
+	if (m_cloakOpacity > targetOpacity)
+		m_cloakOpacity = std::fmax(targetOpacity, m_cloakOpacity - deltaTime / STALKER_CLOAK_DELAY);
+	else
+		m_cloakOpacity = std::fmin(targetOpacity, m_cloakOpacity + deltaTime / REVEAL_DURATION);
 
 	m_growthEffect.Observe(m_progress.GetLevel(), static_cast<int>(m_evolution.GetCurrentClass()));
 }
@@ -250,6 +285,13 @@ void Player::Move()
 	}
 
 	// Diep.io風の慣性
+	if (ControllerInput::IsCurrent())
+	{
+		const auto stick = ControllerInput::Move();
+		x = stick.x;
+		z = stick.y;
+	}
+	const float inputStrength = std::fmin(1.0f, std::sqrt(x * x + z * z));
 	const float friction = std::pow(0.9f, deltaTime / 0.04f);
 
 	m_moveSpeed.x *= friction;
@@ -288,7 +330,7 @@ void Player::Move()
 		{
 			moveDirection.Normalize();
 
-			const float acceleration = maxMoveSpeed * (1.0f - friction);
+			const float acceleration = maxMoveSpeed * inputStrength * (1.0f - friction);
 
 			m_moveSpeed.x += moveDirection.x * acceleration;
 
@@ -321,7 +363,7 @@ void Player::Move()
 // Render
 void Player::Render(RenderContext& rc)
 {
-	m_tankVisual.Render(rc);
+	m_tankVisual.Render(rc, m_health.IsDead() ? 1.0f : m_cloakOpacity);
 	m_muzzleSmoke.Draw();
 	if (!m_health.IsDead())
 	{

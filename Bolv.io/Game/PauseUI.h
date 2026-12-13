@@ -53,11 +53,12 @@ private:
 	/// 選択項目の移動を処理する。
 	/// </summary>
 	void UpdateNavigation(bool up, bool down, bool active, float deltaTime);
+	static constexpr int BUTTON_COUNT = 3;
 	SpriteRender m_background;
 	SpriteRender m_panel;
-	std::array<SpriteRender, 3> m_borders;
-	std::array<SpriteRender, 3> m_fills;
-	std::array<FontRender, 3> m_labels;
+	std::array<SpriteRender, BUTTON_COUNT> m_borders;
+	std::array<SpriteRender, BUTTON_COUNT> m_fills;
+	std::array<FontRender, BUTTON_COUNT> m_labels;
 	FontRender m_heading;
 	FontRender m_hint;
 	int m_selected = 0;

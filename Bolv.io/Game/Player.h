@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "ControllerInput.h"
 
 #include "TankVisual.h"
 #include "TankWeapon.h"
@@ -36,6 +37,11 @@ public:
 	/// ポーズ解除時の入力状態を初期化する。
 	/// </summary>
 	void ResetInputAfterPause();
+	bool IsCloaked() const
+	{
+		return !m_health.IsDead() && m_evolution.GetCurrentClass() == PlayerEvolution::Stalker &&
+		       m_cloakTime >= STALKER_CLOAK_DELAY;
+	}
 
 	/// <summary>
 	/// 画面へ描画する。
@@ -198,7 +204,12 @@ public:
 	void TakeDamage(float damage)
 	{
 		const bool wasAlive = !m_health.IsDead();
+		if (wasAlive && damage > 0)
+			m_cloakTime = 0;
+		const auto previousHp = m_health.GetHP();
 		m_health.TakeDamage(damage);
+		if (m_health.GetHP() < previousHp)
+			ControllerInput::VibrateOnHit();
 		if (wasAlive && m_health.IsDead())
 		{
 			BulletImpact::EmitDestruction(m_position + Vector3(0, 30 * GetLevelScale(), 0), GetLevelScale(),
@@ -345,11 +356,17 @@ private:
 
 	PlayerEvolution::TankClass m_previousTankClass = PlayerEvolution::Basic;
 
+#ifdef _DEBUG
+	void DebugLevelUp();
 	bool m_debugLevelUpKeyPressed = false;
+#endif
 
 	Vector3 m_position = Vector3(0.0f, 50.0f, 0.0f);
 
 	Vector3 m_moveSpeed = Vector3::Zero;
 
+	static constexpr float STALKER_CLOAK_DELAY = 2.0f;
+	float m_cloakTime = 0;
+	float m_cloakOpacity = 1.0f;
 	Vector3 m_aimDirection = Vector3(0.0f, 0.0f, 1.0f);
 };
