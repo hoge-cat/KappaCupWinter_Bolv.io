@@ -1086,6 +1086,9 @@
     <None Include="Assets\sprite\evolution\Destroyer.dds">
       <Filter>08_素材\画像</Filter>
     </None>
+    <None Include="Assets\sprite\evolution\Annihilator.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
     <None Include="Assets\sprite\evolution\FlankGuard.dds">
       <Filter>08_素材\画像</Filter>
     </None>

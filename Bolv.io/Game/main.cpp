@@ -21,23 +21,23 @@ void ReportLiveObjects()
 
 	DXGIGetDebugInterface(__uuidof(IDXGIDebug), (void**)&pDxgiDebug);
 
-	// o—ÍB
+	// å‡ºåŠ›ã€‚
 	pDxgiDebug->ReportLiveObjects(DXGI_DEBUG_D3D12, DXGI_DEBUG_RLO_DETAIL);
 }
 
 ///////////////////////////////////////////////////////////////////
-// ƒEƒBƒ“ƒhƒEƒvƒƒOƒ‰ƒ€‚ÌƒƒCƒ“ŠÖ”B
+// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ãƒ¡ã‚¤ãƒ³é–¢æ•°ã€‚
 ///////////////////////////////////////////////////////////////////
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, int nCmdShow)
 {
-	// DPIƒXƒP[ƒŠƒ“ƒO‚É‚æ‚é‰ð‘œ“x‚Ì‚¸‚ê‚ð–h‚®B
+	// DPIã‚¹ã‚±ãƒ¼ãƒªãƒ³ã‚°ã«ã‚ˆã‚‹è§£åƒåº¦ã®ãšã‚Œã‚’é˜²ãã€‚
 	SetProcessDPIAware();
 
-	// ƒQ[ƒ€‚Ì‰Šú‰»B
+	// ã‚²ãƒ¼ãƒ ã®åˆæœŸåŒ–ã€‚
 	InitGame(hInstance, hPrevInstance, lpCmdLine, nCmdShow, TEXT("Game"));
 
 	//////////////////////////////////////
-	// ‚±‚±‚©‚ç‰Šú‰»‚ðs‚¤ƒR[ƒh‚ð‹Lq‚·‚éB
+	// ã“ã“ã‹ã‚‰åˆæœŸåŒ–ã‚’è¡Œã†ã‚³ãƒ¼ãƒ‰ã‚’è¨˜è¿°ã™ã‚‹ã€‚
 	//////////////////////////////////////
 
 	RetryController retryController;
@@ -51,16 +51,16 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 	g_renderingEngine->SetSceneMiddleGray(0.38f);
 
 	//////////////////////////////////////
-	// ‰Šú‰»‚ðs‚¤ƒR[ƒh‚ð‘‚­‚Ì‚Í‚±‚±‚Ü‚ÅIII
+	// åˆæœŸåŒ–ã‚’è¡Œã†ã‚³ãƒ¼ãƒ‰ã‚’æ›¸ãã®ã¯ã“ã“ã¾ã§ï¼ï¼ï¼
 	//////////////////////////////////////
-	// ‚±‚±‚©‚çƒQ[ƒ€ƒ‹[ƒvB
+	// ã“ã“ã‹ã‚‰ã‚²ãƒ¼ãƒ ãƒ«ãƒ¼ãƒ—ã€‚
 	while (DispatchWindowMessage())
 	{
 		ControllerInput::Update();
 
 		K2Engine::GetInstance()->Execute();
 
-		// ƒGƒ“ƒWƒ“‚ÌXVE•`‰æ‚ªI‚í‚Á‚Ä‚©‚çƒŠƒgƒ‰ƒC‚ðˆ—‚·‚éB
+		// ã‚¨ãƒ³ã‚¸ãƒ³ã®æ›´æ–°ãƒ»æç”»ãŒçµ‚ã‚ã£ã¦ã‹ã‚‰ãƒªãƒˆãƒ©ã‚¤ã‚’å‡¦ç†ã™ã‚‹ã€‚
 		retryController.Update();
 	}
 

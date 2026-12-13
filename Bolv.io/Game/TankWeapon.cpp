@@ -272,6 +272,10 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	{
 		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::DESTROYER_BULLET_SIZE);
 	}
+	else if (tankClass == PlayerEvolution::Annihilator)
+	{
+		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::ANNIHILATOR_BULLET_SIZE);
+	}
 
 	// Flank Guard
 	else if (tankClass == PlayerEvolution::FlankGuard)
@@ -328,7 +332,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 			    TankStatsFormula::GetMachineGunReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
 		}
 
-		else if (tankClass == PlayerEvolution::Destroyer)
+		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Annihilator)
 		{
 			reloadInterval =
 			    TankStatsFormula::GetDestroyerReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
@@ -488,12 +492,12 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 			penetrationMultiplier = GunnerSettings::BULLET_PENETRATION_MULTIPLIER;
 			speed *= GunnerSettings::BULLET_SPEED_MULTIPLIER;
 		}
-		else if (tankClass == PlayerEvolution::Destroyer)
+		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Annihilator)
 		{
-			// Basic基準で威力3倍・弾の耐久2倍、弾速0.7倍。
+			// Basic基準で威力3倍、弾の耐久2倍。
 			damageMultiplier = 3.0f;
 			penetrationMultiplier = 2.0f;
-			speed *= 0.7f;
+			speed *= tankClass == PlayerEvolution::Annihilator ? TankStatsFormula::ANNIHILATOR_BULLET_SPEED_MULTIPLIER : 0.7f;
 		}
 		else if (tankClass == PlayerEvolution::QuadTank)
 		{
@@ -595,6 +599,11 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 	{
 		// 既存の円柱砲身の先端50に、大型弾の半径を加える。
 		muzzleDistance = 50.0f + 6.0f * TankStatsFormula::DESTROYER_BULLET_SIZE;
+	}
+	else if (tankClass == PlayerEvolution::Annihilator)
+	{
+		muzzleDistance = 50.0f * TankStatsFormula::ANNIHILATOR_BARREL_LENGTH -
+		                 TankStatsFormula::ANNIHILATOR_BARREL_SETBACK + 6.0f * bulletSizeMultiplier;
 	}
 
 	// Hunter・Sprayerは、大小それぞれの砲身先端から発射する。

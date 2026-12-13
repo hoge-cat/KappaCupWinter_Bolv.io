@@ -68,8 +68,9 @@ function loadModel(name)
 
 const largeWidth = number('SprayerShotPattern.h', 'LARGE_BARREL_WIDTH');
 const largeLength = number('SprayerShotPattern.h', 'LARGE_BARREL_LENGTH');
-const barrel = (angle = 0, side = 0, width = 1, length = 1, model = 'TankBarrel', forward = 0) =>
-    ({angle, side, width, length, model, forward});
+const barrel = (angle = 0, side = 0, width = 1, length = 1, model = 'TankBarrel', forward = 0, height = width, drop = 0) =>
+    ({angle, side, width, length, model, forward, height, drop});
+const annihilator = name => number('TankStatsFormula.h', 'ANNIHILATOR_' + name);
 // ゲーム側の砲身寸法を読み、カードと実際のモデルを一致させる。
 const twinPattern = name => {
 	const text = source('TwinEvolution.h');
@@ -146,6 +147,8 @@ const models = {
 	           barrel(180, 0, number('RangerSettings.h', 'BASE_WIDTH'), number('RangerSettings.h', 'BASE_LENGTH'),
 	                  'TankMachineGunBarrel', -number('RangerSettings.h', 'BASE_FORWARD')) ],
 	Destroyer : [ barrel(0, 0, number('TankStatsFormula.h', 'DESTROYER_BARREL_WIDTH')) ],
+	Annihilator : [ barrel(-47, 0, annihilator('BARREL_WIDTH'), annihilator('BARREL_LENGTH'), 'TankBarrel',
+	                       -annihilator('BARREL_SETBACK'), annihilator('BARREL_HEIGHT'), annihilator('BARREL_DROP')) ],
 };
 
 function render(name, barrels)
@@ -198,9 +201,12 @@ function render(name, barrels)
 			// 左右位置も砲身と一緒に回転する。固定軸へ足すと斜めのTwinが重なる。
 			x = x * part.width + part.side;
 			y = y * part.length + part.forward;
-			return [ x * cosine + y * sine, y * cosine - x * sine, z * part.width ];
+			return [ x * cosine + y * sine, y * cosine - x * sine, z * part.height - part.drop ];
 		});
 	}
+	// アナイアレイターのカードでは車体を手前に描き、丸い輪郭で砲身の根元を隠す。
+	if (name === 'Annihilator')
+		depth.fill(-Infinity);
 	draw('TankBody', [ 0, 187, 225 ], identity, true);
 	// 背景色が変わっても輪郭が読めるよう、透過領域との境界だけに縁取りする。
 	const outlined = Buffer.from(pixels);

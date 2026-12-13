@@ -27,8 +27,8 @@ namespace
 	                               "Assets/sprite/evolution/TripleTwin.dds", "Assets/sprite/evolution/Ranger.dds",
 	                               "Assets/sprite/evolution/Stalker.dds", "Assets/sprite/evolution/Predator.dds",
 	                               "Assets/sprite/evolution/Streamliner.dds", "Assets/sprite/evolution/Gunner.dds",
-	                               "Assets/sprite/evolution/GunnerTrapper.dds"};
-	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::GunnerTrapper + 1,
+	                               "Assets/sprite/evolution/GunnerTrapper.dds", "Assets/sprite/evolution/Annihilator.dds"};
+	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::Annihilator + 1,
 	              "進化先を追加したらプレビューも登録してください。");
 }
 

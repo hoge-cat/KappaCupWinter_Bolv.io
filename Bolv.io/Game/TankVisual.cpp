@@ -464,6 +464,15 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 		const float width = m_levelScale * TankStatsFormula::DESTROYER_BARREL_WIDTH;
 		m_barrelRender1.SetScale(Vector3(width, width, m_levelScale));
 	}
+	else if (m_tankClass == PlayerEvolution::Annihilator)
+	{
+		Vector3 barrelPosition = modelPosition - direction * (TankStatsFormula::ANNIHILATOR_BARREL_SETBACK * m_levelScale);
+		barrelPosition.y -= TankStatsFormula::ANNIHILATOR_BARREL_DROP * m_levelScale;
+		m_barrelRender1.SetPosition(barrelPosition);
+		m_barrelRender1.SetScale(Vector3(TankStatsFormula::ANNIHILATOR_BARREL_WIDTH,
+		                               TankStatsFormula::ANNIHILATOR_BARREL_HEIGHT,
+		                               TankStatsFormula::ANNIHILATOR_BARREL_LENGTH) * m_levelScale);
+	}
 
 	// Flank Guard
 	else if (m_tankClass == PlayerEvolution::FlankGuard)
@@ -633,7 +642,7 @@ void TankVisual::Render(RenderContext& rc, float opacity)
 		return;
 	}
 
-	if (m_tankClass == PlayerEvolution::Destroyer)
+	if (m_tankClass == PlayerEvolution::Destroyer || m_tankClass == PlayerEvolution::Annihilator)
 	{
 		m_barrelRender1.Draw(rc);
 		return;
