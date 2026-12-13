@@ -25,10 +25,11 @@ public:
 
 	/// <summary>進化UIの上にポインターがある間は戦車の射撃を止める。</summary>
 	static bool PointerBlocksShooting();
+	static bool ControllerHasFocus();
 
 private:
 	static const int MAX_OPTION_COUNT = 8;
-	static const int PREVIEW_COUNT = PlayerEvolution::TripleTwin + 1;
+	static const int PREVIEW_COUNT = PlayerEvolution::GunnerTrapper + 1;
 	static constexpr float CARD_SIZE = 140.0f;
 	static constexpr float CARD_SPACING = 154.0f;
 
@@ -47,7 +48,7 @@ private:
 	/// <summary>候補名・上面画像・色を更新する。</summary>
 	void UpdateCards();
 	/// <summary>有効なカードへの進化、または進化の保留を実行する。</summary>
-	void HandleSelection();
+	void SelectCard(int index);
 
 	Player* m_player = nullptr;
 	FontRender m_titleFontRender;
@@ -60,5 +61,8 @@ private:
 	SpriteRender m_ignoreBorder;
 	SpriteRender m_ignoreFill;
 	int m_optionCount = 0;
+	int m_selectedCard = 0;
+	bool m_controllerFocused = false;
+	bool m_controllerConsumedSelection = false;
 	bool m_leftMousePressed = false;
 };

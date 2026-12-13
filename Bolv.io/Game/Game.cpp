@@ -92,7 +92,7 @@ bool Game::Start()
 
 	m_playerEvolutionUI = NewGO<PlayerEvolutionUI>(1, "playerEvolutionUI");
 
-	m_playerUpgradeUI = NewGO<PlayerUpgradeUI>(1, "playerUpgradeUI");
+	m_playerUpgradeUI = NewGO<PlayerUpgradeUI>(2, "playerUpgradeUI");
 
 	m_gameOverUI = NewGO<GameOverUI>(2, "gameOverUI");
 

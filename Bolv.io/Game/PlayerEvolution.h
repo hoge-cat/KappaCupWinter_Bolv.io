@@ -68,7 +68,15 @@ public:
 		OctoTank,
 
 		// Twin Flank系 Lv45
-		TripleTwin
+		TripleTwin,
+
+		// Assassin系 Lv45
+		Ranger,
+		Stalker,
+		Predator,
+		Streamliner,
+		Gunner,
+		GunnerTrapper
 	};
 
 public:

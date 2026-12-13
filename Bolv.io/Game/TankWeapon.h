@@ -28,6 +28,9 @@ private:
 	/// <summary>Twin系の最終進化の砲身から発射する。</summary>
 	void FireTwinEvolution(const Vector3& position, const Vector3& direction, PlayerEvolution::TankClass tankClass);
 	int m_tripletStep = 0;
+	int m_hunterEvolutionStep = 0;
+	int m_gunnerStep = 0;
+	float m_gunnerTrapRemaining = 0.0f;
 	// Octo Tankの十字砲身と斜め砲身を交互に切り替える。
 	bool m_octoDiagonalNext = false;
 	// Triple Twinの3組の砲身で、同じ側を同時に撃つ。
@@ -170,7 +173,7 @@ private:
 	/// <summary>
 	/// Trapperの砲身から弾を発射する。
 	/// </summary>
-	void FireTrapper(const Vector3& playerPosition, const Vector3& aimDirection);
+	void FireTrapper(const Vector3& playerPosition, const Vector3& aimDirection, bool rearTrap = false);
 
 	/// <summary>
 	/// Trapperの発射間隔を取得する。

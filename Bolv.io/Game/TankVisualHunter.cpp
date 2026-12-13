@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "TankVisual.h"
+#include "HunterEvolution.h"
 
 namespace
 {
@@ -43,6 +44,40 @@ void TankVisual::UpdateHunter(const Vector3& modelPosition, const Vector3& right
 	                                 HUNTER_INNER_BARREL_WIDTH_SCALE * m_levelScale,
 
 	                                 HUNTER_INNER_BARREL_LENGTH_SCALE * m_levelScale));
+}
+
+std::array<TankVisual::RecoilBarrelRender*, 5> TankVisual::GetCoaxialBarrels()
+{
+	return {&m_barrelRender1, &m_barrelRender2, &m_barrelRender3, &m_barrelRender4, &m_barrelRender5};
+}
+
+void TankVisual::UpdateHunterEvolution(const Vector3& position, const Vector3& direction)
+{
+	const auto& pattern = *HunterEvolution::Find(m_tankClass);
+	const auto barrels = GetCoaxialBarrels();
+	for (int i = 0; i < pattern.count; ++i)
+	{
+		const auto& barrel = pattern.barrels[i];
+		float length = barrel.length;
+		if (m_tankClass == PlayerEvolution::Streamliner && i + 1 < pattern.count)
+		{
+			// 同径の砲身を同じ空間に重ねず、各砲口までを連続する区間として描画する。
+			const float tip = 50.0f * barrel.length;
+			const float previousTip = 50.0f * pattern.barrels[i + 1].length;
+			length = (tip - previousTip) / 30.0f;
+			const float offset = tip - 50.0f * length;
+			barrels[i]->SetPosition(position + direction * (offset * m_levelScale));
+		}
+		barrels[i]->SetScale(Vector3(barrel.width, barrel.width, length) * m_levelScale);
+	}
+}
+
+void TankVisual::RenderHunterEvolution(RenderContext& rc)
+{
+	const auto& pattern = *HunterEvolution::Find(m_tankClass);
+	const auto barrels = GetCoaxialBarrels();
+	for (int i = pattern.count - 1; i >= 0; --i)
+		barrels[i]->Draw(rc);
 }
 
 // RenderHunter

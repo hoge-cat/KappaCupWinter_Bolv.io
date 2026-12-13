@@ -29,7 +29,19 @@ namespace
 	    PlayerEvolution::OctoTank,
 
 	    // Twin Flank系 Lv45
-	    PlayerEvolution::TripleTwin};
+	    PlayerEvolution::TripleTwin,
+
+	    // Assassin系 Lv45
+	    PlayerEvolution::Ranger, PlayerEvolution::Stalker,
+
+	    // Hunter系 Lv45
+	    PlayerEvolution::Predator, PlayerEvolution::Streamliner,
+
+	    // Machine Gun系 Lv30
+	    PlayerEvolution::Gunner,
+
+	    // Gunner / Trapper系 Lv45
+	    PlayerEvolution::GunnerTrapper};
 
 	const int EVOLUTION_CANDIDATE_COUNT = sizeof(EVOLUTION_CANDIDATES) / sizeof(EVOLUTION_CANDIDATES[0]);
 } // namespace
@@ -45,7 +57,7 @@ void PlayerEvolution::Update(int currentLevel)
 	if (currentLevel > 45)
 		currentLevel = 45;
 	// 毎レベルではなく、次の進化段階に到達した場合だけ自動で再表示する。
-	// 通常の再表示はUI側の左上ホバーからResumeEvolutionを呼ぶ。
+	// 手動の再表示はUI側の左上ホバーまたはYボタンから行う。
 	if (currentLevel / 15 > m_currentLevel / 15)
 		m_evolutionSkipped = false;
 	m_currentLevel = currentLevel;
@@ -184,8 +196,8 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 	// Machine Gun
 	if (m_currentClass == MachineGun)
 	{
-		// Lv30 : Destroyer
-		if (m_currentLevel >= 30 && tankClass == Destroyer)
+		// Lv30 : Destroyer / Gunner
+		if (m_currentLevel >= 30 && (tankClass == Destroyer || tankClass == Gunner))
 		{
 			return true;
 		}
@@ -197,6 +209,11 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 		}
 
 		return false;
+	}
+
+	if (m_currentClass == Gunner)
+	{
+		return m_currentLevel >= 45 && (tankClass == Streamliner || tankClass == GunnerTrapper);
 	}
 
 	// Flank Guard
@@ -236,19 +253,19 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 	// Assassin
 	if (m_currentClass == Assassin)
 	{
-		return false;
+		return m_currentLevel >= 45 && (tankClass == Ranger || tankClass == Stalker);
 	}
 
 	// Hunter
 	if (m_currentClass == Hunter)
 	{
-		return false;
+		return m_currentLevel >= 45 && (tankClass == Predator || tankClass == Streamliner);
 	}
 
 	// Trapper
 	if (m_currentClass == Trapper)
 	{
-		return false;
+		return m_currentLevel >= 45 && tankClass == GunnerTrapper;
 	}
 
 	// Smasher
@@ -305,7 +322,8 @@ PlayerEvolution::EvolutionStage PlayerEvolution::GetAvailableStage() const
 	if (m_currentLevel >= 45)
 	{
 		if (m_currentClass == MachineGun || m_currentClass == TripleShot || m_currentClass == QuadTank ||
-		    m_currentClass == TwinFlank)
+		    m_currentClass == TwinFlank || m_currentClass == Assassin || m_currentClass == Hunter ||
+		    m_currentClass == Gunner || m_currentClass == Trapper)
 		{
 			return Level45;
 		}
@@ -320,7 +338,7 @@ PlayerEvolution::EvolutionStage PlayerEvolution::GetAvailableStage() const
 
 		    m_currentClass == Sniper ||
 
-		    m_currentClass == FlankGuard)
+		    m_currentClass == FlankGuard || m_currentClass == MachineGun)
 		{
 			return Level30;
 		}

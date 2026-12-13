@@ -12,6 +12,9 @@ public:
 	static float GetTrapperDamage(int bulletDamageLevel);
 
 	// 砲身の太さは3D用の調整値。弾の直径は基本戦車の2倍。
+	// Flank Guardの後方砲身は短い。弾性能は前方と同じ。
+	static constexpr float FLANK_GUARD_REAR_LENGTH = 0.82f;
+
 	static constexpr float DESTROYER_BARREL_WIDTH = 2.20f;
 	static constexpr float DESTROYER_BULLET_SIZE = 2.0f;
 

@@ -14,9 +14,10 @@ public:
 
 	// 寸法・散らばりは既存モデルに合わせたBolv.ioの調整値。
 	static constexpr float LARGE_BARREL_WIDTH = 1.50f;
-	static constexpr float LARGE_BARREL_LENGTH = 0.95f;
-	static constexpr float SMALL_BARREL_LENGTH = 1.18f;
-	static constexpr float SMALL_BARREL_WIDTH = 0.95f;
+	static constexpr float MACHINE_GUN_BARREL_LENGTH = 0.95f;
+	static constexpr float LARGE_BARREL_LENGTH = 1.04f;
+	static constexpr float SMALL_BARREL_LENGTH = 1.23f;
+	static constexpr float SMALL_BARREL_WIDTH = 0.55f;
 	static constexpr float SMALL_BULLET_SIZE = 0.50f;
 
 	/// <summary>

@@ -1,10 +1,15 @@
 #include "stdafx.h"
+#include "ControllerInput.h"
 #include "GameCamera.h"
+#include "RangerSettings.h"
 #include "Player.h"
 #include "system/system.h"
 
 namespace
 {
+	constexpr float CONTROLLER_YAW_SPEED = 180.0f;
+	constexpr float CONTROLLER_PITCH_SPEED = 120.0f;
+
 	// Sniper
 	const float SNIPER_CAMERA_DISTANCE_MULTIPLIER = 1.18f;
 
@@ -43,6 +48,15 @@ void GameCamera::Update()
 	}
 
 	UpdateMouseRotation();
+	if (ControllerInput::IsCurrent())
+	{
+		const auto aim = ControllerInput::Aim();
+		if (aim.Active())
+		{
+			const float deltaTime = g_gameTime->GetFrameDeltaTime();
+			ApplyRotation(aim.x * CONTROLLER_YAW_SPEED * deltaTime, aim.y * CONTROLLER_PITCH_SPEED * deltaTime);
+		}
+	}
 
 	// レベルと進化先に応じて
 	// カメラ距離を変更。
@@ -51,6 +65,20 @@ void GameCamera::Update()
 	Vector3 target = m_player->GetPosition();
 
 	target.y += 50.0f;
+
+	const bool predator = m_player->GetEvolution().GetCurrentClass() == PlayerEvolution::Predator;
+	const bool scoped = predator && GetForegroundWindow() == g_hWnd &&
+	    ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0 ||
+	     ControllerInput::LeftTriggerHeld());
+	Vector3 desiredScope = Vector3::Zero;
+	if (scoped)
+	{
+		desiredScope = Vector3(-m_offset.x, 0, -m_offset.z);
+		desiredScope.Normalize();
+		desiredScope *= 340.0f;
+	}
+	m_scopeOffset += (desiredScope - m_scopeOffset) * (1.0f - std::exp(-10.0f * g_gameTime->GetFrameDeltaTime()));
+	target += m_scopeOffset;
 
 	g_camera3D->SetTarget(target);
 
@@ -85,13 +113,20 @@ void GameCamera::UpdateLevelDistance()
 		classDistanceScale = SNIPER_CAMERA_DISTANCE_MULTIPLIER;
 	}
 
+	// 2Dの視野倍率をそのまま保証せず、既存3Dカメラの距離へ相対比率を適用する。
+	else if (tankClass == PlayerEvolution::Ranger)
+	{
+		classDistanceScale = RangerSettings::GetCameraDistanceMultiplier(ASSASSIN_CAMERA_DISTANCE_MULTIPLIER);
+	}
+
 	// Assassin
-	else if (tankClass == PlayerEvolution::Assassin)
+	else if (tankClass == PlayerEvolution::Assassin || tankClass == PlayerEvolution::Stalker)
 	{
 		classDistanceScale = ASSASSIN_CAMERA_DISTANCE_MULTIPLIER;
 	}
 
-	else if (tankClass == PlayerEvolution::Hunter)
+	else if (tankClass == PlayerEvolution::Hunter || tankClass == PlayerEvolution::Predator ||
+	         tankClass == PlayerEvolution::Streamliner)
 	{
 		classDistanceScale = HUNTER_CAMERA_DISTANCE_MULTIPLIER;
 	}
@@ -212,12 +247,27 @@ void GameCamera::UpdateMouseRotation()
 
 	const float dy = static_cast<float>(mouse.y - center.y);
 
-	const float sensitivity = 0.15f;
+	if (ControllerInput::IsCurrent())
+	{
+		if (std::fabs(dx) <= 2.0f && std::fabs(dy) <= 2.0f)
+		{
+			SetCursorPos(center.x, center.y);
+			return;
+		}
+		ControllerInput::UseMouseAndKeyboard();
+	}
 
+	const float sensitivity = 0.15f;
+	ApplyRotation(dx * sensitivity, -dy * sensitivity);
+	SetCursorPos(center.x, center.y);
+}
+
+void GameCamera::ApplyRotation(float yawDegrees, float pitchDegrees)
+{
 	Quaternion rotation;
 
 	// 左右回転
-	rotation.SetRotationDeg(Vector3::AxisY, dx * sensitivity);
+	rotation.SetRotationDeg(Vector3::AxisY, yawDegrees);
 
 	rotation.Apply(m_offset);
 
@@ -230,7 +280,7 @@ void GameCamera::UpdateMouseRotation()
 
 	right.Normalize();
 
-	rotation.SetRotationDeg(right, -dy * sensitivity);
+	rotation.SetRotationDeg(right, pitchDegrees);
 
 	rotation.Apply(m_offset);
 
@@ -244,6 +294,4 @@ void GameCamera::UpdateMouseRotation()
 		m_offset = beforePitch;
 	}
 
-	// 次フレーム用にカーソルを中央へ戻す
-	SetCursorPos(center.x, center.y);
 }

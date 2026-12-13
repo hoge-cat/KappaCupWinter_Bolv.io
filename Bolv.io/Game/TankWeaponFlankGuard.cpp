@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "TankWeapon.h"
+#include "TankStatsFormula.h"
 
 // FireFlankGuard
 void TankWeapon::FireFlankGuard(const Vector3& playerPosition, const Vector3& aimDirection)
@@ -13,7 +14,7 @@ void TankWeapon::FireFlankGuard(const Vector3& playerPosition, const Vector3& ai
 	backwardDirection.y = 0.0f;
 
 	// 後方へ発射
-	Fire(playerPosition, backwardDirection, 0.0f, 0.0f);
+	Fire(playerPosition, backwardDirection, 0.0f, 0.0f, 1.0f, TankStatsFormula::FLANK_GUARD_REAR_LENGTH);
 
 	// Twinから切り替えた場合のために初期化。
 	m_twinFireLeft = true;

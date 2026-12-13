@@ -246,6 +246,7 @@
     <ClCompile Include="GameCamera.cpp" />
     <ClCompile Include="GameOverUI.cpp" />
     <ClCompile Include="GameSettings.cpp" />
+    <ClCompile Include="ControllerInput.cpp" />
     <ClCompile Include="LoadingScreen.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MuzzleSmoke.cpp" />
@@ -276,6 +277,7 @@
     <ClCompile Include="SprayerShotPattern.cpp" />
     <ClCompile Include="TankStatsFormula.cpp" />
     <ClCompile Include="TankVisual.cpp" />
+    <ClCompile Include="TankVisualRanger.cpp" />
     <ClCompile Include="TankVisualAssassin.cpp" />
     <ClCompile Include="TankVisualBasic.cpp" />
     <ClCompile Include="TankVisualFlankGuard.cpp" />
@@ -333,6 +335,7 @@
     <ClInclude Include="GameCamera.h" />
     <ClInclude Include="GameOverUI.h" />
     <ClInclude Include="GameSettings.h" />
+    <ClInclude Include="ControllerInput.h" />
     <ClInclude Include="InGameUI.h" />
     <ClInclude Include="LoadingScreen.h" />
     <ClInclude Include="MuzzleSmoke.h" />
@@ -360,6 +363,9 @@
     <ClInclude Include="SprayerShotPattern.h" />
     <ClInclude Include="TankStatsFormula.h" />
     <ClInclude Include="TwinEvolution.h" />
+    <ClInclude Include="RangerSettings.h" />
+    <ClInclude Include="HunterEvolution.h" />
+    <ClInclude Include="GunnerSettings.h" />
     <ClInclude Include="TankVisual.h" />
     <ClInclude Include="TankWeapon.h" />
     <ClInclude Include="TitleUI.h" />
@@ -483,6 +489,7 @@
     <None Include="Assets\shader\PBRLighting_struct.h" />
     <None Include="Assets\shader\PBRLighting.h" />
     <None Include="Assets\shader\PlayerGrowthEffect.fx" />
+    <None Include="Assets\shader\StalkerFade.fx" />
     <None Include="Assets\shader\postEffect\bloom.fx" />
     <None Include="Assets\shader\postEffect\CalcSceneLuminance.fx" />
     <None Include="Assets\shader\postEffect\dof.fx" />
@@ -525,6 +532,12 @@
     <None Include="Assets\sprite\evolution\Triplet.dds" />
     <None Include="Assets\sprite\evolution\PentaShot.dds" />
     <None Include="Assets\sprite\evolution\SpreadShot.dds" />
+    <None Include="Assets\sprite\evolution\Ranger.dds" />
+    <None Include="Assets\sprite\evolution\Stalker.dds" />
+    <None Include="Assets\sprite\evolution\Predator.dds" />
+    <None Include="Assets\sprite\evolution\Streamliner.dds" />
+    <None Include="Assets\sprite\evolution\Gunner.dds" />
+    <None Include="Assets\sprite\evolution\GunnerTrapper.dds" />
     <None Include="Assets\sprite\evolution\TripleTwin.dds" />
     <None Include="Assets\sprite\evolution\OctoTank.dds" />
     <None Include="Assets\sprite\evolution\Destroyer.dds" />

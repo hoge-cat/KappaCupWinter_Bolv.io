@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "ControllerInput.h"
 #include "LoadingScreen.h"
 #include <cmath>
 
@@ -36,7 +37,9 @@ bool LoadingScreen::Start()
 	// ロード中の文字
 	CenterLoadingText(m_loadingFont, L"読み込み中", 1.0f, -65.0f);
 	m_loadingFont.SetColor(Vector4(0.90f, 0.96f, 1.0f, 1.0f));
-	CenterLoadingText(m_hintFont, L"WASD：移動　マウス：照準　左クリック：射撃　右クリック長押し：カーソル操作", 0.6f,
+	CenterLoadingText(m_hintFont, ControllerInput::IsCurrent()
+	    ? L"左スティック：移動　右スティック：照準　RT：射撃　メニューボタン：ポーズ"
+	    : L"WASD：移動　マウス：照準　左クリック：射撃　右クリック長押し：カーソル操作", 0.6f,
 	                  -405.0f);
 	m_hintFont.SetColor(Vector4(0.48f, 0.62f, 0.73f, 1.0f));
 

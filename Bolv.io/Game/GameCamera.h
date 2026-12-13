@@ -31,6 +31,7 @@ private:
 	/// マウス入力からカメラを回転する。
 	/// </summary>
 	void UpdateMouseRotation();
+	void ApplyRotation(float yawDegrees, float pitchDegrees);
 
 	// レベルに応じてカメラ距離を変更する。
 	/// <summary>
@@ -40,6 +41,7 @@ private:
 
 	Player* m_player = nullptr;
 
+	Vector3 m_scopeOffset = Vector3::Zero;
 	Vector3 m_offset = Vector3(0.0f, 300.0f, -600.0f);
 
 	// Lv1時のカメラ距離。

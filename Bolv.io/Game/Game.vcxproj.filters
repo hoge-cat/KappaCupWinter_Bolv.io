@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="03_戦車\レンジャー（Ranger）">
+      <UniqueIdentifier>{C90B1188-D3BA-43EA-B7C8-CC8FC58431F6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="01_ゲーム進行">
       <UniqueIdentifier>{FBEC936A-9F5A-49D2-8449-BFEB13E31E8A}</UniqueIdentifier>
     </Filter>
@@ -219,6 +222,9 @@
     <ClCompile Include="GameOverUI.cpp">
       <Filter>06_UI\結果画面</Filter>
     </ClCompile>
+    <ClCompile Include="ControllerInput.cpp">
+      <Filter>09_基盤\設定</Filter>
+    </ClCompile>
     <ClCompile Include="GameSettings.cpp">
       <Filter>09_基盤\設定</Filter>
     </ClCompile>
@@ -299,6 +305,9 @@
     </ClCompile>
     <ClCompile Include="TankVisual.cpp">
       <Filter>03_戦車\共通</Filter>
+    </ClCompile>
+    <ClCompile Include="TankVisualRanger.cpp">
+      <Filter>03_戦車\レンジャー（Ranger）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualAssassin.cpp">
       <Filter>03_戦車\アサシン（Assassin）</Filter>
@@ -464,6 +473,9 @@
     <ClInclude Include="GameOverUI.h">
       <Filter>06_UI\結果画面</Filter>
     </ClInclude>
+    <ClInclude Include="ControllerInput.h">
+      <Filter>09_基盤\設定</Filter>
+    </ClInclude>
     <ClInclude Include="GameSettings.h">
       <Filter>09_基盤\設定</Filter>
     </ClInclude>
@@ -547,6 +559,15 @@
     </ClInclude>
     <ClInclude Include="TwinEvolution.h">
       <Filter>03_戦車\ツイン（Twin）</Filter>
+    </ClInclude>
+    <ClInclude Include="GunnerSettings.h">
+      <Filter>03_戦車\マシンガン（MachineGun）</Filter>
+    </ClInclude>
+    <ClInclude Include="HunterEvolution.h">
+      <Filter>03_戦車\ハンター（Hunter）</Filter>
+    </ClInclude>
+    <ClInclude Include="RangerSettings.h">
+      <Filter>03_戦車\レンジャー（Ranger）</Filter>
     </ClInclude>
     <ClInclude Include="TankVisual.h">
       <Filter>03_戦車\共通</Filter>
@@ -906,6 +927,9 @@
     <None Include="Assets\shader\PBRLighting.h">
       <Filter>08_素材\シェーダー</Filter>
     </None>
+    <None Include="Assets\shader\StalkerFade.fx">
+      <Filter>08_素材\シェーダー</Filter>
+    </None>
     <None Include="Assets\shader\PlayerGrowthEffect.fx">
       <Filter>08_素材\シェーダー</Filter>
     </None>
@@ -1033,6 +1057,24 @@
       <Filter>08_素材\画像</Filter>
     </None>
     <None Include="Assets\sprite\evolution\SpreadShot.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Predator.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\GunnerTrapper.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Gunner.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Streamliner.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Stalker.dds">
+      <Filter>08_素材\画像</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Ranger.dds">
       <Filter>08_素材\画像</Filter>
     </None>
     <None Include="Assets\sprite\evolution\TripleTwin.dds">
