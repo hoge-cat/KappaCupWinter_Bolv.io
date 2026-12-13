@@ -41,7 +41,10 @@ namespace
 	    PlayerEvolution::Gunner,
 
 	    // Gunner / Trapper系 Lv45
-	    PlayerEvolution::GunnerTrapper};
+	    PlayerEvolution::GunnerTrapper,
+
+	    // Destroyer系 Lv45
+	    PlayerEvolution::Annihilator};
 
 	const int EVOLUTION_CANDIDATE_COUNT = sizeof(EVOLUTION_CANDIDATES) / sizeof(EVOLUTION_CANDIDATES[0]);
 } // namespace
@@ -283,7 +286,7 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 	// Destroyer
 	if (m_currentClass == Destroyer)
 	{
-		return false;
+		return m_currentLevel >= 45 && tankClass == Annihilator;
 	}
 
 	return false;
@@ -323,7 +326,7 @@ PlayerEvolution::EvolutionStage PlayerEvolution::GetAvailableStage() const
 	{
 		if (m_currentClass == MachineGun || m_currentClass == TripleShot || m_currentClass == QuadTank ||
 		    m_currentClass == TwinFlank || m_currentClass == Assassin || m_currentClass == Hunter ||
-		    m_currentClass == Gunner || m_currentClass == Trapper)
+		    m_currentClass == Gunner || m_currentClass == Trapper || m_currentClass == Destroyer)
 		{
 			return Level45;
 		}

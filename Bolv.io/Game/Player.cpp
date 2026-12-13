@@ -21,6 +21,8 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	// Velocity impulse per successful shot, in Bolv.io world units / second.
 	// Existing movement friction handles recovery; do not multiply by delta time.
 	constexpr float BASE_SHOT_RECOIL = 30.0f;
+	constexpr float DESTROYER_SHOT_RECOIL = 0.65f * 15.0f;
+	bool scaleRecoilByBulletArea = true;
 	float recoilMultiplier = 1.0f;
 	switch (m_evolution.GetCurrentClass())
 	{
@@ -45,7 +47,12 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 		break;
 	case PlayerEvolution::Destroyer:
 		// Wiki記載のMachine Gunに対する1発の反動15倍を適用する。
-		recoilMultiplier = 0.65f * 15.0f;
+		recoilMultiplier = DESTROYER_SHOT_RECOIL;
+		scaleRecoilByBulletArea = false;
+		break;
+	case PlayerEvolution::Annihilator:
+		recoilMultiplier = DESTROYER_SHOT_RECOIL * TankStatsFormula::ANNIHILATOR_RECOIL_MULTIPLIER;
+		scaleRecoilByBulletArea = false;
 		break;
 	case PlayerEvolution::Sniper:
 	case PlayerEvolution::Assassin:
@@ -65,10 +72,7 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 		recoilMultiplier = pattern->recoil;
 	}
 
-	// Destroyerは上で反動を指定済みなので、大型弾の面積を二重に掛けない。
-	const float sizeRecoil = m_evolution.GetCurrentClass() == PlayerEvolution::Destroyer
-	                             ? 1.0f
-	                             : bulletSizeMultiplier * bulletSizeMultiplier;
+	const float sizeRecoil = scaleRecoilByBulletArea ? bulletSizeMultiplier * bulletSizeMultiplier : 1.0f;
 	const float power = BASE_SHOT_RECOIL * recoilMultiplier * sizeRecoil;
 	AddKnockback(direction * -1.0f, power);
 }

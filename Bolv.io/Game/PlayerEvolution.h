@@ -76,7 +76,8 @@ public:
 		Predator,
 		Streamliner,
 		Gunner,
-		GunnerTrapper
+		GunnerTrapper,
+		Annihilator
 	};
 
 public:
