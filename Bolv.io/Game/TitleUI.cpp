@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "ControllerInput.h"
 #include "TitleUI.h"
 #include "AudioManager.h"
 #include "system/system.h"
@@ -79,7 +80,7 @@ bool TitleUI::Start()
 	m_hintFont.SetColor(Vector4(0.22f, 0.28f, 0.34f, 1.0f));
 	GetCursorPos(&m_lastMouse);
 	m_wasMousePressed = Pressed(VK_LBUTTON);
-	m_wasEnterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE);
+	m_wasEnterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE) || ControllerInput::Held(XINPUT_GAMEPAD_A);
 	m_navigationBlocked = Pressed(VK_UP) || Pressed('W') || Pressed('A') || Pressed(VK_DOWN) || Pressed(VK_TAB) ||
 	                      Pressed('S') || Pressed('D');
 	for (auto& brick : m_bricks)
@@ -195,9 +196,9 @@ void TitleUI::Update()
 {
 	const bool active = GetForegroundWindow() == g_hWnd;
 	const bool mousePressed = Pressed(VK_LBUTTON);
-	const bool enterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE);
-	const bool upPressed = Pressed(VK_UP) || Pressed('W') || Pressed('A');
-	const bool downPressed = Pressed(VK_DOWN) || Pressed(VK_TAB) || Pressed('S') || Pressed('D');
+	const bool enterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE) || ControllerInput::Held(XINPUT_GAMEPAD_A);
+	const bool upPressed = ControllerInput::MenuUp() || Pressed(VK_UP) || Pressed('W') || Pressed('A');
+	const bool downPressed = ControllerInput::MenuDown() || Pressed(VK_DOWN) || Pressed(VK_TAB) || Pressed('S') || Pressed('D');
 	UpdatePresentation(active ? g_gameTime->GetFrameDeltaTime() : 0.0f);
 	if (m_presentationTime < 2.6f)
 	{
@@ -306,6 +307,8 @@ void TitleUI::Render(RenderContext& rc)
 		label.Draw(rc);
 	}
 	m_comingSoonFont.Draw(rc);
+	CenterText(m_hintFont, ControllerInput::IsCurrent() ? L"十字キー・左スティック：選択　A：決定"
+	    : L"WASD・上下キー・Tab：選択　Enter／Space：決定　左クリックでも操作可能", 0.55f, -465.0f);
 	m_hintFont.Draw(rc);
 	DrawPresentation(rc);
 	if (m_presentationTime >= 2.6f)

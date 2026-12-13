@@ -62,6 +62,7 @@ private:
 	/// 強化入力を受け付ける。
 	/// </summary>
 	void QueueUpgrade(int row);
+	int m_selectedRow = 0;
 	static PlayerUpgradeUI* s_inputTarget;
 	std::array<PlayerStats::StatType, 32> m_requests;
 	int m_requestCount = 0;

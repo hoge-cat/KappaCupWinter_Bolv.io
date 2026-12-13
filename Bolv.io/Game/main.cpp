@@ -9,6 +9,7 @@
 
 #include "RetryController.h"
 #include "GameSettings.h"
+#include "ControllerInput.h"
 
 void ReportLiveObjects()
 {
@@ -55,10 +56,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 	// ここからゲームループ。
 	while (DispatchWindowMessage())
 	{
-		if (g_pad[0]->IsTrigger(enButtonA))
-		{
-			g_pad[0]->SetVibration(/*durationSec=*/0.5f, /*normalizedPower=*/1.0f);
-		}
+		ControllerInput::Update();
 
 		K2Engine::GetInstance()->Execute();
 
@@ -66,6 +64,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 		retryController.Update();
 	}
 
+	ControllerInput::StopVibration();
 	GameSettings::Save();
 	K2Engine::DeleteInstance();
 

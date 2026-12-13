@@ -7,7 +7,7 @@
 /// <summary>
 /// 戦車の本体・砲身・反動を描画する。
 /// </summary>
-class TankVisual
+class TankVisual : public IRenderer
 {
 public:
 	/// <summary>
@@ -27,7 +27,8 @@ public:
 	/// <summary>
 	/// 画面へ描画する。
 	/// </summary>
-	void Render(RenderContext& rc);
+	void Render(RenderContext& rc, float opacity);
+	void OnTlanslucentRender(RenderContext& rc) override;
 
 	/// <summary>
 	/// レベルに応じた拡大率を設定する。
@@ -117,6 +118,14 @@ private:
 	/// Assassinの砲身の位置と回転を更新する。
 	/// </summary>
 	void UpdateAssassin();
+	void UpdateHunterEvolution(const Vector3& position, const Vector3& direction);
+	void RenderHunterEvolution(RenderContext& rc);
+	void UpdateStalker(const Vector3& position, const Quaternion& bodyRotation, const Vector3& direction);
+	void RenderStalkerFade(float opacity);
+	/// <summary>Rangerの長砲身と台形の根元を配置する。</summary>
+	void UpdateRanger(const Vector3& modelPosition, const Vector3& direction);
+	/// <summary>Rangerの砲身と根元を描画する。</summary>
+	void RenderRanger(RenderContext& rc);
 
 	/// <summary>
 	/// Assassinを描画する。
@@ -200,6 +209,8 @@ private:
 		/// 砲身に発射時の反動を加える。
 		/// </summary>
 		void Kick(float distance);
+		void SetRecoilDirection(const Vector3& direction);
+		Vector3 GetVisualPosition() const;
 		/// <summary>
 		/// 砲身の反動を時間経過に合わせて進める。
 		/// </summary>
@@ -240,6 +251,7 @@ private:
 	/// 反動を管理する砲身の一覧を取得する。
 	/// </summary>
 	std::array<RecoilBarrelRender*, 18> GetBarrels();
+	std::array<RecoilBarrelRender*, 5> GetCoaxialBarrels();
 	/// <summary>Twin系最終進化の砲身配置を更新する。</summary>
 	void UpdateTwinEvolution(const Vector3& position, const Vector3& direction);
 	/// <summary>Twin系最終進化を描画する。</summary>
@@ -252,6 +264,12 @@ private:
 
 	// Body
 	ModelRender m_bodyRender;
+	Model m_stalkerFadeBody;
+	Model m_stalkerFadeBarrel;
+	Vector4 m_stalkerFadeParameters = Vector4(1, 0, 0, 0);
+	Vector3 m_stalkerBodyPosition = Vector3::Zero;
+	Quaternion m_stalkerBodyRotation = Quaternion::Identity;
+	Quaternion m_stalkerBarrelRotation = Quaternion::Identity;
 
 	// 通常砲身
 	RecoilBarrelRender m_barrelRender1;

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "TankWeapon.h"
+#include "GunnerSettings.h"
 #include "TankStatsFormula.h"
 #include "Trap.h"
 #include "Player.h"
@@ -26,7 +27,7 @@ namespace
 } // namespace
 
 // FireTrapper
-void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDirection)
+void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDirection, bool rearTrap)
 {
 	Player* player = FindGO<Player>("player");
 
@@ -63,7 +64,9 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 	// 本家:
 	// 3 + 2.25 × Bullet Penetration
 	// Bolv.ioは100倍内部スケール。
-	const int penetration = 300 + 225 * bulletPenetrationLevel;
+	const int penetration = rearTrap
+	    ? GunnerSettings::REAR_TRAP_PENETRATION_BASE + GunnerSettings::REAR_TRAP_PENETRATION_PER_POINT * bulletPenetrationLevel
+	    : 300 + 225 * bulletPenetrationLevel;
 
 	// Projectile同士のDamage
 	// Damageの25%を100倍スケール。
@@ -82,7 +85,9 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 
 	firePosition.y += 30.0f * levelScale;
 
-	firePosition += direction * (TRAPPER_MUZZLE_DISTANCE * levelScale);
+	const float muzzle = rearTrap ? 48.0f * GunnerSettings::REAR_LAUNCHER_LENGTH + GunnerSettings::REAR_LAUNCHER_OFFSET
+	                             : TRAPPER_MUZZLE_DISTANCE;
+	firePosition += direction * (muzzle * levelScale);
 
 	// Trap生成
 	Trap* trap = NewGO<Trap>(0, "trap");
@@ -92,7 +97,8 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 		return;
 	}
 
-	trap->Init(firePosition, direction, damage, speed, penetration, collisionDamage, levelScale);
+	trap->Init(firePosition, direction, damage, speed, penetration, collisionDamage,
+	           levelScale * (rearTrap ? GunnerSettings::REAR_TRAP_SCALE : 1.0f));
 
 	player->NotifyShotFired(firePosition, direction);
 

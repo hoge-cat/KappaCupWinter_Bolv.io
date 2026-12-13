@@ -81,13 +81,43 @@ const twinPattern = name => {
 		return barrel(values[0], values[1], values[3], values[2]);
 	});
 };
+const coaxialPattern = name => {
+	const body = source('HunterEvolution.h').match(new RegExp('Barrel ' + name + 'Barrels\\[\\] = \\{([\\s\\S]*?)\\};'));
+	if (!body)
+		throw new Error('砲身配置が見つからない: ' + name);
+	const barrels = [...body[1].matchAll(/\{([^{}]+)\}/g)].map(match => {
+		const [width, length] = match[1].split(',').map(value => Number(value.trim().replace(/f$/, '')));
+		return barrel(0, 0, width, length);
+	});
+	if (name === "Streamliner")
+	{
+		for (let i = 0; i + 1 < barrels.length; ++i)
+		{
+			const tip = 50 * barrels[i].length;
+			const previousTip = 50 * barrels[i + 1].length;
+			barrels[i].length = (tip - previousTip) / 30;
+			barrels[i].forward = tip - 50 * barrels[i].length;
+		}
+	}
+	return barrels.reverse();
+};
+const gunnerBarrels = pattern => [...source('GunnerSettings.h').match(new RegExp('Barrel ' + pattern + '\\[\\] = \\{([\\s\\S]*?)\\};'))[1].matchAll(/\{([^{}]+)\}/g)]
+    .map(match => {
+	    const [offset, width, length] = match[1].split(',').map(value => Number(value.trim().replace(/f$/, '')));
+	    return barrel(0, offset, width, length);
+    });
 const models = {
+	Gunner : gunnerBarrels('BARRELS'),
+	GunnerTrapper : [...gunnerBarrels('TRAPPER_BARRELS'),
+	    barrel(180, 0, number('GunnerSettings.h', 'REAR_LAUNCHER_WIDTH'),
+	           number('GunnerSettings.h', 'REAR_LAUNCHER_LENGTH'), 'TankTrapperBarrel',
+	           number('GunnerSettings.h', 'REAR_LAUNCHER_OFFSET'))],
 	Basic : [ barrel() ],
 	Twin : [ barrel(0, -11), barrel(0, 11) ],
 	Sniper : [ barrel(0, 0, number('TankVisualSniper.cpp', 'SNIPER_BARREL_WIDTH_SCALE'),
 		              number('TankVisualSniper.cpp', 'SNIPER_BARREL_LENGTH_SCALE')) ],
-	MachineGun : [ barrel(0, 0, largeWidth, largeLength, 'TankMachineGunBarrel') ],
-	FlankGuard : [ barrel(), barrel(180) ],
+	MachineGun : [ barrel(0, 0, largeWidth, number('SprayerShotPattern.h', 'MACHINE_GUN_BARREL_LENGTH'), 'TankMachineGunBarrel') ],
+	FlankGuard : [ barrel(), barrel(180, 0, 1, number('TankStatsFormula.h', 'FLANK_GUARD_REAR_LENGTH')) ],
 	TripleShot : [ barrel(), barrel(-35), barrel(35) ],
 	QuadTank : [ 0, 90, 180, 270 ].map(angle => barrel(angle)),
 	TwinFlank : [ barrel(0, -11), barrel(0, 11), barrel(180, -11), barrel(180, 11) ],
@@ -106,6 +136,15 @@ const models = {
 	SpreadShot : twinPattern('spread'),
 	OctoTank : twinPattern('octo'),
 	TripleTwin : twinPattern('tripleTwin'),
+	Predator : coaxialPattern("Predator"),
+	Streamliner : coaxialPattern("Streamliner"),
+	Stalker : [ barrel(180, 0, number('TankVisualAssassin.cpp', 'STALKER_BARREL_WIDTH'),
+	                         number('TankVisualAssassin.cpp', 'STALKER_BARREL_LENGTH'),
+	                         'TankMachineGunBarrel', -number('TankVisualAssassin.cpp', 'STALKER_BARREL_FORWARD')) ],
+	Ranger : [ barrel(0, 0, number('TankVisualAssassin.cpp', 'ASSASSIN_BARREL_WIDTH_SCALE'),
+	                     number('TankVisualAssassin.cpp', 'ASSASSIN_BARREL_LENGTH_SCALE')),
+	           barrel(180, 0, number('RangerSettings.h', 'BASE_WIDTH'), number('RangerSettings.h', 'BASE_LENGTH'),
+	                  'TankMachineGunBarrel', -number('RangerSettings.h', 'BASE_FORWARD')) ],
 	Destroyer : [ barrel(0, 0, number('TankStatsFormula.h', 'DESTROYER_BARREL_WIDTH')) ],
 };
 

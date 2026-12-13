@@ -72,6 +72,18 @@ namespace BolvUI
 			return L"クアッドタンク";
 		case PlayerEvolution::TwinFlank:
 			return L"ツインフランク";
+		case PlayerEvolution::GunnerTrapper:
+			return L"ガンナートラッパー";
+		case PlayerEvolution::Gunner:
+			return L"ガンナー";
+		case PlayerEvolution::Predator:
+			return L"プレデター";
+		case PlayerEvolution::Streamliner:
+			return L"ストリームライナー";
+		case PlayerEvolution::Stalker:
+			return L"ストーカー";
+		case PlayerEvolution::Ranger:
+			return L"レンジャー";
 		case PlayerEvolution::Assassin:
 			return L"アサシン";
 		case PlayerEvolution::Hunter:

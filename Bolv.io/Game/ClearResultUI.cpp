@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "ControllerInput.h"
 #include "ClearResultUI.h"
 #include "InGameUI.h"
 #include "system/system.h"
@@ -42,10 +43,10 @@ bool ClearResultUI::Start()
 	m_hint.SetColor(Vector4(0.50f, 0.64f, 0.73f, 1));
 	GetCursorPos(&m_lastMouse);
 	m_wasMousePressed = Pressed(VK_LBUTTON);
-	m_wasEnterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE);
+	m_wasEnterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE) || ControllerInput::Held(XINPUT_GAMEPAD_A);
 	m_wasRPressed = Pressed('R');
-	m_wasTPressed = Pressed('T');
-	m_navigationBlocked = Pressed(VK_UP) || Pressed('W') || Pressed('A') || Pressed(VK_DOWN) || Pressed('S') ||
+	m_wasTPressed = Pressed('T') || ControllerInput::Held(XINPUT_GAMEPAD_B);
+	m_navigationBlocked = Pressed(VK_UP) || Pressed('W') || Pressed('A') || ControllerInput::MenuDown() || Pressed(VK_DOWN) || Pressed('S') ||
 	                      Pressed('D') || Pressed(VK_TAB);
 	UpdateColors();
 	return true;
@@ -80,8 +81,8 @@ void ClearResultUI::Update()
 {
 	const bool active = GetForegroundWindow() == g_hWnd;
 	const bool mousePressed = Pressed(VK_LBUTTON);
-	const bool enterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE);
-	const bool rPressed = Pressed('R'), tPressed = Pressed('T');
+	const bool enterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE) || ControllerInput::Held(XINPUT_GAMEPAD_A);
+	const bool rPressed = Pressed('R'), tPressed = Pressed('T') || ControllerInput::Held(XINPUT_GAMEPAD_B);
 	POINT mouse;
 	int hovered = -1;
 	if (active && GetCursorPos(&mouse))
@@ -103,7 +104,7 @@ void ClearResultUI::Update()
 			}
 		}
 	}
-	UpdateNavigation(Pressed(VK_UP) || Pressed('W') || Pressed('A'),
+	UpdateNavigation(ControllerInput::MenuUp() || Pressed(VK_UP) || Pressed('W') || Pressed('A'),
 	                 Pressed(VK_DOWN) || Pressed('S') || Pressed('D') || Pressed(VK_TAB), active,
 	                 g_gameTime->GetFrameDeltaTime());
 	const bool clicked = active && mousePressed && !m_wasMousePressed && hovered != -1;
@@ -153,6 +154,8 @@ void ClearResultUI::Render(RenderContext& rc)
 		m_fills[i].Draw(rc);
 		m_labels[i].Draw(rc);
 	}
+	BolvUI::Center(m_hint, ControllerInput::IsCurrent() ? L"十字キー：選択　A：決定　B：タイトルへ"
+	    : L"WASD・上下キー：選択　Enter／Space：決定　クリック可能\nR：もう一度　T：タイトルへ", 0, -270, 0.48f);
 	m_hint.Draw(rc);
 }
 

@@ -54,12 +54,15 @@ private:
 	/// 指定した位置にある表示行を調べる。
 	/// </summary>
 	int HitRow(float x, float y) const;
+	static constexpr int CLOSE_ROW = 8;
+	static constexpr int ROW_COUNT = CLOSE_ROW + 1;
 	SpriteRender m_gear, m_overlay, m_panel;
-	std::array<SpriteRender, 5> m_rows;
+	std::array<SpriteRender, ROW_COUNT> m_rows;
 	std::array<SpriteRender, 3> m_tracks, m_fills, m_knobs;
-	std::array<FontRender, 5> m_labels;
+	std::array<FontRender, ROW_COUNT> m_labels;
 	std::array<FontRender, 3> m_values;
 	FontRender m_heading, m_mode, m_hint, m_notice;
+	std::array<FontRender, 4> m_controllerValues;
 	bool m_open = false;
 	bool m_saveFailureAcknowledged = false;
 	bool m_wasMouse = false, m_wasConfirm = false, m_wasEscape = false;

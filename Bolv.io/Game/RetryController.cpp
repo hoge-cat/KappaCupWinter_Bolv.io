@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "ControllerInput.h"
 #include "RetryController.h"
 #include "Game.h"
 #include "Player.h"
@@ -39,7 +40,7 @@ void RetryController::Update()
 	const bool clearTriggered = isActive && f3Pressed && !m_wasF3Pressed;
 	m_wasF3Pressed = f3Pressed;
 	const bool escapePressed = (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
-	const bool pauseTriggered = isActive && escapePressed && !m_wasEscapePressed;
+	const bool pauseTriggered = (isActive && escapePressed && !m_wasEscapePressed) || ControllerInput::Pressed(XINPUT_GAMEPAD_START);
 	m_wasEscapePressed = escapePressed;
 
 	m_wasEnterPressed = enterPressed;
@@ -168,7 +169,7 @@ void RetryController::Update()
 	{
 		auto* menu = FindGO<PauseUI>("pauseUI");
 		const auto action = menu && menu->IsStart() ? menu->ConsumeAction() : PauseUI::Action::None;
-		if (pauseTriggered || action == PauseUI::Action::Resume)
+		if (pauseTriggered || ControllerInput::Pressed(XINPUT_GAMEPAD_B) || action == PauseUI::Action::Resume)
 		{
 			AudioManager::PlaySelectSE();
 			if (auto* game = FindGO<Game>("game"))
@@ -226,13 +227,13 @@ void RetryController::Update()
 	}
 
 	// ゲームオーバー時の入力
-	if (tTriggered)
+	if (tTriggered || ControllerInput::Pressed(XINPUT_GAMEPAD_B))
 	{
 		AudioManager::PlaySelectSE();
 		m_nextState = State::Title;
 		ClearCurrentScene();
 	}
-	else if (rTriggered)
+	else if (rTriggered || ControllerInput::Pressed(XINPUT_GAMEPAD_A))
 	{
 		AudioManager::PlaySelectSE();
 		m_nextState = State::Playing;
