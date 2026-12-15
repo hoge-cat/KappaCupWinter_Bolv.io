@@ -86,6 +86,9 @@ SPSOut PSMainCore( SPSIn psIn, int isShadowReciever)
     SPSOut psOut;
     // アルベドカラーと深度値を出力
     psOut.albedo = g_albedo.Sample(g_sampler, psIn.uv);
+#ifdef MODEL_ALBEDO_OVERRIDE
+    psOut.albedo.rgb = MODEL_ALBEDO_OVERRIDE;
+#endif
     
     clip(psOut.albedo.a - 0.2f);    // ピクセルキル
 
