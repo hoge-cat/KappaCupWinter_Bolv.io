@@ -143,6 +143,101 @@ function texture(color)
 	return b;
 }
 
+if (process.argv[2] === '--skimmer')
+{
+	const tankDirectory = path.join(directory, '../tank');
+	const barrel = await fs.readFile(path.join(tankDirectory, 'TankBarrel.tkm'));
+	const oldLength = barrel.readUInt32LE(16);
+	if (barrel[0] !== 100 || barrel.readUInt16LE(2) !== 1 || barrel.readUInt32LE(4) !== 1 ||
+	    barrel.toString('utf8', 20, 20 + oldLength) !== 'TankBarrel_Albedo.DDS')
+		throw Error('Unexpected Skimmer barrel source');
+	const texture = Buffer.from('TankBody_Albedo.DDS\0');
+	const length = Buffer.alloc(4);
+	length.writeUInt32LE(texture.length - 1);
+	await fs.writeFile(path.join(tankDirectory, 'SkimmerShellBarrel.tkm'),
+	                   Buffer.concat([barrel.subarray(0, 16), length, texture, barrel.subarray(21 + oldLength)]));
+	process.exit(0);
+}
+
+if (process.argv[2] === '--spike')
+{
+	const points = 24;
+	const profile = [[-12, 0.89], [-6, 1], [6, 1], [12, 0.89]];
+	const rings = profile.map(([height, scale]) =>
+		Array.from({length: points}, (_, i) => {
+			const angle = 2 * Math.PI * i / points;
+			const radius = (i % 2 === 0 ? 41 : 31) * scale;
+			return [Math.cos(angle) * radius, Math.sin(angle) * radius, height];
+		}));
+	const faces = [];
+	for (let i = 0; i < points; ++i)
+	{
+		const next = (i + 1) % points;
+		for (let layer = 0; layer < rings.length - 1; ++layer)
+		{
+			const [lower, upper] = [rings[layer], rings[layer + 1]];
+			faces.push([lower[i], lower[next], upper[next]], [lower[i], upper[next], upper[i]]);
+		}
+		const top = rings[rings.length - 1];
+		faces.push([[0, 0, -12], rings[0][next], rings[0][i]], [[0, 0, 12], top[i], top[next]]);
+	}
+	await fs.writeFile(path.join(directory, '../tank/TankSpikeShell.tkm'), model(faces, 'TankSmasherShell_Albedo.DDS'));
+	console.log('Generated Spike shell');
+	process.exit(0);
+}
+
+if (process.argv[2] === '--rocketeer')
+{
+	const settings = await fs.readFile(path.join(directory, '../../../TankStatsFormula.h'), 'utf8');
+	const tip = Number(settings.match(/ROCKETEER_MUZZLE\s*=\s*([0-9.]+)f/)[1]);
+	const profile = [[22, 16], [14.0, tip - 7], [16.5, tip]];
+	const barrel = cannonTube(22, 16.5, 16, tip, 48, profile)
+	    .map(face => face.map(([x, y, z]) => [x, z, -y]));
+	await fs.writeFile(path.join(directory, '../tank/TankRocketeerBarrel.tkm'), model(barrel, 'TankBarrel_Albedo.DDS'));
+	const nozzleTip = Number(settings.match(/ROCKETEER_NOZZLE_TIP\s*=\s*([0-9.]+)f/)[1]);
+	const nozzle = cannonTube(3, 4.2, 3.5, nozzleTip, 24)
+	    .map(face => face.map(([x, y, z]) => [x, z, -y]));
+	await fs.writeFile(path.join(directory, '../tank/RocketeerNozzle.tkm'), model(nozzle, 'TankBody_Albedo.DDS'));
+	process.exit(0);
+}
+
+if (process.argv[2] === '--annihilator')
+{
+	const tankDirectory = path.join(directory, '../tank');
+	const settings = await fs.readFile(path.join(directory, '../../../TankStatsFormula.h'), 'utf8');
+	const dimension = name => Number(settings.match(new RegExp(name + '\\s*=\\s*([0-9.]+)f'))[1]);
+	const length = dimension('ANNIHILATOR_BARREL_LENGTH');
+	const setback = dimension('ANNIHILATOR_BARREL_SETBACK');
+	const root = 20 * length - setback, tip = 50 * length - setback;
+	const sides = 64, stacks = 32, radius = 30;
+	const barrel = prism(circle(sides, 10 * dimension('ANNIHILATOR_BARREL_WIDTH')), tip - root)
+	    .map(face => face.map(([x, y, z]) => [x, y + (tip + root) * 0.5, z]));
+
+	// 球体の分割数を増やし、円筒との交差線がポリゴンの角で折れないようにする。
+	const rings = Array.from({length: stacks - 1}, (_, i) => {
+		const latitude = Math.PI * ((i + 1) / stacks - 0.5);
+		return circle(sides, radius * Math.cos(latitude))
+		    .map(([x, y]) => [x, y, radius * Math.sin(latitude)]);
+	});
+	const body = [];
+	for (let i = 0; i < sides; ++i)
+	{
+		const j = (i + 1) % sides;
+		body.push([[0, 0, -radius], rings[0][j], rings[0][i]]);
+		for (let r = 0; r + 1 < rings.length; ++r)
+		{
+			const a = rings[r], b = rings[r + 1];
+			body.push([a[i], a[j], b[j]], [a[i], b[j], b[i]]);
+		}
+		const last = rings[rings.length - 1];
+		body.push([[0, 0, radius], last[i], last[j]]);
+	}
+	await fs.writeFile(path.join(tankDirectory, 'TankAnnihilatorBody.tkm'), model(body, 'TankBody_Albedo.DDS'));
+	await fs.writeFile(path.join(tankDirectory, 'TankAnnihilatorBarrel.tkm'), model(barrel, 'TankBarrel_Albedo.DDS'));
+	console.log('Generated high-resolution Annihilator body and barrel');
+	process.exit(0);
+}
+
 await fs.mkdir(directory, {recursive : true});
 const turret = prism(circle(20, 26), 20);
 const barrel = cannonTube(11, 11, 0, 54);

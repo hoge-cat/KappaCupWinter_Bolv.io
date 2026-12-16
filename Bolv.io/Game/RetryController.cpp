@@ -60,12 +60,6 @@ void RetryController::Update()
 			CreateTitleScene();
 			m_state = State::Title;
 		}
-		else if (m_nextState == State::ClearResult)
-		{
-			auto* result = NewGO<ClearResultUI>(2, "clearResultUI");
-			result->SetResult(m_clearScore, m_clearLevel);
-			m_state = State::ClearResult;
-		}
 		else
 		{
 			// ロード画面を生成
@@ -110,6 +104,7 @@ void RetryController::Update()
 
 		// BGM開始
 		game->StartGameBGM();
+		m_playSeconds = 0.0f;
 
 		// ロード画面を削除
 		LoadingScreen* loading = FindGO<LoadingScreen>("loadingScreen");
@@ -198,7 +193,10 @@ void RetryController::Update()
 
 	Player* player = FindGO<Player>("player");
 
-	if (pauseTriggered && player && !player->GetHealth().IsDead())
+	const auto* boss = FindGO<DefenderBoss>("defenderBoss");
+	if (player && !player->GetHealth().IsDead() && !(boss && boss->IsDefeated()))
+		m_playSeconds += g_gameTime->GetFrameDeltaTime();
+	if (pauseTriggered && player && !player->GetHealth().IsDead() && !(boss && boss->IsDefeated()))
 	{
 		if (auto* game = FindGO<Game>("game"))
 		{
@@ -210,14 +208,17 @@ void RetryController::Update()
 		return;
 	}
 
-	const auto* boss = FindGO<DefenderBoss>("defenderBoss");
 	if ((clearTriggered || (boss && boss->IsClearReady())) && player != nullptr && !player->GetHealth().IsDead())
 	{
 		// Snapshot before deleting gameplay; a clear never damages or kills the player.
 		m_clearScore = player->GetScore();
 		m_clearLevel = player->GetProgress().GetLevel();
-		m_nextState = State::ClearResult;
+		m_clearEvolutionHistory = player->GetEvolution().GetHistory();
 		ClearCurrentScene();
+		// The engine destroys the gameplay objects before starting the result on the next frame.
+		auto* result = NewGO<ClearResultUI>(2, "clearResultUI");
+		result->SetResult(m_clearScore, m_clearLevel, m_playSeconds, m_clearEvolutionHistory);
+		m_state = State::ClearResult;
 		return;
 	}
 

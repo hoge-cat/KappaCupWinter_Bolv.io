@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <vector>
+
 // Playerの進化状態を管理する。
 // 「現在のLv」と「現在のTankClass」から
 // 今選択可能な進化先をすべて計算する。
@@ -77,8 +79,60 @@ public:
 		Streamliner,
 		Gunner,
 		GunnerTrapper,
-		Annihilator
+		Annihilator,
+		MegaTrapper,
+		TriTrapper,
+		AutoTrapper,
+		Overtrapper,
+		AutoGunner,
+		Overseer,
+		Overlord,
+		Manager,
+		Necromancer,
+		Battleship,
+		Factory,
+		Hybrid,
+		Auto3,
+		Auto5,
+		Spike,
+		Landmine,
+		AutoSmasher,
+		TriAngle,
+		Booster,
+		Fighter,
+		Skimmer,
+		Rocketeer
 	};
+
+	static bool UsesRearPropulsion(TankClass tankClass)
+	{
+		return tankClass == TriAngle || tankClass == Booster || tankClass == Fighter;
+	}
+
+	static bool IsSmasherFamily(TankClass tankClass)
+	{
+		return tankClass == Smasher || tankClass == Spike || tankClass == Landmine || tankClass == AutoSmasher;
+	}
+
+	static bool HasRamOnlyUpgrades(TankClass tankClass)
+	{
+		return IsSmasherFamily(tankClass) && tankClass != AutoSmasher;
+	}
+
+	static int GetPeripheralTurretCount(TankClass tankClass)
+	{
+		return tankClass == Auto5 ? 5 : tankClass == Auto3 ? 3 : 0;
+	}
+
+	static bool CanCloak(TankClass tankClass)
+	{
+		return tankClass == Stalker || tankClass == Manager || tankClass == Landmine;
+	}
+
+	static bool UsesManualDrones(TankClass tankClass)
+	{
+		return tankClass == Overseer || tankClass == Overlord || tankClass == Manager || tankClass == Necromancer || tankClass == Battleship || tankClass == Factory;
+	}
 
 public:
 	// 更新
@@ -126,12 +180,16 @@ public:
 		return m_currentClass;
 	}
 
+	const std::vector<TankClass>& GetHistory() const { return m_history; }
+
 	// 強制TankClass変更
 	/// <summary>
 	/// 現在の戦車の種類を設定する。
 	/// </summary>
 	void SetCurrentClass(TankClass tankClass)
 	{
+		if (tankClass != m_currentClass)
+			m_history.push_back(tankClass);
 		m_currentClass = tankClass;
 
 		m_evolutionSkipped = false;
@@ -173,6 +231,7 @@ public:
 private:
 	// 現在Class
 	TankClass m_currentClass = Basic;
+	std::vector<TankClass> m_history = {Basic};
 
 	// 現在Lv
 	int m_currentLevel = 1;

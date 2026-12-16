@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "TankStatsFormula.h"
 
+#include <array>
 #include <cmath>
 
 // ClampStatLevel
@@ -63,33 +64,33 @@ float TankStatsFormula::GetHealthRegenPerSecond(int maxHP, int healthRegenLevel)
 }
 
 // Body Damage - Tank
-int TankStatsFormula::GetBodyDamageVsTank(int bodyDamageLevel)
+int TankStatsFormula::GetBodyDamageVsTank(int bodyDamageLevel, int bonusLevels)
 {
-	bodyDamageLevel = ClampStatLevel(bodyDamageLevel, 10);
+	bodyDamageLevel = ClampStatLevel(bodyDamageLevel, 10) + bonusLevels;
 
 	return 30 + 6 * bodyDamageLevel;
 }
 
 // Body Damage - Shape
-int TankStatsFormula::GetBodyDamageVsShape(int bodyDamageLevel)
+int TankStatsFormula::GetBodyDamageVsShape(int bodyDamageLevel, int bonusLevels)
 {
-	bodyDamageLevel = ClampStatLevel(bodyDamageLevel, 10);
+	bodyDamageLevel = ClampStatLevel(bodyDamageLevel, 10) + bonusLevels;
 
 	return 20 + 4 * bodyDamageLevel;
 }
 
 // Body Damage - Projectile
-int TankStatsFormula::GetBodyDamageVsProjectile(int bodyDamageLevel)
+int TankStatsFormula::GetBodyDamageVsProjectile(int bodyDamageLevel, int bonusLevels)
 {
-	bodyDamageLevel = ClampStatLevel(bodyDamageLevel, 10);
+	bodyDamageLevel = ClampStatLevel(bodyDamageLevel, 10) + bonusLevels;
 
 	return 5 + bodyDamageLevel;
 }
 
 // Bullet Damage
-int TankStatsFormula::GetBulletDamage(int bulletDamageLevel)
+int TankStatsFormula::GetBulletDamage(int bulletDamageLevel, int maxLevel)
 {
-	bulletDamageLevel = ClampStatLevel(bulletDamageLevel, 7);
+	bulletDamageLevel = ClampStatLevel(bulletDamageLevel, maxLevel);
 
 	// Diep.io Basic Tank
 	// Tank / Shape / Droneへ与えるDamage。
@@ -107,9 +108,9 @@ int TankStatsFormula::GetBulletDamage(int bulletDamageLevel)
 }
 
 // Bullet Speed
-float TankStatsFormula::GetBulletSpeed(int bulletSpeedLevel)
+float TankStatsFormula::GetBulletSpeed(int bulletSpeedLevel, int maxLevel)
 {
-	bulletSpeedLevel = ClampStatLevel(bulletSpeedLevel, 7);
+	bulletSpeedLevel = ClampStatLevel(bulletSpeedLevel, maxLevel);
 
 	// Bolv.io換算
 	// 0～5:
@@ -139,9 +140,9 @@ float TankStatsFormula::GetBulletSpeed(int bulletSpeedLevel)
 }
 
 // Bullet Penetration
-int TankStatsFormula::GetBulletPenetration(int bulletPenetrationLevel)
+int TankStatsFormula::GetBulletPenetration(int bulletPenetrationLevel, int maxLevel)
 {
-	bulletPenetrationLevel = ClampStatLevel(bulletPenetrationLevel, 7);
+	bulletPenetrationLevel = ClampStatLevel(bulletPenetrationLevel, maxLevel);
 
 	// Diep.io Basic Bullet Health
 	// 2 + 1.5 * Level
@@ -204,9 +205,9 @@ int TankStatsFormula::GetBulletCollisionDamage(int bulletDamageLevel)
 }
 
 // Reload
-float TankStatsFormula::GetReloadInterval(int reloadLevel)
+float TankStatsFormula::GetReloadInterval(int reloadLevel, int maxLevel)
 {
-	reloadLevel = ClampStatLevel(reloadLevel, 7);
+	reloadLevel = ClampStatLevel(reloadLevel, maxLevel);
 
 	// Basic Tank
 	// 15tick → 8tick
@@ -263,7 +264,13 @@ float TankStatsFormula::GetLevelScale(int currentLevel)
 {
 	currentLevel = ClampPlayerLevel(currentLevel);
 
-	return std::pow(1.01f, static_cast<float>(currentLevel - 1));
+	static const auto scales = [] {
+		std::array<float, 45> values{};
+		for (std::size_t index = 0; index < values.size(); ++index)
+			values[index] = std::pow(1.01f, static_cast<float>(index));
+		return values;
+	}();
+	return scales[currentLevel - 1];
 }
 
 // 1tick = 0.04秒。単純なBasic倍率では段階ごとの短縮幅を再現できない。

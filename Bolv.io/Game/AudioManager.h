@@ -61,6 +61,12 @@ public:
 	/// 選択確定の効果音を再生する。
 	/// </summary>
 	static void PlaySelectSE();
+	static void PlayBossWarningSE();
+	static void PlayBossArrivalSE();
+	static void PlayBossBreakSE();
+	static void PlayBossTurretBurstSE();
+	static void PlayBossFinalBlastSE();
+	static void PlayClearResultSE();
 	/// <summary>
 	/// タイトルの弾の飛来の効果音を再生する。
 	/// </summary>
@@ -79,13 +85,11 @@ private:
 	/// 指定した効果音を再生する。
 	/// </summary>
 	static void PlaySE(int bankId);
+	static bool PlayOptionalSE(int bankId, const char* path);
 
 	// ループBGMだけを保持する。ワンショットSEはエンジンが自動削除する。
 	SoundSource* m_bgm = nullptr;
 
 	// 遅らせて再生する進化SEの残り時間。
 	std::vector<float> m_evolveDelays;
-	// 射撃SEの連続生成を抑える。
-	float m_shootCooldown = 0.0f;
-	static constexpr float SHOOT_SE_INTERVAL = 0.12f;
 };

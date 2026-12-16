@@ -10,9 +10,9 @@ namespace
 	    PlayerEvolution::Twin, PlayerEvolution::Sniper, PlayerEvolution::MachineGun, PlayerEvolution::FlankGuard,
 
 	    // Lv30
-	    PlayerEvolution::TripleShot, PlayerEvolution::QuadTank, PlayerEvolution::TwinFlank,
+	    PlayerEvolution::TripleShot, PlayerEvolution::QuadTank, PlayerEvolution::TwinFlank, PlayerEvolution::Auto3, PlayerEvolution::TriAngle,
 
-	    PlayerEvolution::Assassin, PlayerEvolution::Hunter, PlayerEvolution::Trapper,
+	    PlayerEvolution::Assassin, PlayerEvolution::Hunter, PlayerEvolution::Trapper, PlayerEvolution::Overseer,
 
 	    PlayerEvolution::Smasher,
 
@@ -26,7 +26,7 @@ namespace
 	    PlayerEvolution::Triplet, PlayerEvolution::PentaShot, PlayerEvolution::SpreadShot,
 
 	    // Quad Tank系 Lv45
-	    PlayerEvolution::OctoTank,
+	    PlayerEvolution::OctoTank, PlayerEvolution::Auto5, PlayerEvolution::Booster, PlayerEvolution::Fighter, PlayerEvolution::Spike, PlayerEvolution::Landmine, PlayerEvolution::AutoSmasher,
 
 	    // Twin Flank系 Lv45
 	    PlayerEvolution::TripleTwin,
@@ -41,10 +41,11 @@ namespace
 	    PlayerEvolution::Gunner,
 
 	    // Gunner / Trapper系 Lv45
-	    PlayerEvolution::GunnerTrapper,
+	    PlayerEvolution::GunnerTrapper, PlayerEvolution::MegaTrapper, PlayerEvolution::TriTrapper, PlayerEvolution::AutoTrapper,
+	    PlayerEvolution::Overtrapper, PlayerEvolution::AutoGunner,
 
 	    // Destroyer系 Lv45
-	    PlayerEvolution::Annihilator};
+	    PlayerEvolution::Annihilator, PlayerEvolution::Hybrid, PlayerEvolution::Skimmer, PlayerEvolution::Rocketeer, PlayerEvolution::Overlord, PlayerEvolution::Manager, PlayerEvolution::Necromancer, PlayerEvolution::Battleship, PlayerEvolution::Factory};
 
 	const int EVOLUTION_CANDIDATE_COUNT = sizeof(EVOLUTION_CANDIDATES) / sizeof(EVOLUTION_CANDIDATES[0]);
 } // namespace
@@ -187,7 +188,7 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 
 			    tankClass == Hunter ||
 
-			    tankClass == Trapper)
+			    tankClass == Trapper || tankClass == Overseer)
 			{
 				return true;
 			}
@@ -195,6 +196,9 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 
 		return false;
 	}
+
+	if (m_currentClass == Overseer)
+		return m_currentLevel >= 45 && (tankClass == Overtrapper || tankClass == Overlord || tankClass == Manager || tankClass == Necromancer || tankClass == Battleship || tankClass == Factory);
 
 	// Machine Gun
 	if (m_currentClass == MachineGun)
@@ -216,7 +220,7 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 
 	if (m_currentClass == Gunner)
 	{
-		return m_currentLevel >= 45 && (tankClass == Streamliner || tankClass == GunnerTrapper);
+		return m_currentLevel >= 45 && (tankClass == Streamliner || tankClass == GunnerTrapper || tankClass == AutoGunner);
 	}
 
 	// Flank Guard
@@ -224,9 +228,7 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 	{
 		if (m_currentLevel >= 30)
 		{
-			if (tankClass == QuadTank ||
-
-			    tankClass == TwinFlank)
+			if (tankClass == QuadTank || tankClass == TwinFlank || tankClass == Auto3 || tankClass == TriAngle)
 			{
 				return true;
 			}
@@ -234,6 +236,12 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 
 		return false;
 	}
+
+	if (m_currentClass == TriAngle)
+		return m_currentLevel >= 45 && (tankClass == Booster || tankClass == Fighter);
+
+	if (m_currentClass == Auto3)
+		return m_currentLevel >= 45 && (tankClass == AutoGunner || tankClass == Auto5);
 
 	// Triple Shot
 	if (m_currentClass == TripleShot)
@@ -244,13 +252,13 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 	// Quad Tank
 	if (m_currentClass == QuadTank)
 	{
-		return m_currentLevel >= 45 && tankClass == OctoTank;
+		return m_currentLevel >= 45 && (tankClass == OctoTank || tankClass == Auto5);
 	}
 
 	// Twin Flank
 	if (m_currentClass == TwinFlank)
 	{
-		return m_currentLevel >= 45 && tankClass == TripleTwin;
+		return m_currentLevel >= 45 && (tankClass == TripleTwin || tankClass == Battleship);
 	}
 
 	// Assassin
@@ -268,13 +276,14 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 	// Trapper
 	if (m_currentClass == Trapper)
 	{
-		return m_currentLevel >= 45 && tankClass == GunnerTrapper;
+		return m_currentLevel >= 45 && (tankClass == GunnerTrapper || tankClass == MegaTrapper ||
+		                               tankClass == TriTrapper || tankClass == AutoTrapper || tankClass == Overtrapper);
 	}
 
 	// Smasher
 	if (m_currentClass == Smasher)
 	{
-		return false;
+		return m_currentLevel >= 45 && (tankClass == Spike || tankClass == Landmine || tankClass == AutoSmasher);
 	}
 
 	// Sprayer
@@ -286,7 +295,7 @@ bool PlayerEvolution::CanEvolveTo(TankClass tankClass) const
 	// Destroyer
 	if (m_currentClass == Destroyer)
 	{
-		return m_currentLevel >= 45 && tankClass == Annihilator;
+		return m_currentLevel >= 45 && (tankClass == Annihilator || tankClass == Hybrid || tankClass == Skimmer || tankClass == Rocketeer);
 	}
 
 	return false;
@@ -305,9 +314,7 @@ bool PlayerEvolution::EvolveTo(TankClass tankClass)
 		return false;
 	}
 
-	m_currentClass = tankClass;
-
-	m_evolutionSkipped = false;
+	SetCurrentClass(tankClass);
 
 	return true;
 }
@@ -326,7 +333,9 @@ PlayerEvolution::EvolutionStage PlayerEvolution::GetAvailableStage() const
 	{
 		if (m_currentClass == MachineGun || m_currentClass == TripleShot || m_currentClass == QuadTank ||
 		    m_currentClass == TwinFlank || m_currentClass == Assassin || m_currentClass == Hunter ||
-		    m_currentClass == Gunner || m_currentClass == Trapper || m_currentClass == Destroyer)
+		    m_currentClass == Gunner || m_currentClass == Trapper || m_currentClass == Destroyer ||
+		    m_currentClass == Overseer || m_currentClass == Auto3 || m_currentClass == Smasher ||
+		    m_currentClass == TriAngle)
 		{
 			return Level45;
 		}

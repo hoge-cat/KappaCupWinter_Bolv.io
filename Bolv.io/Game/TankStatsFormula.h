@@ -11,21 +11,41 @@ public:
 	/// </summary>
 	static float GetTrapperDamage(int bulletDamageLevel);
 
-	// 砲身の太さは3D用の調整値。弾の直径は基本戦車の2倍。
 	// Flank Guardの後方砲身は短い。弾性能は前方と同じ。
 	static constexpr float FLANK_GUARD_REAR_LENGTH = 0.82f;
+	static constexpr float TRI_ANGLE_FRONT_LENGTH = 1.06f;
+	static constexpr float TRI_ANGLE_FRONT_WIDTH = 1.08f;
+	static constexpr float TRI_ANGLE_REAR_LENGTH = 0.96f;
+	static constexpr float TRI_ANGLE_REAR_WIDTH = 0.97f;
+	static constexpr float TRI_ANGLE_REAR_ANGLE = 154.0f;
+	static constexpr float BOOSTER_OUTER_REAR_ANGLE = 132.0f;
+	static constexpr float BOOSTER_OUTER_REAR_LENGTH = 0.87f;
+	static constexpr float BOOSTER_OUTER_REAR_WIDTH = 0.78f;
+	static constexpr float FIGHTER_SIDE_ANGLE = 90.0f;
+	static constexpr float FIGHTER_SIDE_LENGTH = 0.96f;
+	static constexpr float FIGHTER_SIDE_WIDTH = 0.97f;
+
+	static constexpr float ROCKETEER_MUZZLE = 55.0f;
+	static constexpr float ROCKETEER_BULLET_SCALE = 2.35f;
+	static constexpr float ROCKETEER_NOZZLE_TIP = 9.5f;
+	static constexpr float SKIMMER_OUTER_WIDTH = 1.95f;
+	static constexpr float SKIMMER_OUTER_LENGTH = 1.0f;
+	static constexpr float SKIMMER_INNER_WIDTH = 1.65f;
+	static constexpr float SKIMMER_INNER_LENGTH = 1.13f;
+	static constexpr float SKIMMER_BULLET_SCALE = 10.0f * SKIMMER_INNER_WIDTH / 6.0f;
+	static constexpr float SKIMMER_PROJECTILE_BARREL_WIDTH = 0.31f;
+	static constexpr float SKIMMER_PROJECTILE_BARREL_LENGTH = 0.19f;
 
 	static constexpr float DESTROYER_BARREL_WIDTH = 2.20f;
-	static constexpr float DESTROYER_BULLET_SIZE = 2.0f;
+	// TankBarrel.tkm の砲口半径10と Bullet.tkm の半径6から、砲口に合う弾の倍率を求める。
+	static constexpr float DESTROYER_BULLET_SIZE = 10.0f * DESTROYER_BARREL_WIDTH / 6.0f;
 
 	// Wikiの弾径は車体の約96.6%。車体モデル半径は30、基本弾モデル半径は6。
 	static constexpr float ANNIHILATOR_BULLET_SIZE = 30.0f * 0.966f / 6.0f;
-	static constexpr float ANNIHILATOR_BARREL_WIDTH = 2.82f;
-	static constexpr float ANNIHILATOR_BARREL_HEIGHT = 2.35f;
-	static constexpr float ANNIHILATOR_BARREL_DROP = 6.5f;
-	// 砲身の根元を車体中心付近まで入れ、砲口を中心から55の位置に置く。
-	static constexpr float ANNIHILATOR_BARREL_LENGTH = 1.78f;
-	static constexpr float ANNIHILATOR_BARREL_SETBACK = 34.0f;
+	static constexpr float ANNIHILATOR_BARREL_WIDTH = 2.62f;
+	static constexpr float ANNIHILATOR_BARREL_LENGTH = 1.50f;
+	// 長くした分だけ根元側に移動し、砲口は車体中心から50の位置に保つ。
+	static constexpr float ANNIHILATOR_BARREL_SETBACK = 25.0f;
 	// コミュニティ実測表の弾速と、同表のDestroyerに対する反動比。
 	static constexpr float ANNIHILATOR_BULLET_SPEED_MULTIPLIER = 0.75f;
 	static constexpr float ANNIHILATOR_RECOIL_MULTIPLIER = 17.0f / 15.0f;
@@ -80,17 +100,17 @@ public:
 	/// <summary>
 	/// 戦車に対する体当たりの威力を取得する。
 	/// </summary>
-	static int GetBodyDamageVsTank(int bodyDamageLevel);
+	static int GetBodyDamageVsTank(int bodyDamageLevel, int bonusLevels = 0);
 
 	/// <summary>
 	/// 図形に対する体当たりの威力を取得する。
 	/// </summary>
-	static int GetBodyDamageVsShape(int bodyDamageLevel);
+	static int GetBodyDamageVsShape(int bodyDamageLevel, int bonusLevels = 0);
 
 	/// <summary>
 	/// 弾に対する体当たりの威力を取得する。
 	/// </summary>
-	static int GetBodyDamageVsProjectile(int bodyDamageLevel);
+	static int GetBodyDamageVsProjectile(int bodyDamageLevel, int bonusLevels = 0);
 
 	// Bullet Damage
 	// Diep.io Basic:
@@ -101,7 +121,7 @@ public:
 	/// <summary>
 	/// 弾の威力を取得する。
 	/// </summary>
-	static int GetBulletDamage(int bulletDamageLevel);
+	static int GetBulletDamage(int bulletDamageLevel, int maxLevel = 7);
 
 	// Bullet Speed
 	// 正確な本家内部式は未確認。
@@ -112,7 +132,7 @@ public:
 	/// <summary>
 	/// 弾速を取得する。
 	/// </summary>
-	static float GetBulletSpeed(int bulletSpeedLevel);
+	static float GetBulletSpeed(int bulletSpeedLevel, int maxLevel = 7);
 
 	// Bullet Penetration
 	// Diep.io Basic Bullet Health:
@@ -131,7 +151,7 @@ public:
 	/// <summary>
 	/// 弾の貫通力を取得する。
 	/// </summary>
-	static int GetBulletPenetration(int bulletPenetrationLevel);
+	static int GetBulletPenetration(int bulletPenetrationLevel, int maxLevel = 7);
 
 	// Bullet同士のCollision Damage
 	// Diep.ioではBullet Damageが
@@ -167,7 +187,7 @@ public:
 	/// <summary>
 	/// 発射間隔を取得する。
 	/// </summary>
-	static float GetReloadInterval(int reloadLevel);
+	static float GetReloadInterval(int reloadLevel, int maxLevel = 7);
 
 	// Movement Speed強化
 	// 測定値に近い

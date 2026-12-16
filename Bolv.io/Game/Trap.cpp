@@ -11,10 +11,6 @@
 
 namespace
 {
-	// Diep.io Trap
-	// 通常TrapperのTrap寿命。
-	const float TRAP_LIFE_TIME = 24.0f;
-
 	// Trap減速
 	// 発射直後は前へ飛び、
 	// その後かなり急激に減速して停止する。
@@ -35,17 +31,6 @@ namespace
 
 	const int TANK_BODY_DAMAGE_TO_PENETRATION_SCALE = 100;
 
-	// Trapサイズ
-	// 3ds Max側:
-	// Bullet
-	// Radius = 6
-	// TankBody
-	// Radius = 30
-	// Trap
-	// Outer Radius = 12
-	// そのためゲーム側の当たり判定も12へ合わせる。
-	const float TRAP_RADIUS = 12.0f;
-
 	// Trapモデル描画倍率
 	// Trap.max自体を実寸
 	// Outer Radius = 12
@@ -57,7 +42,7 @@ namespace
 
 // Init
 void Trap::Init(const Vector3& position, const Vector3& direction, float damage, float speed, int penetration,
-                int collisionDamage, float levelScale)
+                int collisionDamage, float levelScale, float lifetimeMultiplier)
 {
 	// Position
 	m_position = position;
@@ -98,10 +83,10 @@ void Trap::Init(const Vector3& position, const Vector3& direction, float damage,
 
 	// Collision Radius
 	// トラップモデルの外半径12と一致させる。
-	m_radius = TRAP_RADIUS * m_levelScale;
+	m_radius = BASE_RADIUS * m_levelScale;
 
 	// Life
-	m_remainingTime = TRAP_LIFE_TIME;
+	m_remainingTime = DEFAULT_LIFETIME * lifetimeMultiplier;
 
 	m_pushVelocity = Vector3::Zero;
 

@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "PlayerEvolution.h"
+
 /// <summary>
 /// タイトル・プレイ・結果画面の遷移を管理する。
 /// </summary>
@@ -50,6 +52,8 @@ private:
 	bool m_wasEscapePressed = false;
 	int m_clearScore = 0;
 	int m_clearLevel = 1;
+	float m_playSeconds = 0.0f;
+	std::vector<PlayerEvolution::TankClass> m_clearEvolutionHistory;
 
 	// ロード画面を最低1フレーム表示するための管理
 	int m_loadingFrames = 0;

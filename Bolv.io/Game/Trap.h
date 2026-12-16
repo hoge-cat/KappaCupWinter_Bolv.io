@@ -9,6 +9,10 @@
 class Trap : public IGameObject
 {
 public:
+	// Trap.tkm の外半径。
+	static constexpr float BASE_RADIUS = 12.0f;
+	static constexpr float DEFAULT_LIFETIME = 24.0f;
+
 	/// <summary>
 	/// 初期化する。
 	/// </summary>
@@ -29,7 +33,7 @@ public:
 	/// 初期状態を設定する。
 	/// </summary>
 	void Init(const Vector3& position, const Vector3& direction, float damage, float speed, int penetration,
-	          int collisionDamage, float levelScale);
+	          int collisionDamage, float levelScale, float lifetimeMultiplier = 1.0f);
 
 	// TrapRenderer用
 	/// <summary>

@@ -4,6 +4,7 @@
 #include "HunterEvolution.h"
 #include "GunnerSettings.h"
 #include "TankStatsFormula.h"
+#include "TrapperSettings.h"
 
 #include <cmath>
 
@@ -65,13 +66,14 @@ void TankVisual::RecoilBarrelRender::ResetRecoil()
 	ApplyRecoil();
 }
 
-std::array<TankVisual::RecoilBarrelRender*, 18> TankVisual::GetBarrels()
+std::array<TankVisual::RecoilBarrelRender*, 22> TankVisual::GetBarrels()
 {
 	return {{&m_barrelRender1, &m_barrelRender2, &m_barrelRender3, &m_barrelRender4, &m_barrelRender5,
 	         &m_machineGunBarrelRender, &m_trapperBarrelRender, &m_twinEvolutionBarrels[0], &m_twinEvolutionBarrels[1],
 	         &m_twinEvolutionBarrels[2], &m_twinEvolutionBarrels[3], &m_twinEvolutionBarrels[4],
 	         &m_twinEvolutionBarrels[5], &m_twinEvolutionBarrels[6], &m_twinEvolutionBarrels[7],
-	         &m_twinEvolutionBarrels[8], &m_twinEvolutionBarrels[9], &m_twinEvolutionBarrels[10]}};
+	         &m_twinEvolutionBarrels[8], &m_twinEvolutionBarrels[9], &m_twinEvolutionBarrels[10],
+	         &m_triTrapperSideBarrels[0], &m_triTrapperSideBarrels[1], &m_annihilatorBarrel, &m_rocketeerBarrel}};
 }
 
 void TankVisual::ResetRecoil()
@@ -109,8 +111,14 @@ void TankVisual::OnShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	int count = 1;
 	switch (m_tankClass)
 	{
+	case PlayerEvolution::AutoSmasher:
+	case PlayerEvolution::Landmine:
+	case PlayerEvolution::Spike:
 	case PlayerEvolution::Smasher:
 		return;
+	case PlayerEvolution::Annihilator:
+		barrels[0] = &m_annihilatorBarrel;
+		break;
 	case PlayerEvolution::Stalker:
 	case PlayerEvolution::MachineGun:
 		barrels[0] = &m_machineGunBarrelRender;
@@ -119,9 +127,25 @@ void TankVisual::OnShotFired(const Vector3& muzzlePosition, const Vector3& direc
 		barrels[2] = &m_trapperBarrelRender;
 		count = 3;
 		break;
+	case PlayerEvolution::TriTrapper:
+		barrels[0] = &m_trapperBarrelRender;
+		barrels[1] = &m_triTrapperSideBarrels[0];
+		barrels[2] = &m_triTrapperSideBarrels[1];
+		count = 3;
+		break;
+	case PlayerEvolution::Overtrapper:
+	case PlayerEvolution::AutoTrapper:
+	case PlayerEvolution::MegaTrapper:
 	case PlayerEvolution::Trapper:
 		barrels[0] = &m_trapperBarrelRender;
 		break;
+	case PlayerEvolution::Rocketeer:
+		m_rocketeerBarrel.Kick(1.5f * m_levelScale);
+		return;
+	case PlayerEvolution::Skimmer:
+		m_barrelRender1.Kick(1.5f * m_levelScale);
+		m_barrelRender2.Kick(1.5f * m_levelScale);
+		return;
 	case PlayerEvolution::Hunter:
 		barrels[0] = bulletSizeMultiplier < 1.0f ? &m_barrelRender2 : &m_barrelRender1;
 		break;
@@ -129,9 +153,15 @@ void TankVisual::OnShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	case PlayerEvolution::FlankGuard:
 		count = 2;
 		break;
+	case PlayerEvolution::Fighter:
+	case PlayerEvolution::Booster:
+		count = 5;
+		break;
+	case PlayerEvolution::TriAngle:
 	case PlayerEvolution::TripleShot:
 		count = 3;
 		break;
+	case PlayerEvolution::AutoGunner:
 	case PlayerEvolution::Gunner:
 	case PlayerEvolution::QuadTank:
 	case PlayerEvolution::TwinFlank:
@@ -180,6 +210,11 @@ void TankVisual::Init()
 {
 	// 本体
 	m_bodyRender.Init("Assets/modelData/tank/TankBody.tkm");
+	m_necromancerBody.Init("Assets/modelData/shape/ShapeBox.tkm", nullptr, 0, enModelUpAxisY, false, 1, true,
+	                       "Assets/shader/preProcess/DroneSurface.fx");
+	for (auto& side : m_necromancerSides)
+		side.Init("Assets/modelData/tank/BattleshipSpawner.tkm", nullptr, 0, enModelUpAxisY, false, 1, true,
+		          "Assets/shader/preProcess/NecromancerSideSurface.fx");
 
 	// 通常砲身
 	m_barrelRender1.Init("Assets/modelData/tank/TankBarrel.tkm");
@@ -196,7 +231,19 @@ void TankVisual::Init()
 	m_machineGunBarrelRender.Init("Assets/modelData/tank/TankMachineGunBarrel.tkm");
 
 	// Trapper専用砲身
+	for (auto& base : m_peripheralTurretBases)
+		base.Init("Assets/modelData/tank/TankBody.tkm", nullptr, 0, enModelUpAxisZ, false, 1, true,
+		          "Assets/shader/preProcess/NecromancerSideSurface.fx");
+	m_autoTurretBase.Init("Assets/modelData/boss/DefenderTurret.tkm", nullptr, 0, enModelUpAxisY);
+	m_autoTurretBarrel.Init("Assets/modelData/tank/TankBarrel.tkm");
 	m_trapperBarrelRender.Init("Assets/modelData/tank/TankTrapperBarrel.tkm");
+	for (auto& barrel : m_triTrapperSideBarrels)
+		barrel.Init("Assets/modelData/tank/TankTrapperBarrel.tkm");
+	for (auto& spawner : m_battleshipSpawners)
+		spawner.Init("Assets/modelData/tank/BattleshipSpawner.tkm", nullptr, 0, enModelUpAxisY, false, 1, true,
+		             "Assets/shader/preProcess/NecromancerSideSurface.fx");
+	for (auto& spawner : m_droneSpawners)
+		spawner.Init("Assets/modelData/tank/TankMachineGunBarrel.tkm");
 
 	for (auto& barrel : m_twinEvolutionBarrels)
 	{
@@ -205,6 +252,8 @@ void TankVisual::Init()
 
 	// Smasher
 	m_smasherShellRender.Init("Assets/modelData/tank/TankSmasherShell.tkm");
+	m_landmineLowerShell.Init("Assets/modelData/tank/TankSmasherShell.tkm");
+	m_spikeShellRender.Init("Assets/modelData/tank/TankSpikeShell.tkm");
 }
 
 // SetLevelScale
@@ -214,13 +263,13 @@ void TankVisual::SetLevelScale(float scale)
 }
 
 // CreateBarrelRotation
-Quaternion TankVisual::CreateBarrelRotation(const Vector3& inputDirection)
+Quaternion TankVisual::CreateBarrelRotation(const Vector3& inputDirection, bool allowPitch)
 {
 	Vector3 direction = inputDirection;
+	if (!allowPitch)
+		direction.y = 0.0f;
 
-	direction.y = 0.0f;
-
-	const float directionLengthSquared = direction.x * direction.x + direction.z * direction.z;
+	const float directionLengthSquared = direction.LengthSq();
 
 	if (directionLengthSquared <= 0.0001f)
 	{
@@ -309,6 +358,14 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 	bodyRotation.SetRotationDeg(Vector3::AxisY, yaw * 180.0f / PI + 180.0f);
 
 	m_bodyRender.SetRotation(bodyRotation);
+	if (m_tankClass == PlayerEvolution::Necromancer || m_tankClass == PlayerEvolution::Factory)
+	{
+		const float width = TrapperSettings::NECROMANCER_BODY_SCALE;
+		m_necromancerBody.SetPosition(modelPosition + direction * (15.0f * width * m_levelScale));
+		m_necromancerBody.SetRotation(bodyRotation);
+		m_necromancerBody.SetScale(Vector3(width, 1.7f, width) * m_levelScale);
+		m_necromancerBody.Update();
+	}
 
 	// 共通砲身回転
 	const Quaternion forwardRotation = CreateBarrelRotation(direction);
@@ -426,12 +483,20 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 	}
 
 	// Trapper
-	else if (m_tankClass == PlayerEvolution::Trapper)
+	else if (m_tankClass == PlayerEvolution::Trapper || m_tankClass == PlayerEvolution::MegaTrapper ||
+	         m_tankClass == PlayerEvolution::TriTrapper || m_tankClass == PlayerEvolution::AutoTrapper ||
+	         m_tankClass == PlayerEvolution::Overtrapper || PlayerEvolution::UsesManualDrones(m_tankClass))
 	{
+		if (m_tankClass == PlayerEvolution::Manager)
+		{
+			m_stalkerBodyPosition = modelPosition;
+			m_stalkerBodyRotation = bodyRotation;
+		}
 		UpdateTrapper(modelPosition, direction);
 	}
 
-	else if (m_tankClass == PlayerEvolution::Gunner || m_tankClass == PlayerEvolution::GunnerTrapper)
+	else if (m_tankClass == PlayerEvolution::Gunner || m_tankClass == PlayerEvolution::AutoGunner ||
+	         m_tankClass == PlayerEvolution::GunnerTrapper)
 	{
 		const bool trapper = m_tankClass == PlayerEvolution::GunnerTrapper;
 		const auto barrels = GetCoaxialBarrels();
@@ -446,7 +511,7 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 		{
 			const Vector3 rear = direction * -1.0f;
 			m_trapperBarrelRender.SetRotation(CreateBarrelRotation(rear));
-			m_trapperBarrelRender.SetPosition(modelPosition + rear * (GunnerSettings::REAR_LAUNCHER_OFFSET * m_levelScale));
+			m_trapperBarrelRender.SetPosition(modelPosition + rear * (TrapperSettings::LAUNCHER_OFFSET * m_levelScale));
 			m_trapperBarrelRender.SetScale(Vector3(GunnerSettings::REAR_LAUNCHER_WIDTH, GunnerSettings::REAR_LAUNCHER_WIDTH,
 			    GunnerSettings::REAR_LAUNCHER_LENGTH) * m_levelScale);
 		}
@@ -458,31 +523,69 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 		UpdateMachineGun();
 	}
 
-	else if (m_tankClass == PlayerEvolution::Destroyer)
-	{
-		// 台形砲身ではなく、一定の太さの大型円柱砲身を使う。
-		const float width = m_levelScale * TankStatsFormula::DESTROYER_BARREL_WIDTH;
-		m_barrelRender1.SetScale(Vector3(width, width, m_levelScale));
-	}
 	else if (m_tankClass == PlayerEvolution::Annihilator)
 	{
-		Vector3 barrelPosition = modelPosition - direction * (TankStatsFormula::ANNIHILATOR_BARREL_SETBACK * m_levelScale);
-		barrelPosition.y -= TankStatsFormula::ANNIHILATOR_BARREL_DROP * m_levelScale;
-		m_barrelRender1.SetPosition(barrelPosition);
-		m_barrelRender1.SetScale(Vector3(TankStatsFormula::ANNIHILATOR_BARREL_WIDTH,
-		                               TankStatsFormula::ANNIHILATOR_BARREL_HEIGHT,
-		                               TankStatsFormula::ANNIHILATOR_BARREL_LENGTH) * m_levelScale);
+		if (!m_annihilatorBody.GetModel().IsInited())
+		{
+			m_annihilatorBody.Init("Assets/modelData/tank/TankAnnihilatorBody.tkm");
+			m_annihilatorBarrel.Init("Assets/modelData/tank/TankAnnihilatorBarrel.tkm");
+		}
+		m_annihilatorBody.SetPosition(modelPosition);
+		m_annihilatorBody.SetRotation(bodyRotation);
+		m_annihilatorBody.SetScale(bodyScale);
+		m_annihilatorBody.Update();
+		m_annihilatorBarrel.SetPosition(modelPosition);
+		m_annihilatorBarrel.SetRotation(forwardRotation);
+		m_annihilatorBarrel.SetScale(normalBarrelScale);
+		m_annihilatorBarrel.Update();
+	}
+	else if (m_tankClass == PlayerEvolution::Rocketeer)
+	{
+		if (!m_rocketeerBarrel.GetModel().IsInited())
+			m_rocketeerBarrel.Init("Assets/modelData/tank/TankRocketeerBarrel.tkm");
+		m_rocketeerBarrel.SetPosition(modelPosition);
+		m_rocketeerBarrel.SetRotation(forwardRotation);
+		m_rocketeerBarrel.SetScale(normalBarrelScale);
+		m_rocketeerBarrel.Update();
+	}
+	else if (m_tankClass == PlayerEvolution::Skimmer)
+	{
+		const float outerWidth = TankStatsFormula::SKIMMER_OUTER_WIDTH;
+		const float innerWidth = TankStatsFormula::SKIMMER_INNER_WIDTH;
+		m_barrelRender1.SetScale(Vector3(outerWidth, outerWidth, TankStatsFormula::SKIMMER_OUTER_LENGTH) * m_levelScale);
+		m_barrelRender2.SetScale(Vector3(innerWidth, innerWidth, TankStatsFormula::SKIMMER_INNER_LENGTH) * m_levelScale);
+	}
+	else if (m_tankClass == PlayerEvolution::Destroyer || m_tankClass == PlayerEvolution::Hybrid)
+	{
+		const float width = TankStatsFormula::DESTROYER_BARREL_WIDTH;
+		m_barrelRender1.SetScale(Vector3(width, width, 1.0f) * m_levelScale);
+		if (m_tankClass == PlayerEvolution::Hybrid)
+		{
+			const Vector3 rear = direction * -1.0f;
+			auto& spawner = m_droneSpawners[0];
+			spawner.SetPosition(modelPosition + rear * (TrapperSettings::DRONE_SPAWNER_OFFSET * m_levelScale));
+			spawner.SetRotation(CreateBarrelRotation(rear));
+			const float width = TrapperSettings::DRONE_SPAWNER_WIDTH;
+			spawner.SetScale(Vector3(width, width, TrapperSettings::DRONE_SPAWNER_LENGTH) * m_levelScale);
+			spawner.Update();
+		}
 	}
 
 	// Flank Guard
+	else if (PlayerEvolution::UsesRearPropulsion(m_tankClass))
+	{
+		UpdateRearPropulsion(direction);
+	}
 	else if (m_tankClass == PlayerEvolution::FlankGuard)
 	{
 		UpdateFlankGuard(direction);
 	}
 
 	// Smasher
-	else if (m_tankClass == PlayerEvolution::Smasher)
+	else if (PlayerEvolution::IsSmasherFamily(m_tankClass))
 	{
+		m_stalkerBodyPosition = modelPosition;
+		m_stalkerBodyRotation = bodyRotation;
 		UpdateSmasher(modelPosition);
 	}
 
@@ -509,20 +612,38 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 
 	m_trapperBarrelRender.Update();
 
-	m_smasherShellRender.Update();
 }
 
 // Render
 void TankVisual::Render(RenderContext& rc, float opacity)
 {
-	if (m_tankClass == PlayerEvolution::Stalker && opacity < 1.0f)
+	if (PlayerEvolution::CanCloak(m_tankClass) && opacity < 1.0f)
 	{
 		if (opacity > 0.0f)
 			RenderStalkerFade(opacity);
 		return;
 	}
 	// 本体
-	m_bodyRender.Draw(rc);
+	if (m_tankClass == PlayerEvolution::Annihilator)
+	{
+		m_annihilatorBody.Draw(rc);
+		m_annihilatorBarrel.Draw(rc);
+		return;
+	}
+	if (m_tankClass == PlayerEvolution::Necromancer || m_tankClass == PlayerEvolution::Factory)
+		m_necromancerBody.Draw(rc);
+	else
+		m_bodyRender.Draw(rc);
+	if (const int count = PlayerEvolution::GetPeripheralTurretCount(m_tankClass))
+	{
+		auto barrels = GetBarrels();
+		for (int i = 0; i < count; ++i)
+		{
+			barrels[i]->Draw(rc);
+			m_peripheralTurretBases[i].Draw(rc);
+		}
+		return;
+	}
 	if (TwinEvolution::Find(m_tankClass) != nullptr)
 	{
 		RenderTwinEvolution(rc);
@@ -603,7 +724,7 @@ void TankVisual::Render(RenderContext& rc, float opacity)
 	}
 
 	// Hunter
-	if (m_tankClass == PlayerEvolution::Hunter)
+	if (m_tankClass == PlayerEvolution::Hunter || m_tankClass == PlayerEvolution::Skimmer)
 	{
 		RenderHunter(rc);
 
@@ -611,9 +732,13 @@ void TankVisual::Render(RenderContext& rc, float opacity)
 	}
 
 	// Trapper
-	if (m_tankClass == PlayerEvolution::Trapper)
+	if (m_tankClass == PlayerEvolution::Trapper || m_tankClass == PlayerEvolution::MegaTrapper ||
+	         m_tankClass == PlayerEvolution::TriTrapper || m_tankClass == PlayerEvolution::AutoTrapper ||
+	         m_tankClass == PlayerEvolution::Overtrapper || PlayerEvolution::UsesManualDrones(m_tankClass))
 	{
 		RenderTrapper(rc);
+		if (m_tankClass == PlayerEvolution::AutoTrapper)
+			RenderAutoTurret(rc);
 
 		return;
 	}
@@ -626,11 +751,13 @@ void TankVisual::Render(RenderContext& rc, float opacity)
 		return;
 	}
 
-	if (m_tankClass == PlayerEvolution::Gunner)
+	if (m_tankClass == PlayerEvolution::Gunner || m_tankClass == PlayerEvolution::AutoGunner)
 	{
 		const auto barrels = GetCoaxialBarrels();
 		for (int i = 0; i < GunnerSettings::BARREL_COUNT; ++i)
 			barrels[i]->Draw(rc);
+		if (m_tankClass == PlayerEvolution::AutoGunner)
+			RenderAutoTurret(rc);
 		return;
 	}
 
@@ -642,24 +769,41 @@ void TankVisual::Render(RenderContext& rc, float opacity)
 		return;
 	}
 
-	if (m_tankClass == PlayerEvolution::Destroyer || m_tankClass == PlayerEvolution::Annihilator)
+	if (m_tankClass == PlayerEvolution::Rocketeer)
+	{
+		m_rocketeerBarrel.Draw(rc);
+		return;
+	}
+
+	if (m_tankClass == PlayerEvolution::Destroyer || m_tankClass == PlayerEvolution::Hybrid)
 	{
 		m_barrelRender1.Draw(rc);
+		if (m_tankClass == PlayerEvolution::Hybrid)
+			m_droneSpawners[0].Draw(rc);
 		return;
 	}
 
 	// Flank Guard
-	if (m_tankClass == PlayerEvolution::FlankGuard)
+	if (PlayerEvolution::UsesRearPropulsion(m_tankClass) || m_tankClass == PlayerEvolution::FlankGuard)
 	{
 		RenderFlankGuard(rc);
+		if (PlayerEvolution::UsesRearPropulsion(m_tankClass))
+			m_barrelRender3.Draw(rc);
+		if (m_tankClass == PlayerEvolution::Booster || m_tankClass == PlayerEvolution::Fighter)
+		{
+			m_barrelRender4.Draw(rc);
+			m_barrelRender5.Draw(rc);
+		}
 
 		return;
 	}
 
 	// Smasher
-	if (m_tankClass == PlayerEvolution::Smasher)
+	if (PlayerEvolution::IsSmasherFamily(m_tankClass))
 	{
 		RenderSmasher(rc);
+		if (m_tankClass == PlayerEvolution::AutoSmasher)
+			RenderAutoTurret(rc);
 
 		return;
 	}

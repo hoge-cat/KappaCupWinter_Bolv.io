@@ -13,6 +13,12 @@ namespace
 	constexpr int SE_SELECT = 7;
 	constexpr int SE_SHOOT = 8;
 	constexpr int SE_UPGRADE = 9;
+	constexpr int SE_BOSS_WARNING = 12;
+	constexpr int SE_BOSS_ARRIVAL = 13;
+	constexpr int SE_BOSS_BREAK = 14;
+	constexpr int SE_CLEAR_RESULT = 15;
+	constexpr int SE_BOSS_TURRET_BURST = 16;
+	constexpr int SE_BOSS_FINAL_BLAST = 17;
 
 	constexpr float BGM_VOLUME = 0.30f;
 	constexpr float SHOOT_SE_VOLUME = 0.40f;
@@ -37,7 +43,6 @@ bool AudioManager::Start()
 	g_soundEngine->ResistWaveFileBank(SE_SHOOT, "Assets/sound/se_shoot.wav");
 	g_soundEngine->ResistWaveFileBank(SE_UPGRADE, "Assets/sound/se_upgrade.wav");
 
-	m_shootCooldown = 0.0f;
 	// BGMはロード完了後にGame側から再生する。
 	return true;
 }
@@ -58,14 +63,6 @@ void AudioManager::Update()
 		}
 	}
 
-	if (m_shootCooldown > 0.0f)
-	{
-		m_shootCooldown -= g_gameTime->GetFrameDeltaTime();
-		if (m_shootCooldown < 0.0f)
-		{
-			m_shootCooldown = 0.0f;
-		}
-	}
 }
 
 void AudioManager::PlayGameBGM()
@@ -125,12 +122,6 @@ void AudioManager::PlaySE(int bankId)
 
 void AudioManager::PlayShootSE()
 {
-	if (m_shootCooldown > 0.0f)
-	{
-		return;
-	}
-
-	m_shootCooldown = SHOOT_SE_INTERVAL;
 	PlaySE(SE_SHOOT);
 }
 
@@ -174,6 +165,52 @@ void AudioManager::PlaySelectSE()
 	// Selection can be confirmed before a scene AudioManager exists.
 	g_soundEngine->ResistWaveFileBank(SE_SELECT, "Assets/sound/se_select.wav");
 	PlaySE(SE_SELECT);
+}
+
+bool AudioManager::PlayOptionalSE(int bankId, const char* path)
+{
+	const DWORD attributes = GetFileAttributesA(path);
+	if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_DIRECTORY))
+		return false;
+
+	g_soundEngine->ResistWaveFileBank(bankId, path);
+	if (!g_soundEngine->GetWaveFileBank().FindWaveFile(bankId))
+		return false;
+
+	PlaySE(bankId);
+	return true;
+}
+
+void AudioManager::PlayBossWarningSE()
+{
+	if (!PlayOptionalSE(SE_BOSS_WARNING, "Assets/sound/se_boss_warning.wav"))
+		PlaySelectSE();
+}
+
+void AudioManager::PlayBossArrivalSE()
+{
+	PlayOptionalSE(SE_BOSS_ARRIVAL, "Assets/sound/se_boss_arrival.wav");
+}
+
+void AudioManager::PlayBossBreakSE()
+{
+	PlayOptionalSE(SE_BOSS_BREAK, "Assets/sound/se_boss_break.wav");
+}
+
+void AudioManager::PlayBossTurretBurstSE()
+{
+	PlayOptionalSE(SE_BOSS_TURRET_BURST, "Assets/sound/se_boss_turret_burst.wav");
+}
+
+void AudioManager::PlayBossFinalBlastSE()
+{
+	if (!PlayOptionalSE(SE_BOSS_FINAL_BLAST, "Assets/sound/se_boss_final_blast.wav"))
+		PlaySE(SE_DESTROY);
+}
+
+void AudioManager::PlayClearResultSE()
+{
+	PlayOptionalSE(SE_CLEAR_RESULT, "Assets/sound/se_clear_result.wav");
 }
 
 void AudioManager::PlayUpgradeSE()

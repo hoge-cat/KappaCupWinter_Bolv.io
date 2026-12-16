@@ -307,6 +307,8 @@
     <ClCompile Include="TankWeaponQuadTank.cpp" />
     <ClCompile Include="TankWeaponSniper.cpp" />
     <ClCompile Include="TankWeaponSprayer.cpp" />
+    <ClCompile Include="TankWeaponAutoTurret.cpp" />
+    <ClCompile Include="TankVisualAutoTurret.cpp" />
     <ClCompile Include="TankWeaponTrapper.cpp" />
     <ClCompile Include="TankWeaponTripleShot.cpp" />
     <ClCompile Include="TankWeaponTwin.cpp" />
@@ -319,6 +321,7 @@
   <ItemGroup>
     <ClInclude Include="AudioManager.h" />
     <ClInclude Include="Background.h" />
+    <ClInclude Include="ArenaSky.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletImpact.h" />
     <ClInclude Include="BulletRenderer.h" />
@@ -371,6 +374,8 @@
     <ClInclude Include="RangerSettings.h" />
     <ClInclude Include="HunterEvolution.h" />
     <ClInclude Include="GunnerSettings.h" />
+    <ClInclude Include="TrapperSettings.h" />
+    <ClInclude Include="ArenaBounds.h" />
     <ClInclude Include="TankVisual.h" />
     <ClInclude Include="TankWeapon.h" />
     <ClInclude Include="TitleUI.h" />
@@ -383,6 +388,23 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\docs\AssetAudit.json" />
+    <None Include="Assets\sprite\evolution\Auto3.dds" />
+    <None Include="Assets\sprite\evolution\Auto5.dds" />
+    <None Include="Assets\sprite\evolution\AutoSmasher.dds" />
+    <None Include="Assets\sprite\evolution\Booster.dds" />
+    <None Include="Assets\sprite\evolution\Fighter.dds" />
+    <None Include="Assets\sprite\evolution\Hybrid.dds" />
+    <None Include="Assets\sprite\evolution\Landmine.dds" />
+    <None Include="Assets\sprite\evolution\Rocketeer.dds" />
+    <None Include="Assets\sprite\evolution\Skimmer.dds" />
+    <None Include="Assets\sprite\evolution\Spike.dds" />
+    <None Include="Assets\sprite\evolution\TriAngle.dds" />
+    <None Include="Assets\modelData\tank\RocketeerNozzle.tkm" />
+    <None Include="Assets\modelData\tank\SkimmerShellBarrel.tkm" />
+    <None Include="Assets\modelData\tank\TankRocketeerBarrel.tkm" />
+    <None Include="Assets\modelData\tank\TankSpikeShell.tkm" />
+    <None Include="..\tools\GenerateEvolutionPreviews.mjs" />
+    <None Include="..\tools\GenerateTrapperModel.mjs" />
     <None Include="..\docs\CodingStyle.md" />
     <None Include="..\docs\ProjectCleanup.md" />
     <None Include="..\tools\AuditAssets.mjs" />
@@ -466,6 +488,10 @@
     <None Include="Assets\modelData\tank\TankBody_Albedo.DDS" />
     <None Include="Assets\modelData\tank\TankBody.max" />
     <None Include="Assets\modelData\tank\TankBody.tkm" />
+    <None Include="Assets\modelData\tank\TankAnnihilatorBody.tkm" />
+    <None Include="Assets\modelData\tank\TankAnnihilatorBarrel.tkm" />
+    <None Include="Assets\modelData\shape\NecromancerSpawner.tkm" />
+    <None Include="Assets\modelData\tank\BattleshipSpawner.tkm" />
     <None Include="Assets\modelData\tank\TankMachineGunBarrel.max" />
     <None Include="Assets\modelData\tank\TankMachineGunBarrel.tkm" />
     <None Include="Assets\modelData\tank\TankSmasherShell_Albedo.DDS" />
@@ -478,6 +504,9 @@
     <None Include="Assets\modelData\tank\Trap.max" />
     <None Include="Assets\modelData\tank\Trap.tkm" />
     <None Include="Assets\shader\ArenaSurface.fx" />
+    <None Include="Assets\shader\preProcess\DroneSurface.fx" />
+    <None Include="Assets\shader\preProcess\SquareDroneSurface.fx" />
+    <None Include="Assets\shader\preProcess\NecromancerSideSurface.fx" />
     <None Include="Assets\shader\debugWireFrame.fx" />
     <None Include="Assets\shader\DeferredLighting_cav_register.h" />
     <None Include="Assets\shader\DeferredLighting_srv_uav_register.h" />
@@ -547,6 +576,17 @@
     <None Include="Assets\sprite\evolution\OctoTank.dds" />
     <None Include="Assets\sprite\evolution\Destroyer.dds" />
     <None Include="Assets\sprite\evolution\Annihilator.dds" />
+    <None Include="Assets\sprite\evolution\MegaTrapper.dds" />
+    <None Include="Assets\sprite\evolution\TriTrapper.dds" />
+    <None Include="Assets\sprite\evolution\AutoTrapper.dds" />
+    <None Include="Assets\sprite\evolution\Overtrapper.dds" />
+    <None Include="Assets\sprite\evolution\AutoGunner.dds" />
+    <None Include="Assets\sprite\evolution\Overseer.dds" />
+    <None Include="Assets\sprite\evolution\Overlord.dds" />
+    <None Include="Assets\sprite\evolution\Manager.dds" />
+    <None Include="Assets\sprite\evolution\Necromancer.dds" />
+    <None Include="Assets\sprite\evolution\Battleship.dds" />
+    <None Include="Assets\sprite\evolution\Factory.dds" />
     <None Include="Assets\sprite\evolution\FlankGuard.dds" />
     <None Include="Assets\sprite\evolution\Hunter.dds" />
     <None Include="Assets\sprite\evolution\MachineGun.dds" />

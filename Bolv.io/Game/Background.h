@@ -1,6 +1,7 @@
 #pragma once
 
 #include "StageWall.h"
+#include "ArenaSky.h"
 
 /// <summary>
 /// ステージの地面と外周の壁を管理する。
@@ -26,6 +27,7 @@ private:
 	/// </summary>
 	void CreateWalls();
 
+	ArenaSky m_sky;
 	ModelRender m_modelRender;
 	PhysicsStaticObject m_phyStaticObject;
 

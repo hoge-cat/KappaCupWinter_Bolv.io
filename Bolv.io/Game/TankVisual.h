@@ -23,6 +23,9 @@ public:
 	/// 毎フレームの処理を更新する。
 	/// </summary>
 	void Update(const Vector3& position, const Vector3& aimDirection);
+	void UpdatePeripheralTurrets(const Vector3& position, const Vector3& forward,
+	                 const std::array<Vector3, 5>* directions = nullptr);
+	void UpdateAutoTurret(const Vector3& position, const Vector3& direction);
 
 	/// <summary>
 	/// 画面へ描画する。
@@ -52,7 +55,7 @@ private:
 	/// <summary>
 	/// 照準方向から砲身の回転を作る。
 	/// </summary>
-	Quaternion CreateBarrelRotation(const Vector3& direction);
+	Quaternion CreateBarrelRotation(const Vector3& direction, bool allowPitch = false);
 
 	/// <summary>
 	/// 基本戦車の砲身の位置と回転を更新する。
@@ -166,6 +169,7 @@ private:
 	/// Flank Guardの砲身の位置と回転を更新する。
 	/// </summary>
 	void UpdateFlankGuard(const Vector3& direction);
+	void UpdateRearPropulsion(const Vector3& direction);
 
 	/// <summary>
 	/// Flank Guardを描画する。
@@ -250,7 +254,7 @@ private:
 	/// <summary>
 	/// 反動を管理する砲身の一覧を取得する。
 	/// </summary>
-	std::array<RecoilBarrelRender*, 18> GetBarrels();
+	std::array<RecoilBarrelRender*, 22> GetBarrels();
 	std::array<RecoilBarrelRender*, 5> GetCoaxialBarrels();
 	/// <summary>Twin系最終進化の砲身配置を更新する。</summary>
 	void UpdateTwinEvolution(const Vector3& position, const Vector3& direction);
@@ -264,11 +268,16 @@ private:
 
 	// Body
 	ModelRender m_bodyRender;
+	ModelRender m_annihilatorBody;
+	RecoilBarrelRender m_annihilatorBarrel;
+	RecoilBarrelRender m_rocketeerBarrel;
 	Model m_stalkerFadeBody;
 	Model m_stalkerFadeBarrel;
 	Vector4 m_stalkerFadeParameters = Vector4(1, 0, 0, 0);
 	Vector3 m_stalkerBodyPosition = Vector3::Zero;
 	Quaternion m_stalkerBodyRotation = Quaternion::Identity;
+	Vector3 m_managerSpawnerPosition = Vector3::Zero;
+	Vector3 m_managerSpawnerScale = Vector3::One;
 	Quaternion m_stalkerBarrelRotation = Quaternion::Identity;
 
 	// 通常砲身
@@ -287,11 +296,25 @@ private:
 
 	// Trapper
 	RecoilBarrelRender m_trapperBarrelRender;
+	RecoilBarrelRender m_triTrapperSideBarrels[2];
+	ModelRender m_necromancerBody;
+	ModelRender m_necromancerSides[2];
+	ModelRender m_droneSpawners[4];
+	ModelRender m_battleshipSpawners[4];
+	void RenderAutoTurret(RenderContext& rc);
+	std::array<ModelRender, 5> m_peripheralTurretBases;
+	ModelRender m_autoTurretBase;
+	ModelRender m_autoTurretBarrel;
 
 	// Smasher
 	ModelRender m_smasherShellRender;
+	ModelRender m_spikeShellRender;
+	ModelRender m_landmineLowerShell;
+	std::array<Model, 2> m_landmineFadeShells;
+	std::array<Quaternion, 2> m_landmineShellRotations;
 
 	float m_smasherRotationDeg = 0.0f;
+	float m_landmineLowerRotationDeg = 30.0f;
 
 	// Level Scale
 	float m_levelScale = 1.0f;

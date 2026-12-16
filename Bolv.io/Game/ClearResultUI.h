@@ -1,5 +1,9 @@
 #pragma once
 #include <array>
+#include <deque>
+#include <memory>
+#include "ArenaSky.h"
+#include "TankVisual.h"
 
 /// <summary>
 /// ゲームクリア時の結果と選択肢を表示する。
@@ -17,11 +21,7 @@ public:
 	/// <summary>
 	/// 結果画面に表示する情報を設定する。
 	/// </summary>
-	void SetResult(int score, int level)
-	{
-		m_score = score;
-		m_level = level;
-	}
+	void SetResult(int score, int level, float playSeconds, const std::vector<PlayerEvolution::TankClass>& history);
 
 	/// <summary>
 	/// 初期化する。
@@ -53,15 +53,33 @@ private:
 	/// 選択項目の移動を処理する。
 	/// </summary>
 	void UpdateNavigation(bool up, bool down, bool active, float deltaTime);
-	SpriteRender m_background;
+	void UpdateShowcase();
+	ArenaSky m_sky;
+	std::vector<PlayerEvolution::TankClass> m_history;
+	std::vector<std::unique_ptr<TankVisual>> m_showcaseTanks;
+	std::deque<FontRender> m_showcaseNames;
+	std::deque<std::array<SpriteRender, 2>> m_showcaseArrows;
 	SpriteRender m_panel;
+	SpriteRender m_accent;
+	SpriteRender m_header;
+	SpriteRender m_divider;
+	std::array<SpriteRender, 2> m_statAccents;
+	std::array<SpriteRender, 2> m_statPanels;
 	std::array<SpriteRender, 2> m_borders;
 	std::array<SpriteRender, 2> m_fills;
 	std::array<FontRender, 2> m_labels;
 	FontRender m_heading;
-	FontRender m_summary;
+	FontRender m_time;
+	FontRender m_bonus;
+	FontRender m_battleScore;
+	std::array<FontRender, 2> m_statLabels;
+	std::array<FontRender, 2> m_statValues;
 	FontRender m_hint;
+	float m_revealTime = 0.0f;
+	int m_displayedScore = -1;
 	int m_score = 0;
+	int m_playSeconds = 0;
+	int m_timeBonus = 0;
 	int m_level = 1;
 	int m_selected = 0;
 	Action m_action = Action::None;

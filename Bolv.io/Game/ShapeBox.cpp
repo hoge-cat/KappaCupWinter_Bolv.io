@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "ShapeBox.h"
+#include "Bullet.h"
 #include "BulletImpact.h"
 #include "Player.h"
 
@@ -407,12 +408,26 @@ bool ShapeBox::IsHit(const Vector3& start, const Vector3& end, float bulletRadiu
 }
 
 // ダメージ
-void ShapeBox::TakeDamage(float damage, bool rewardPlayer)
+bool ShapeBox::TryConvertToDrone()
+{
+	if (!IsAlive() || m_type != Type::Square || !Bullet::TryConvertSquare(*this))
+		return false;
+
+	m_hp = 0.0f;
+	m_pushVelocity = Vector3::Zero;
+	m_respawnTimer = 5.0f;
+	return true;
+}
+
+void ShapeBox::TakeDamage(float damage, bool rewardPlayer, bool allowConversion)
 {
 	if (m_hp <= 0 || damage <= 0)
 	{
 		return;
 	}
+
+	if (allowConversion && m_hp - damage < 0.0001f && TryConvertToDrone())
+		return;
 
 	m_hp -= damage;
 	if (m_hp < 0.0001f)

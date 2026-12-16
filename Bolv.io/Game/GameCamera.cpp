@@ -68,8 +68,8 @@ void GameCamera::Update()
 
 	const bool predator = m_player->GetEvolution().GetCurrentClass() == PlayerEvolution::Predator;
 	const bool scoped = predator && GetForegroundWindow() == g_hWnd &&
-	    ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0 ||
-	     ControllerInput::LeftTriggerHeld());
+	    (ControllerInput::IsCurrent() ? ControllerInput::Held(XINPUT_GAMEPAD_RIGHT_SHOULDER)
+	                                  : (GetAsyncKeyState('Q') & 0x8000) != 0);
 	Vector3 desiredScope = Vector3::Zero;
 	if (scoped)
 	{
@@ -125,7 +125,8 @@ void GameCamera::UpdateLevelDistance()
 		classDistanceScale = ASSASSIN_CAMERA_DISTANCE_MULTIPLIER;
 	}
 
-	else if (tankClass == PlayerEvolution::Hunter || tankClass == PlayerEvolution::Predator ||
+	else if (tankClass == PlayerEvolution::Hunter || tankClass == PlayerEvolution::Skimmer ||
+	         tankClass == PlayerEvolution::Rocketeer || tankClass == PlayerEvolution::Predator ||
 	         tankClass == PlayerEvolution::Streamliner)
 	{
 		classDistanceScale = HUNTER_CAMERA_DISTANCE_MULTIPLIER;

@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "TankWeapon.h"
+#include "TrapperSettings.h"
 #include "ControllerInput.h"
 #include "TwinEvolution.h"
 #include "HunterEvolution.h"
@@ -43,12 +44,17 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	if (GetForegroundWindow() != g_hWnd)
 	{
 		m_remainingTime = std::fmax(0.0f, m_remainingTime);
+		m_triAngleHoldTime = 0.0f;
 		m_hunterSecondShotPending = false;
 
 		m_hunterSecondShotRemainingTime = 0.0f;
 
 		return;
 	}
+
+	const bool autoFireKeyHeld = (GetAsyncKeyState('E') & 0x8000) != 0;
+	const bool autoFirePressed = autoFireKeyHeld && !m_autoFireKeyHeld;
+	m_autoFireKeyHeld = autoFireKeyHeld;
 
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
 	m_sprayerPattern.Advance(deltaTime);
@@ -73,8 +79,18 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		return;
 	}
 
+	Player* player = FindGO<Player>("player");
+	const auto tankClass = player ? player->GetEvolution().GetCurrentClass() : PlayerEvolution::Basic;
+	if (tankClass == PlayerEvolution::AutoSmasher || tankClass == PlayerEvolution::AutoTrapper ||
+	    tankClass == PlayerEvolution::AutoGunner)
+		UpdateAutoTurret(*player, playerPosition, aimDirection, deltaTime);
+	else if (tankClass == PlayerEvolution::Overtrapper || tankClass == PlayerEvolution::Hybrid)
+		UpdateDrones(*player, playerPosition, aimDirection, deltaTime);
+
 	// 進化カード・保留ボタンの表示位置と共通の判定を使う。
-	if (!ControllerInput::IsCurrent() && PlayerEvolutionUI::PointerBlocksShooting())
+	const bool evolutionPointer = !ControllerInput::IsCurrent() && PlayerEvolutionUI::PointerBlocksShooting();
+	const int turretCount = PlayerEvolution::GetPeripheralTurretCount(tankClass);
+	if (evolutionPointer && turretCount == 0)
 	{
 		m_remainingTime = std::fmax(0.0f, m_remainingTime);
 		m_hunterSecondShotPending = false;
@@ -84,10 +100,88 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		return;
 	}
 
-	// 左クリック
-	const bool fireHeld = ControllerInput::IsCurrent()
+	const bool controller = ControllerInput::IsCurrent();
+	const bool cursorMode = !controller && (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
+	if (autoFirePressed && !controller && !cursorMode)
+		m_autoFire = !m_autoFire;
+	const bool fireHeld = controller
 	    ? ControllerInput::FireHeld() && !PlayerEvolutionUI::ControllerHasFocus() && !ControllerInput::Pressed(XINPUT_GAMEPAD_Y)
-	    : !PlayerUpgradeUI::PointerBlocksShooting() && (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+	    : !cursorMode && !PlayerUpgradeUI::PointerBlocksShooting() &&
+	          (m_autoFire || (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0);
+
+	if (turretCount > 0)
+	{
+		const bool rearAim = tankClass == PlayerEvolution::Auto5 && !controller && !cursorMode &&
+		                     !evolutionPointer && !PlayerUpgradeUI::PointerBlocksShooting() &&
+		                     (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0;
+		UpdatePeripheralTurrets(*player, playerPosition, rearAim ? aimDirection * -1.0f : aimDirection,
+		                        deltaTime, (fireHeld && !evolutionPointer) || rearAim, turretCount);
+		return;
+	}
+
+	if (PlayerEvolution::UsesManualDrones(tankClass))
+	{
+		const bool repel = controller
+		    ? ControllerInput::LeftTriggerHeld() && !PlayerEvolutionUI::ControllerHasFocus()
+		    : !cursorMode && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
+		UpdateDrones(*player, playerPosition, aimDirection, deltaTime, fireHeld, repel);
+		return;
+	}
+
+	if (PlayerEvolution::UsesRearPropulsion(tankClass))
+	{
+		constexpr float rearHoldDelay = 0.12f;
+		constexpr float rearBulletSize = 0.85f;
+		if (m_triAngleRearReload > 0.0f)
+			m_triAngleRearReload -= deltaTime;
+		if (m_fighterSideReload > 0.0f)
+			m_fighterSideReload -= deltaTime;
+
+		if (!fireHeld || aimDirection.x * aimDirection.x + aimDirection.z * aimDirection.z <= 0.0001f)
+		{
+			m_triAngleHoldTime = 0.0f;
+			m_remainingTime = std::fmax(0.0f, m_remainingTime);
+			m_triAngleRearReload = std::fmax(0.0f, m_triAngleRearReload);
+			m_fighterSideReload = std::fmax(0.0f, m_fighterSideReload);
+			return;
+		}
+
+		const float interval = player->GetStats().GetReloadInterval();
+		if (m_remainingTime <= 0.0f)
+		{
+			Fire(playerPosition, aimDirection, 0.0f, 0.0f, 1.0f, TankStatsFormula::TRI_ANGLE_FRONT_LENGTH, 1.0f, 0.25f);
+			m_remainingTime = m_remainingTime > -interval ? interval + m_remainingTime : interval;
+		}
+
+		m_triAngleHoldTime = std::fmin(rearHoldDelay, m_triAngleHoldTime + deltaTime);
+		if (m_triAngleHoldTime < rearHoldDelay)
+		{
+			m_triAngleRearReload = std::fmax(0.0f, m_triAngleRearReload);
+			m_fighterSideReload = std::fmax(0.0f, m_fighterSideReload);
+			return;
+		}
+		if (m_triAngleRearReload <= 0.0f)
+		{
+			for (const float side : {-1.0f, 1.0f})
+			{
+				Fire(playerPosition, aimDirection, 0.0f, side * TankStatsFormula::TRI_ANGLE_REAR_ANGLE,
+				     rearBulletSize, TankStatsFormula::TRI_ANGLE_REAR_LENGTH, 0.20f, 2.4f);
+				if (tankClass == PlayerEvolution::Booster)
+					Fire(playerPosition, aimDirection, 0.0f, side * TankStatsFormula::BOOSTER_OUTER_REAR_ANGLE,
+					     rearBulletSize, TankStatsFormula::BOOSTER_OUTER_REAR_LENGTH, 0.20f, 1.8f);
+			}
+			m_triAngleRearReload = m_triAngleRearReload > -interval ? interval + m_triAngleRearReload : interval;
+		}
+		if (tankClass == PlayerEvolution::Fighter && m_fighterSideReload <= 0.0f)
+		{
+			const float sideInterval = interval * (100.0f / 66.0f);
+			for (const float side : {-1.0f, 1.0f})
+				Fire(playerPosition, aimDirection, 0.0f, side * TankStatsFormula::FIGHTER_SIDE_ANGLE,
+				     0.95f, TankStatsFormula::FIGHTER_SIDE_LENGTH, 0.80f, 0.25f);
+			m_fighterSideReload = m_fighterSideReload > -sideInterval ? sideInterval + m_fighterSideReload : sideInterval;
+		}
+		return;
+	}
 
 	// Hunter 2発目
 	// 小さい弾のあと、
@@ -134,16 +228,6 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		return;
 	}
 
-	// Player取得
-	Player* player = FindGO<Player>("player");
-
-	PlayerEvolution::TankClass tankClass = PlayerEvolution::Basic;
-
-	if (player != nullptr)
-	{
-		tankClass = player->GetEvolution().GetCurrentClass();
-	}
-
 	// Sprayerは大小の砲身に独立した発射間隔を持つ。
 	if (tankClass == PlayerEvolution::Sprayer)
 	{
@@ -183,7 +267,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	m_hunterEvolutionStep = 0;
 
 	// Smasher
-	if (tankClass == PlayerEvolution::Smasher)
+	if (PlayerEvolution::IsSmasherFamily(tankClass))
 	{
 		m_remainingTime = std::fmax(0.0f, m_remainingTime);
 		m_twinFireLeft = true;
@@ -191,7 +275,8 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		return;
 	}
 
-	if (tankClass == PlayerEvolution::Gunner || tankClass == PlayerEvolution::GunnerTrapper)
+	if (tankClass == PlayerEvolution::Gunner || tankClass == PlayerEvolution::AutoGunner ||
+	    tankClass == PlayerEvolution::GunnerTrapper)
 	{
 		const bool trapper = tankClass == PlayerEvolution::GunnerTrapper;
 		const int count = trapper ? GunnerSettings::TRAPPER_BARREL_COUNT : GunnerSettings::BARREL_COUNT;
@@ -256,7 +341,9 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	}
 
 	// Trapper
-	else if (tankClass == PlayerEvolution::Trapper)
+	else if (tankClass == PlayerEvolution::Trapper || tankClass == PlayerEvolution::MegaTrapper ||
+	         tankClass == PlayerEvolution::TriTrapper || tankClass == PlayerEvolution::AutoTrapper ||
+	         tankClass == PlayerEvolution::Overtrapper)
 	{
 		FireTrapper(playerPosition, aimDirection);
 	}
@@ -268,7 +355,16 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	}
 
 	// Destroyerは大型弾を正面へ1発だけ発射する。
-	else if (tankClass == PlayerEvolution::Destroyer)
+	else if (tankClass == PlayerEvolution::Skimmer)
+	{
+		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::SKIMMER_BULLET_SCALE,
+		     TankStatsFormula::SKIMMER_INNER_LENGTH);
+	}
+	else if (tankClass == PlayerEvolution::Rocketeer)
+	{
+		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::ROCKETEER_BULLET_SCALE);
+	}
+	else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid)
 	{
 		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::DESTROYER_BULLET_SIZE);
 	}
@@ -321,7 +417,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		{
 			reloadInterval /= GunnerSettings::TRAPPER_BARREL_COUNT;
 		}
-		else if (tankClass == PlayerEvolution::Gunner)
+		else if (tankClass == PlayerEvolution::Gunner || tankClass == PlayerEvolution::AutoGunner)
 		{
 			// 各砲身がBasicと同じ周期で、4本をずらして撃つ。
 			reloadInterval /= GunnerSettings::BARREL_COUNT;
@@ -332,7 +428,13 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 			    TankStatsFormula::GetMachineGunReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
 		}
 
-		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Annihilator)
+		else if (tankClass == PlayerEvolution::Skimmer || tankClass == PlayerEvolution::Rocketeer)
+		{
+			reloadInterval = TankStatsFormula::GetDestroyerReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload))
+			                 * (25.0f / 26.0f);
+		}
+		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid ||
+		         tankClass == PlayerEvolution::Annihilator)
 		{
 			reloadInterval =
 			    TankStatsFormula::GetDestroyerReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
@@ -375,11 +477,15 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		// Trapper
 		// Reload Lv0～7
 		// 23,21,19,18,16,15,14,12 tick
-		else if (tankClass == PlayerEvolution::Trapper)
+		else if (tankClass == PlayerEvolution::Trapper || tankClass == PlayerEvolution::MegaTrapper ||
+		         tankClass == PlayerEvolution::TriTrapper || tankClass == PlayerEvolution::AutoTrapper ||
+		         tankClass == PlayerEvolution::Overtrapper)
 		{
 			int reloadLevel = player->GetStats().GetLevel(PlayerStats::Reload);
 
-			reloadInterval = GetTrapperReloadInterval(reloadLevel);
+			reloadInterval = GetTrapperReloadInterval(reloadLevel, tankClass == PlayerEvolution::MegaTrapper);
+			if (tankClass == PlayerEvolution::TriTrapper)
+				reloadInterval /= TrapperSettings::TRI_LAUNCHER_COUNT;
 		}
 
 		// 通常のフレーム超過は引き継ぐ。1周期以上遅れた場合は借りを残さず、
@@ -395,7 +501,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 // Fire
 void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection, float sideOffset,
                       float angleOffsetDeg, float bulletSizeMultiplier, float muzzleDistanceMultiplier,
-                      float shotDamageMultiplier)
+                      float shotDamageMultiplier, float shotRecoilMultiplier)
 {
 	// 基準射撃方向
 	Vector3 direction = aimDirection;
@@ -486,13 +592,28 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 			// 前方弾はガンナーと同じ威力で、弾速・貫通はBasicと同じ。
 			damageMultiplier = GunnerSettings::BULLET_DAMAGE_MULTIPLIER;
 		}
-		else if (tankClass == PlayerEvolution::Gunner)
+		else if (tankClass == PlayerEvolution::Gunner || tankClass == PlayerEvolution::AutoGunner)
 		{
-			damageMultiplier = GunnerSettings::BULLET_DAMAGE_MULTIPLIER;
+			damageMultiplier = tankClass == PlayerEvolution::AutoGunner ? GunnerSettings::AUTO_GUNNER_MAIN_DAMAGE_MULTIPLIER
+			                                                           : GunnerSettings::BULLET_DAMAGE_MULTIPLIER;
 			penetrationMultiplier = GunnerSettings::BULLET_PENETRATION_MULTIPLIER;
 			speed *= GunnerSettings::BULLET_SPEED_MULTIPLIER;
 		}
-		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Annihilator)
+		else if (tankClass == PlayerEvolution::Skimmer)
+		{
+			// 現行Destroyerの主砲威力の半分。
+			damageMultiplier = 1.5f;
+			penetrationMultiplier = 2.0f;
+			speed *= 0.7f;
+		}
+		else if (tankClass == PlayerEvolution::Rocketeer)
+		{
+			damageMultiplier = 2.5f;
+			penetrationMultiplier = 2.2f;
+			speed *= 0.62f;
+		}
+		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid ||
+		         tankClass == PlayerEvolution::Annihilator)
 		{
 			// Basic基準で威力3倍、弾の耐久2倍。
 			damageMultiplier = 3.0f;
@@ -524,7 +645,7 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 		// Level Scale
 		const int currentLevel = player->GetProgress().GetLevel();
 
-		levelScale = std::pow(1.01f, static_cast<float>(currentLevel - 1));
+		levelScale = TankStatsFormula::GetLevelScale(currentLevel);
 
 		// Sniper
 		if (tankClass == PlayerEvolution::Sniper)
@@ -570,13 +691,19 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 	// 砲口まで前へ移動
 	float muzzleDistance = 56.0f;
 
-	if (tankClass == PlayerEvolution::Gunner || tankClass == PlayerEvolution::GunnerTrapper ||
-	    tankClass == PlayerEvolution::FlankGuard ||
+	if (tankClass == PlayerEvolution::Gunner || tankClass == PlayerEvolution::AutoGunner ||
+	    tankClass == PlayerEvolution::GunnerTrapper ||
+	    tankClass == PlayerEvolution::FlankGuard || tankClass == PlayerEvolution::Skimmer ||
+	    PlayerEvolution::UsesRearPropulsion(tankClass) ||
 	    TwinEvolution::Find(tankClass) != nullptr ||
 	    HunterEvolution::Find(tankClass) != nullptr)
 	{
 		// 円柱砲身の先端に弾の半径を加える。
 		muzzleDistance = 50.0f * muzzleDistanceMultiplier + 6.0f * bulletSizeMultiplier;
+	}
+	else if (tankClass == PlayerEvolution::Rocketeer)
+	{
+		muzzleDistance = TankStatsFormula::ROCKETEER_MUZZLE + 6.0f * bulletSizeMultiplier;
 	}
 	else if (tankClass == PlayerEvolution::Sniper)
 	{
@@ -595,15 +722,11 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 		muzzleDistance = 50.0f * SprayerShotPattern::MACHINE_GUN_BARREL_LENGTH + 6.0f;
 	}
 
-	else if (tankClass == PlayerEvolution::Destroyer)
+	else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid ||
+		         tankClass == PlayerEvolution::Annihilator)
 	{
-		// 既存の円柱砲身の先端50に、大型弾の半径を加える。
-		muzzleDistance = 50.0f + 6.0f * TankStatsFormula::DESTROYER_BULLET_SIZE;
-	}
-	else if (tankClass == PlayerEvolution::Annihilator)
-	{
-		muzzleDistance = 50.0f * TankStatsFormula::ANNIHILATOR_BARREL_LENGTH -
-		                 TankStatsFormula::ANNIHILATOR_BARREL_SETBACK + 6.0f * bulletSizeMultiplier;
+		// 共通の砲身先端に、機体ごとの弾の半径を足す。
+		muzzleDistance = 50.0f + 6.0f * bulletSizeMultiplier;
 	}
 
 	// Hunter・Sprayerは、大小それぞれの砲身先端から発射する。
@@ -630,13 +753,30 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 	// Init
 	bullet->Init(firePosition, direction, damage, speed, penetration, collisionDamage, bulletScale);
 
+	if (player && tankClass == PlayerEvolution::Skimmer)
+	{
+		const auto& stats = player->GetStats();
+		const float interval = stats.GetReloadInterval() / TankStatsFormula::GetReloadInterval(0) / 3.0f;
+		const bool reverse = ControllerInput::IsCurrent()
+		    ? ControllerInput::Held(XINPUT_GAMEPAD_RIGHT_SHOULDER)
+		    : (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0;
+		bullet->ConfigureSkimmerShell(stats.GetBulletDamageValue() * 0.18f, stats.GetBulletPenetrationValue(),
+		                             stats.GetBulletSpeedValue() * 0.90f, interval, reverse);
+	}
+	else if (player && tankClass == PlayerEvolution::Rocketeer)
+	{
+		const auto& stats = player->GetStats();
+		const float interval = 0.36f * stats.GetReloadInterval() / TankStatsFormula::GetReloadInterval(0);
+		bullet->ConfigureRocket(stats.GetBulletDamageValue() * 0.18f, stats.GetBulletPenetrationValue(),
+		                        stats.GetBulletSpeedValue() * 0.90f, interval);
+	}
+
 	if (player != nullptr)
 	{
-		player->NotifyShotFired(firePosition, direction, bulletSizeMultiplier);
+		player->NotifyShotFired(firePosition, direction, bulletSizeMultiplier, shotRecoilMultiplier);
 	}
 
 	// 弾の生成成功時に射撃SEを再生する。
-	// 連射・複数砲身による音の重なりはAudioManager側で制御する。
 	AudioManager* audioManager = FindGO<AudioManager>("audioManager");
 	if (audioManager != nullptr)
 	{

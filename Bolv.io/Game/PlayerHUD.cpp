@@ -124,14 +124,7 @@ void PlayerHUD::Update()
 	BolvUI::Center(m_hpFontRender, hpText, 0, -371, 0.50f);
 	BolvUI::Center(m_scoreFontRender, scoreText, 755, 433, 0.80f);
 	const auto tankClass = m_player->GetEvolution().GetCurrentClass();
-	if (tankClass == PlayerEvolution::Predator)
-	{
-		BolvUI::Center(m_classFont, ControllerInput::IsCurrent() ? L"プレデター（LT：索敵）" : L"プレデター（Shift：索敵）",
-		               0, -435, 0.80f);
-		return;
-	}
-	BolvUI::Center(m_classFont, m_player->IsCloaked() ? L"ストーカー（透明化中）"
-	    : BolvUI::TankName(tankClass), 0, -435, 0.80f);
+	BolvUI::Center(m_classFont, BolvUI::TankName(tankClass), 0, -435, 0.80f);
 }
 
 void PlayerHUD::Render(RenderContext& rc)

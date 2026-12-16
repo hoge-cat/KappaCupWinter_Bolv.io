@@ -3,6 +3,7 @@
 
 namespace BolvUI
 {
+	const Vector4 CLEAR_RESULT_BACKGROUND(0.82f, 0.90f, 0.96f, 1.0f);
 	/// <summary>
 	/// 値を0から1の範囲に収める。
 	/// </summary>
@@ -64,6 +65,12 @@ namespace BolvUI
 			return L"スナイパー";
 		case PlayerEvolution::MachineGun:
 			return L"マシンガン";
+		case PlayerEvolution::Fighter:
+			return L"ファイター";
+		case PlayerEvolution::Booster:
+			return L"ブースター";
+		case PlayerEvolution::TriAngle:
+			return L"トライアングル";
 		case PlayerEvolution::FlankGuard:
 			return L"フランクガード";
 		case PlayerEvolution::TripleShot:
@@ -88,12 +95,50 @@ namespace BolvUI
 			return L"アサシン";
 		case PlayerEvolution::Hunter:
 			return L"ハンター";
+		case PlayerEvolution::AutoGunner:
+			return L"オートガンナー";
+		case PlayerEvolution::Factory:
+			return L"ファクトリー";
+		case PlayerEvolution::Battleship:
+			return L"バトルシップ";
+		case PlayerEvolution::Necromancer:
+			return L"ネクロマンサー";
+		case PlayerEvolution::Manager:
+			return L"マネージャー";
+		case PlayerEvolution::Overlord:
+			return L"オーバーロード";
+		case PlayerEvolution::Overseer:
+			return L"オーバーシーア";
+		case PlayerEvolution::Overtrapper:
+			return L"オーバートラッパー";
+		case PlayerEvolution::AutoTrapper:
+			return L"オートトラッパー";
+		case PlayerEvolution::TriTrapper:
+			return L"トライトラッパー";
+		case PlayerEvolution::MegaTrapper:
+			return L"メガトラッパー";
 		case PlayerEvolution::Trapper:
 			return L"トラッパー";
+		case PlayerEvolution::AutoSmasher:
+			return L"オートスマッシャー";
+		case PlayerEvolution::Landmine:
+			return L"ランドマイン";
+		case PlayerEvolution::Spike:
+			return L"スパイク";
 		case PlayerEvolution::Smasher:
 			return L"スマッシャー";
 		case PlayerEvolution::Destroyer:
 			return L"デストロイヤー";
+		case PlayerEvolution::Auto5:
+			return L"オート5";
+		case PlayerEvolution::Auto3:
+			return L"オート3";
+		case PlayerEvolution::Rocketeer:
+			return L"ロケッティア";
+		case PlayerEvolution::Skimmer:
+			return L"スキマー";
+		case PlayerEvolution::Hybrid:
+			return L"ハイブリッド";
 		case PlayerEvolution::Annihilator:
 			return L"アナイアレイター";
 		case PlayerEvolution::TripleTwin:

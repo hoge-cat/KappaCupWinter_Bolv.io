@@ -12,10 +12,6 @@ namespace
 	const float CONTACT_KNOCKBACK_INTERVAL = 0.06f;
 
 	const float SHAPE_KNOCKBACK_POWER = 75.0f;
-
-	// Shape側Body Damage
-	// Shape種類別対応前の暫定値。
-	const int SHAPE_BODY_DAMAGE = 20;
 } // namespace
 
 // Update
@@ -36,7 +32,7 @@ void PlayerContact::Update(Player& player)
 	// Player中心
 	Vector3 center = player.GetPosition();
 
-	center.y += 30.0f;
+	center.y += 30.0f * player.GetLevelScale();
 
 	const float collisionRadius = player.GetCollisionRadius();
 
@@ -77,10 +73,10 @@ void PlayerContact::Update(Player& player)
 		                   {
 			                   // Player → Shape
 			                   // 20 + 4 * BodyDamageLevel
-			                   shape->TakeDamage(player.GetBodyDamageVsShape());
+			                   shape->TakeDamage(player.GetBodyDamageVsShape(), true, true);
 
 			                   // Shape → Player
-			                   player.TakeDamage(SHAPE_BODY_DAMAGE);
+			                   player.TakeDamage(shape->GetBodyDamage());
 
 			                   m_damageTimer = CONTACT_DAMAGE_INTERVAL;
 		                   }

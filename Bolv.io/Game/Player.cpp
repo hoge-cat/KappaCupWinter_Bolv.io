@@ -3,11 +3,13 @@
 #include "GameSettings.h"
 #include "system/system.h"
 #include "Player.h"
+#include "DefenderBoss.h"
 #include "TwinEvolution.h"
 
 #include <cmath>
 
-void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direction, float bulletSizeMultiplier)
+void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direction, float bulletSizeMultiplier,
+                             float shotRecoilMultiplier)
 {
 	m_cloakTime = 0;
 	if (m_health.IsDead() || bulletSizeMultiplier <= 0.0f)
@@ -26,6 +28,11 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	float recoilMultiplier = 1.0f;
 	switch (m_evolution.GetCurrentClass())
 	{
+	case PlayerEvolution::AutoSmasher:
+		recoilMultiplier = 0.18f;
+		break;
+	case PlayerEvolution::Landmine:
+	case PlayerEvolution::Spike:
 	case PlayerEvolution::Smasher:
 		return;
 	case PlayerEvolution::Twin:
@@ -38,6 +45,7 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	case PlayerEvolution::TripleShot:
 		recoilMultiplier = 0.4f;
 		break;
+	case PlayerEvolution::AutoGunner:
 	case PlayerEvolution::Gunner:
 		recoilMultiplier = 0.45f;
 		break;
@@ -45,6 +53,12 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	case PlayerEvolution::Sprayer:
 		recoilMultiplier = 0.65f;
 		break;
+	case PlayerEvolution::Rocketeer:
+	case PlayerEvolution::Skimmer:
+		scaleRecoilByBulletArea = false;
+		recoilMultiplier = 0.10f;
+		break;
+	case PlayerEvolution::Hybrid:
 	case PlayerEvolution::Destroyer:
 		// Wiki記載のMachine Gunに対する1発の反動15倍を適用する。
 		recoilMultiplier = DESTROYER_SHOT_RECOIL;
@@ -73,7 +87,7 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 	}
 
 	const float sizeRecoil = scaleRecoilByBulletArea ? bulletSizeMultiplier * bulletSizeMultiplier : 1.0f;
-	const float power = BASE_SHOT_RECOIL * recoilMultiplier * sizeRecoil;
+	const float power = BASE_SHOT_RECOIL * recoilMultiplier * sizeRecoil * shotRecoilMultiplier;
 	AddKnockback(direction * -1.0f, power);
 }
 
@@ -126,6 +140,10 @@ void Player::Update()
 		return;
 	}
 
+	const auto* boss = FindGO<DefenderBoss>("defenderBoss");
+	if (boss && boss->IsDefeated())
+		return;
+
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
 
 	// F2 デバッグレベルアップ
@@ -166,16 +184,17 @@ void Player::Update()
 	constexpr float STATIONARY_SPEED = 2.0f;
 	const float movementThreshold = STATIONARY_SPEED * deltaTime;
 	const bool moving = travel.LengthSq() > movementThreshold * movementThreshold;
-	if (m_evolution.GetCurrentClass() != PlayerEvolution::Stalker || moving ||
-	    (ControllerInput::IsCurrent() && GameSettings::GetAutoFire()))
+	const float cloakDuration = GetCloakDuration();
+	if (!PlayerEvolution::CanCloak(m_evolution.GetCurrentClass()) || moving ||
+	    (m_evolution.GetCurrentClass() == PlayerEvolution::Stalker && ControllerInput::IsCurrent() && GameSettings::GetAutoFire()))
 		m_cloakTime = 0;
 	else
-		m_cloakTime = std::fmin(STALKER_CLOAK_DELAY, m_cloakTime + deltaTime);
+		m_cloakTime = std::fmin(cloakDuration, m_cloakTime + deltaTime);
 
 	// レベルによるサイズ
 	const int currentLevel = m_progress.GetLevel();
 
-	const float levelScale = std::pow(1.01f, static_cast<float>(currentLevel - 1));
+	const float levelScale = TankStatsFormula::GetLevelScale(currentLevel);
 
 	m_tankVisual.SetLevelScale(levelScale);
 
@@ -212,12 +231,18 @@ void Player::Update()
 
 	// 射撃
 	m_tankWeapon.Update(m_position, aimDirection);
+	if (PlayerEvolution::GetPeripheralTurretCount(m_evolution.GetCurrentClass()) > 0)
+		m_tankVisual.UpdatePeripheralTurrets(m_position, Vector3::AxisZ, &m_tankWeapon.GetPeripheralTurretDirections());
+	if (m_evolution.GetCurrentClass() == PlayerEvolution::AutoSmasher ||
+	    m_evolution.GetCurrentClass() == PlayerEvolution::AutoTrapper ||
+	    m_evolution.GetCurrentClass() == PlayerEvolution::AutoGunner)
+		m_tankVisual.UpdateAutoTurret(m_position, m_tankWeapon.GetAutoTurretDirection());
 
 	// 停止中は約2秒で消え、解除時は短いフェードで元に戻る。
 	constexpr float REVEAL_DURATION = 0.35f;
-	const float targetOpacity = 1.0f - m_cloakTime / STALKER_CLOAK_DELAY;
+	const float targetOpacity = 1.0f - m_cloakTime / cloakDuration;
 	if (m_cloakOpacity > targetOpacity)
-		m_cloakOpacity = std::fmax(targetOpacity, m_cloakOpacity - deltaTime / STALKER_CLOAK_DELAY);
+		m_cloakOpacity = std::fmax(targetOpacity, m_cloakOpacity - deltaTime / cloakDuration);
 	else
 		m_cloakOpacity = std::fmin(targetOpacity, m_cloakOpacity + deltaTime / REVEAL_DURATION);
 
