@@ -492,6 +492,27 @@
     <ClCompile Include="TankMegaTrapper.cpp">
       <Filter>03_戦車\メガトラッパー（MegaTrapper）</Filter>
     </ClCompile>
+    <ClCompile Include="TankTriplet.cpp">
+      <Filter>03_戦車\トリプレット（Triplet）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankPentaShot.cpp">
+      <Filter>03_戦車\ペンタショット（PentaShot）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankSpreadShot.cpp">
+      <Filter>03_戦車\スプレッドショット（SpreadShot）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankOctoTank.cpp">
+      <Filter>03_戦車\オクトタンク（OctoTank）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankTripleTwin.cpp">
+      <Filter>03_戦車\トリプルツイン（TripleTwin）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankPredator.cpp">
+      <Filter>03_戦車\プレデター（Predator）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankStreamliner.cpp">
+      <Filter>03_戦車\ストリームライナー（Streamliner）</Filter>
+    </ClCompile>
     <ClCompile Include="TankVisual.cpp">
       <Filter>03_戦車\共通</Filter>
     </ClCompile>

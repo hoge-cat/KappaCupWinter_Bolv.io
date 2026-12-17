@@ -300,6 +300,13 @@
     <ClCompile Include="TankAutoSmasher.cpp" />
     <ClCompile Include="TankAutoTrapper.cpp" />
     <ClCompile Include="TankMegaTrapper.cpp" />
+    <ClCompile Include="TankTriplet.cpp" />
+    <ClCompile Include="TankPentaShot.cpp" />
+    <ClCompile Include="TankSpreadShot.cpp" />
+    <ClCompile Include="TankOctoTank.cpp" />
+    <ClCompile Include="TankTripleTwin.cpp" />
+    <ClCompile Include="TankPredator.cpp" />
+    <ClCompile Include="TankStreamliner.cpp" />
     <ClCompile Include="TankVisual.cpp" />
     <ClCompile Include="TankVisualRanger.cpp" />
     <ClCompile Include="TankVisualAssassin.cpp" />

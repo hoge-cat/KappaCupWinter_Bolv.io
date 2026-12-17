@@ -73,7 +73,8 @@ const barrel = (angle = 0, side = 0, width = 1, length = 1, model = 'TankBarrel'
     ({angle, side, width, length, model, forward, height, drop});
 // ゲーム側の砲身寸法を読み、カードと実際のモデルを一致させる。
 const twinPattern = name => {
-	const text = source('TwinEvolution.h');
+	const names = {triplet: 'Triplet', penta: 'PentaShot', spread: 'SpreadShot', octo: 'OctoTank', tripleTwin: 'TripleTwin'};
+	const text = source('Tank' + names[name] + '.cpp');
 	const body = text.match(new RegExp('static const Barrel ' + name + '\\[\\] = \\{([\\s\\S]*?)\\};'));
 	if (!body)
 		throw new Error('砲身配置が見つからない: ' + name);
@@ -83,7 +84,7 @@ const twinPattern = name => {
 	});
 };
 const coaxialPattern = name => {
-	const body = source('HunterEvolution.h').match(new RegExp('Barrel ' + name + 'Barrels\\[\\] = \\{([\\s\\S]*?)\\};'));
+	const body = source('Tank' + name + '.cpp').match(new RegExp('Barrel ' + name + 'Barrels\\[\\] = \\{([\\s\\S]*?)\\};'));
 	if (!body)
 		throw new Error('砲身配置が見つからない: ' + name);
 	const barrels = [...body[1].matchAll(/\{([^{}]+)\}/g)].map(match => {
