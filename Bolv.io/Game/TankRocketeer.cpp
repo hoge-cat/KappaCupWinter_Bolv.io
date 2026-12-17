@@ -22,3 +22,8 @@ void TankWeapon::ConfigureRocketeerPayload(const Player& player, Bullet& bullet)
 	bullet.ConfigureRocket(stats.GetBulletDamageValue() * 0.18f, stats.GetBulletPenetrationValue(),
 	                        stats.GetBulletSpeedValue() * 0.90f, interval);
 }
+
+void TankWeapon::FireRocketeer(const Vector3& playerPosition, const Vector3& aimDirection)
+{
+		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::ROCKETEER_BULLET_SCALE);
+}

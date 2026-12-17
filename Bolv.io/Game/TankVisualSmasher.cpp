@@ -1,7 +1,6 @@
 #include "stdafx.h"
 #include "TankVisual.h"
 #include "system/system.h"
-#include <cmath>
 
 namespace
 {
@@ -10,7 +9,6 @@ namespace
 	// 1秒間に90度回転する。
 	const float SMASHER_ROTATION_SPEED = 90.0f;
 	const float SPIKE_ROTATION_SPEED = 180.0f;
-	constexpr float LANDMINE_LOWER_ROTATION_SPEED = 135.0f;
 } // namespace
 
 // UpdateSmasher
@@ -45,14 +43,7 @@ void TankVisual::UpdateSmasher(const Vector3& modelPosition)
 	shell.Update();
 	if (landmine)
 	{
-		m_landmineShellRotations[0] = shellRotation;
-		m_landmineLowerRotationDeg =
-		    std::fmod(m_landmineLowerRotationDeg + LANDMINE_LOWER_ROTATION_SPEED * deltaTime, 360.0f);
-		m_landmineShellRotations[1].SetRotationDeg(Vector3::AxisY, m_landmineLowerRotationDeg);
-		m_landmineLowerShell.SetPosition(modelPosition);
-		m_landmineLowerShell.SetScale(shellScale);
-		m_landmineLowerShell.SetRotation(m_landmineShellRotations[1]);
-		m_landmineLowerShell.Update();
+		UpdateLandmineShell(modelPosition, shellScale, shellRotation, deltaTime);
 	}
 }
 

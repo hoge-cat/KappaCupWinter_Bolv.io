@@ -441,6 +441,27 @@
     <ClCompile Include="TankSkimmer.cpp">
       <Filter>03_戦車\スキマー（Skimmer）</Filter>
     </ClCompile>
+    <ClCompile Include="TankAnnihilator.cpp">
+      <Filter>03_戦車\アナイアレイター（Annihilator）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankHybrid.cpp">
+      <Filter>03_戦車\ハイブリッド（Hybrid）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankDestroyer.cpp">
+      <Filter>03_戦車\デストロイヤー（Destroyer）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankGunner.cpp">
+      <Filter>03_戦車\ガンナー（Gunner）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankBattleship.cpp">
+      <Filter>03_戦車\バトルシップ（Battleship）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankNecromancer.cpp">
+      <Filter>03_戦車\ネクロマンサー（Necromancer）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankLandmine.cpp">
+      <Filter>03_戦車\ランドマイン（Landmine）</Filter>
+    </ClCompile>
     <ClCompile Include="TankVisual.cpp">
       <Filter>03_戦車\共通</Filter>
     </ClCompile>

@@ -35,6 +35,11 @@ public:
 	const std::array<Vector3, 5>& GetPeripheralTurretDirections() const { return m_peripheralTurretDirections; }
 
 private:
+	void FireGunner(const Vector3& playerPosition, const Vector3& aimDirection, PlayerEvolution::TankClass tankClass);
+	void FireDestroyer(const Vector3& playerPosition, const Vector3& aimDirection);
+	void FireAnnihilator(const Vector3& playerPosition, const Vector3& aimDirection);
+	void FireRocketeer(const Vector3& playerPosition, const Vector3& aimDirection);
+	void FireSkimmer(const Vector3& playerPosition, const Vector3& aimDirection);
 	void UpdateRearPropulsion(const Player& player, const Vector3& playerPosition, const Vector3& aimDirection,
 	                          float deltaTime, bool fireHeld, PlayerEvolution::TankClass tankClass);
 	void ConfigureRocketeerPayload(const Player& player, Bullet& bullet);

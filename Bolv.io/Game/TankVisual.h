@@ -51,6 +51,13 @@ public:
 	}
 
 private:
+	void UpdateLandmineShell(const Vector3& modelPosition, const Vector3& shellScale, const Quaternion& shellRotation, float deltaTime);
+	void UpdateSquareTankSpawners(const Vector3& modelPosition, const Vector3& direction, bool factory);
+	void UpdateBattleshipSpawners(const Vector3& modelPosition, const Vector3& direction);
+	void UpdateGunnerBarrels(const Vector3& modelPosition, const Vector3& direction, const Vector3& right);
+	void UpdateDestroyerBarrel(const Vector3& modelPosition, const Vector3& direction);
+	void UpdateHybridSpawner(const Vector3& modelPosition, const Vector3& direction);
+	void UpdateAnnihilator(const Vector3& modelPosition, const Quaternion& bodyRotation, const Quaternion& forwardRotation, const Vector3& bodyScale, const Vector3& normalBarrelScale);
 	// 共通
 	/// <summary>
 	/// 照準方向から砲身の回転を作る。
