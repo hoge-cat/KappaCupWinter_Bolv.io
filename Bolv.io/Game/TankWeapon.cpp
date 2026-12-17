@@ -576,7 +576,7 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 		}
 		else if (tankClass == PlayerEvolution::Twin)
 		{
-			damageMultiplier = 0.65f;
+			damageMultiplier = 0.585f;
 			penetrationMultiplier = 0.9f;
 		}
 		else if (tankClass == PlayerEvolution::TripleShot)
