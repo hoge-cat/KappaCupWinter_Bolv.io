@@ -35,6 +35,7 @@ public:
 	const std::array<Vector3, 5>& GetPeripheralTurretDirections() const { return m_peripheralTurretDirections; }
 
 private:
+	void FireSpreadShot(const Vector3& position, const Vector3& direction);
 	static float GetOvertrapperDamage(int level);
 	static float GetMegaTrapperDamage(int level);
 	static float GetAutoGunnerTurretDamage(int level);

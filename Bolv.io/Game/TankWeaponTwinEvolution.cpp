@@ -40,11 +40,15 @@ void TankWeapon::FireTwinEvolution(const Vector3& position, const Vector3& direc
 		m_tripleTwinRightNext = !m_tripleTwinRightNext;
 		return;
 	}
-	// Penta・Spreadは2020年以降の仕様に合わせ、全砲身から同時発射する。
+	if (tankClass == PlayerEvolution::SpreadShot)
+	{
+		FireSpreadShot(position, direction);
+		return;
+	}
+	// Pentaは全砲身から同時発射する。
 	for (int i = 0; i < pattern->count; ++i)
 	{
 		const auto& barrel = pattern->barrels[i];
-		const float damage = tankClass == PlayerEvolution::SpreadShot && i != 0 ? 0.55f : 1.0f;
-		Fire(position, direction, barrel.sideOffset, barrel.angle, barrel.bulletSize, barrel.length, damage);
+		Fire(position, direction, barrel.sideOffset, barrel.angle, barrel.bulletSize, barrel.length);
 	}
 }
