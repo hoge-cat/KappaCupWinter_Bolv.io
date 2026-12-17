@@ -1,6 +1,105 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="03_戦車\アナイアレイター（Annihilator）">
+      <UniqueIdentifier>{9AF5556D-00A5-4C9A-AF67-1F31592ED13B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\オクトタンク（OctoTank）">
+      <UniqueIdentifier>{B8AC4AC3-7ED2-448A-B20B-8B54C90D6D19}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\オート3（Auto3）">
+      <UniqueIdentifier>{7B0EA4ED-9A18-4579-93FC-9FE4EBE5B803}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\オート5（Auto5）">
+      <UniqueIdentifier>{D85AD6E2-1C6F-4AC9-98F2-A5ADD34C8617}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\オートガンナー（AutoGunner）">
+      <UniqueIdentifier>{45D8F7F3-AD7E-43F0-BE7E-7180CB3F24FC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\オートスマッシャー（AutoSmasher）">
+      <UniqueIdentifier>{D7BE10EE-2449-4177-8C16-202930254304}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\オートトラッパー（AutoTrapper）">
+      <UniqueIdentifier>{86FCDD41-9556-4AEF-9769-49B674524167}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\オーバーシーア（Overseer）">
+      <UniqueIdentifier>{011923B7-BF91-4E0F-88DF-B07A68C041B2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\オーバートラッパー（Overtrapper）">
+      <UniqueIdentifier>{9519955B-7A23-45B4-871E-4AF9A589116D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\オーバーロード（Overlord）">
+      <UniqueIdentifier>{9A3FA363-FD2A-43D5-AD38-FB5285FC4475}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ガンナートラッパー（GunnerTrapper）">
+      <UniqueIdentifier>{593170D8-8169-4AAC-824E-724B8F96FC13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\スキマー（Skimmer）">
+      <UniqueIdentifier>{0FF8986B-AD25-4C74-A218-A3A6FB5FC678}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ストリームライナー（Streamliner）">
+      <UniqueIdentifier>{7B953E33-6CA0-445B-8894-9B3A9E34C45E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ストーカー（Stalker）">
+      <UniqueIdentifier>{776BE2DC-3776-4390-8595-405B927B8AF9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\スパイク（Spike）">
+      <UniqueIdentifier>{AAB3463D-DD16-43A1-9AE9-85E7B1565335}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\スプレッドショット（SpreadShot）">
+      <UniqueIdentifier>{3296FB0B-194C-4FFF-86FA-6574072B3C92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\デストロイヤー（Destroyer）">
+      <UniqueIdentifier>{FAAD9C4C-13CD-4618-8519-700E88749469}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\トライアングル（TriAngle）">
+      <UniqueIdentifier>{9F32E39A-335E-4320-9760-5CB32518F775}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\トライトラッパー（TriTrapper）">
+      <UniqueIdentifier>{7182F27C-6144-4FB8-B4FD-ADB8D0347534}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\トリプルツイン（TripleTwin）">
+      <UniqueIdentifier>{D4F7711A-B0F9-4C5E-99DD-B5B1C0209B65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\トリプレット（Triplet）">
+      <UniqueIdentifier>{A8A35F0B-EFF9-4DC9-9115-42573ED23B6F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ネクロマンサー（Necromancer）">
+      <UniqueIdentifier>{18A8861A-E6D9-4A63-9F69-11F8D04BA27D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ハイブリッド（Hybrid）">
+      <UniqueIdentifier>{F2F2E3BE-035D-4C8B-B33A-B43B51044A47}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\バトルシップ（Battleship）">
+      <UniqueIdentifier>{6F0E5BFA-57A9-44A5-85BA-75F065BEA754}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ファイター（Fighter）">
+      <UniqueIdentifier>{F63B3C74-9CD4-4B13-AC6D-C18514F86067}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ファクトリー（Factory）">
+      <UniqueIdentifier>{5F6B17DE-D08B-44AC-B577-1949C90790BB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ブースター（Booster）">
+      <UniqueIdentifier>{9704C291-FB47-4429-8912-D1E17F10A23A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\プレデター（Predator）">
+      <UniqueIdentifier>{454D696A-501F-4973-B446-3C2194C971D2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ペンタショット（PentaShot）">
+      <UniqueIdentifier>{BAAA333F-44EB-4723-A0B4-18149AD9C8D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\マネージャー（Manager）">
+      <UniqueIdentifier>{90D20F1B-F082-4E70-8E03-EE8B660B1456}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\メガトラッパー（MegaTrapper）">
+      <UniqueIdentifier>{D3114CED-9003-4C64-80BD-1B066831AF80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ランドマイン（Landmine）">
+      <UniqueIdentifier>{6792C064-2016-4449-B6A9-24C0E9098933}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\ロケッティア（Rocketeer）">
+      <UniqueIdentifier>{D477A392-F864-4D0A-B168-AF1E301CBB90}</UniqueIdentifier>
+    </Filter>
     <Filter Include="01_ゲーム進行">
       <UniqueIdentifier>{FBEC936A-9F5A-49D2-8449-BFEB13E31E8A}</UniqueIdentifier>
     </Filter>
@@ -16,7 +115,7 @@
     <Filter Include="03_戦車\アサシン（Assassin）">
       <UniqueIdentifier>{B8235F57-307A-40DA-9152-85D20DF0D551}</UniqueIdentifier>
     </Filter>
-    <Filter Include="03_戦車\ガンナー系（Gunner）">
+    <Filter Include="03_戦車\ガンナー（Gunner）">
       <UniqueIdentifier>{8654A718-5B56-4AE1-B4DD-E3B601D3A61A}</UniqueIdentifier>
     </Filter>
     <Filter Include="03_戦車\クアッドタンク（QuadTank）">
@@ -28,7 +127,7 @@
     <Filter Include="03_戦車\スプレイヤー（Sprayer）">
       <UniqueIdentifier>{F5889E1A-E033-4333-9509-2173406DAD87}</UniqueIdentifier>
     </Filter>
-    <Filter Include="03_戦車\スマッシャー系（Smasher）">
+    <Filter Include="03_戦車\スマッシャー（Smasher）">
       <UniqueIdentifier>{33C9878F-D278-4D92-A2E0-F546FB7ADBAD}</UniqueIdentifier>
     </Filter>
     <Filter Include="03_戦車\ツインフランク（TwinFlank）">
@@ -37,7 +136,7 @@
     <Filter Include="03_戦車\ツイン（Twin）">
       <UniqueIdentifier>{1A216214-2C8A-4A76-B38B-B265088996E7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="03_戦車\トラッパー系（Trapper）">
+    <Filter Include="03_戦車\トラッパー（Trapper）">
       <UniqueIdentifier>{D36997CF-CAD9-4AAB-97AD-B1C46362B1C3}</UniqueIdentifier>
     </Filter>
     <Filter Include="03_戦車\トリプルショット（TripleShot）">
@@ -46,7 +145,7 @@
     <Filter Include="03_戦車\ハンター（Hunter）">
       <UniqueIdentifier>{DD71CDA5-3396-46E7-A032-9E81E48D90F8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="03_戦車\フランクガード系（FlankGuard）">
+    <Filter Include="03_戦車\フランクガード（FlankGuard）">
       <UniqueIdentifier>{FA224657-F2AF-49EE-9604-475633A9F063}</UniqueIdentifier>
     </Filter>
     <Filter Include="03_戦車\マシンガン（MachineGun）">
@@ -61,7 +160,7 @@
     <Filter Include="03_戦車\基本戦車（Basic）">
       <UniqueIdentifier>{229BA83C-1DC0-4458-B483-7741C004CC4B}</UniqueIdentifier>
     </Filter>
-    <Filter Include="03_戦車\自動砲台（Auto）">
+    <Filter Include="03_戦車\共通\自動砲台（Auto）">
       <UniqueIdentifier>{075246E8-0A28-48CF-A5C1-78E0E6674DA5}</UniqueIdentifier>
     </Filter>
     <Filter Include="04_敵">
@@ -349,7 +448,7 @@
       <Filter>03_戦車\基本戦車（Basic）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualFlankGuard.cpp">
-      <Filter>03_戦車\フランクガード系（FlankGuard）</Filter>
+      <Filter>03_戦車\フランクガード（FlankGuard）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualHunter.cpp">
       <Filter>03_戦車\ハンター（Hunter）</Filter>
@@ -361,7 +460,7 @@
       <Filter>03_戦車\クアッドタンク（QuadTank）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualSmasher.cpp">
-      <Filter>03_戦車\スマッシャー系（Smasher）</Filter>
+      <Filter>03_戦車\スマッシャー（Smasher）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualSniper.cpp">
       <Filter>03_戦車\スナイパー（Sniper）</Filter>
@@ -370,7 +469,7 @@
       <Filter>03_戦車\スプレイヤー（Sprayer）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualTrapper.cpp">
-      <Filter>03_戦車\トラッパー系（Trapper）</Filter>
+      <Filter>03_戦車\トラッパー（Trapper）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualTripleShot.cpp">
       <Filter>03_戦車\トリプルショット（TripleShot）</Filter>
@@ -397,7 +496,7 @@
       <Filter>03_戦車\基本戦車（Basic）</Filter>
     </ClCompile>
     <ClCompile Include="TankWeaponFlankGuard.cpp">
-      <Filter>03_戦車\フランクガード系（FlankGuard）</Filter>
+      <Filter>03_戦車\フランクガード（FlankGuard）</Filter>
     </ClCompile>
     <ClCompile Include="TankWeaponHunter.cpp">
       <Filter>03_戦車\ハンター（Hunter）</Filter>
@@ -415,13 +514,13 @@
       <Filter>03_戦車\スナイパー（Sniper）</Filter>
     </ClCompile>
     <ClCompile Include="TankWeaponAutoTurret.cpp">
-      <Filter>03_戦車\自動砲台（Auto）</Filter>
+      <Filter>03_戦車\共通\自動砲台（Auto）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualAutoTurret.cpp">
-      <Filter>03_戦車\自動砲台（Auto）</Filter>
+      <Filter>03_戦車\共通\自動砲台（Auto）</Filter>
     </ClCompile>
     <ClCompile Include="TankWeaponTrapper.cpp">
-      <Filter>03_戦車\トラッパー系（Trapper）</Filter>
+      <Filter>03_戦車\トラッパー（Trapper）</Filter>
     </ClCompile>
     <ClCompile Include="TankWeaponTripleShot.cpp">
       <Filter>03_戦車\トリプルショット（TripleShot）</Filter>
@@ -606,10 +705,10 @@
       <Filter>05_ワールド・戦闘\ステージ</Filter>
     </ClInclude>
     <ClInclude Include="TrapperSettings.h">
-      <Filter>03_戦車\トラッパー系（Trapper）</Filter>
+      <Filter>03_戦車\トラッパー（Trapper）</Filter>
     </ClInclude>
     <ClInclude Include="GunnerSettings.h">
-      <Filter>03_戦車\ガンナー系（Gunner）</Filter>
+      <Filter>03_戦車\ガンナー（Gunner）</Filter>
     </ClInclude>
     <ClInclude Include="HunterEvolution.h">
       <Filter>03_戦車\ハンター（Hunter）</Filter>
@@ -643,49 +742,49 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\sprite\evolution\Auto3.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\オート3（Auto3）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Auto5.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\オート5（Auto5）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\AutoSmasher.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\オートスマッシャー（AutoSmasher）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Booster.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ブースター（Booster）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Fighter.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ファイター（Fighter）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Hybrid.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ハイブリッド（Hybrid）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Landmine.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ランドマイン（Landmine）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Rocketeer.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ロケッティア（Rocketeer）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Skimmer.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\スキマー（Skimmer）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Spike.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\スパイク（Spike）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\TriAngle.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\トライアングル（TriAngle）</Filter>
     </None>
     <None Include="Assets\modelData\tank\RocketeerNozzle.tkm">
-      <Filter>08_素材\モデル\戦車</Filter>
+      <Filter>03_戦車\ロケッティア（Rocketeer）</Filter>
     </None>
     <None Include="Assets\modelData\tank\SkimmerShellBarrel.tkm">
-      <Filter>08_素材\モデル\戦車</Filter>
+      <Filter>03_戦車\スキマー（Skimmer）</Filter>
     </None>
     <None Include="Assets\modelData\tank\TankRocketeerBarrel.tkm">
-      <Filter>08_素材\モデル\戦車</Filter>
+      <Filter>03_戦車\ロケッティア（Rocketeer）</Filter>
     </None>
     <None Include="Assets\modelData\tank\TankSpikeShell.tkm">
-      <Filter>08_素材\モデル\戦車</Filter>
+      <Filter>03_戦車\スパイク（Spike）</Filter>
     </None>
     <None Include="..\tools\GenerateEvolutionPreviews.mjs">
       <Filter>09_基盤\開発ツール</Filter>
@@ -943,16 +1042,16 @@
       <Filter>08_素材\制作元</Filter>
     </None>
     <None Include="Assets\modelData\tank\TankAnnihilatorBody.tkm">
-      <Filter>08_素材\モデル\戦車</Filter>
+      <Filter>03_戦車\アナイアレイター（Annihilator）</Filter>
     </None>
     <None Include="Assets\modelData\tank\TankAnnihilatorBarrel.tkm">
-      <Filter>08_素材\モデル\戦車</Filter>
+      <Filter>03_戦車\アナイアレイター（Annihilator）</Filter>
     </None>
     <None Include="Assets\modelData\shape\NecromancerSpawner.tkm">
-      <Filter>08_素材\モデル\戦車</Filter>
+      <Filter>03_戦車\ネクロマンサー（Necromancer）</Filter>
     </None>
     <None Include="Assets\modelData\tank\BattleshipSpawner.tkm">
-      <Filter>08_素材\モデル\戦車</Filter>
+      <Filter>03_戦車\バトルシップ（Battleship）</Filter>
     </None>
     <None Include="Assets\modelData\tank\TankBody.tkm">
       <Filter>08_素材\モデル\戦車</Filter>
@@ -970,7 +1069,7 @@
       <Filter>08_素材\制作元</Filter>
     </None>
     <None Include="Assets\modelData\tank\TankSmasherShell.tkm">
-      <Filter>08_素材\モデル\戦車</Filter>
+      <Filter>03_戦車\スマッシャー（Smasher）</Filter>
     </None>
     <None Include="Assets\modelData\tank\TankTrapperBarrel_Albedo.DDS">
       <Filter>08_素材\モデル\戦車</Filter>
@@ -1165,115 +1264,115 @@
       <Filter>08_素材\画像</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Assassin.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\アサシン（Assassin）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Basic.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\基本戦車（Basic）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Triplet.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\トリプレット（Triplet）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\PentaShot.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ペンタショット（PentaShot）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\SpreadShot.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\スプレッドショット（SpreadShot）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Predator.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\プレデター（Predator）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\GunnerTrapper.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ガンナートラッパー（GunnerTrapper）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Gunner.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ガンナー（Gunner）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Streamliner.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ストリームライナー（Streamliner）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Stalker.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ストーカー（Stalker）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Ranger.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\レンジャー（Ranger）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\TripleTwin.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\トリプルツイン（TripleTwin）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\OctoTank.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\オクトタンク（OctoTank）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Destroyer.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\デストロイヤー（Destroyer）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\AutoGunner.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\オートガンナー（AutoGunner）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Overseer.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\オーバーシーア（Overseer）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Overlord.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\オーバーロード（Overlord）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Manager.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\マネージャー（Manager）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Necromancer.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ネクロマンサー（Necromancer）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Battleship.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\バトルシップ（Battleship）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Factory.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ファクトリー（Factory）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Overtrapper.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\オーバートラッパー（Overtrapper）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\AutoTrapper.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\オートトラッパー（AutoTrapper）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\TriTrapper.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\トライトラッパー（TriTrapper）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\MegaTrapper.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\メガトラッパー（MegaTrapper）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Annihilator.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\アナイアレイター（Annihilator）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\FlankGuard.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\フランクガード（FlankGuard）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Hunter.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ハンター（Hunter）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\MachineGun.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\マシンガン（MachineGun）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\QuadTank.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\クアッドタンク（QuadTank）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Smasher.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\スマッシャー（Smasher）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Sniper.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\スナイパー（Sniper）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Sprayer.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\スプレイヤー（Sprayer）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Trapper.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\トラッパー（Trapper）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\TripleShot.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\トリプルショット（TripleShot）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Twin.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ツイン（Twin）</Filter>
     </None>
     <None Include="Assets\sprite\evolution\TwinFlank.dds">
-      <Filter>08_素材\画像\進化カード</Filter>
+      <Filter>03_戦車\ツインフランク（TwinFlank）</Filter>
     </None>
     <None Include="Assets\sprite\White.DDS">
       <Filter>08_素材\画像</Filter>
