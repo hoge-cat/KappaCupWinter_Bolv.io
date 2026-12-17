@@ -6,6 +6,7 @@
 #include "PlayerEvolution.h"
 
 class Player;
+class Bullet;
 
 // 自機の射撃を管理する。
 /// <summary>
@@ -34,6 +35,11 @@ public:
 	const std::array<Vector3, 5>& GetPeripheralTurretDirections() const { return m_peripheralTurretDirections; }
 
 private:
+	void UpdateRearPropulsion(const Player& player, const Vector3& playerPosition, const Vector3& aimDirection,
+	                          float deltaTime, bool fireHeld, PlayerEvolution::TankClass tankClass);
+	void ConfigureRocketeerPayload(const Player& player, Bullet& bullet);
+	void ConfigureSkimmerPayload(const Player& player, Bullet& bullet);
+
 	struct PeripheralTarget
 	{
 		Vector3 position;

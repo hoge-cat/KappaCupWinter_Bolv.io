@@ -130,56 +130,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 
 	if (PlayerEvolution::UsesRearPropulsion(tankClass))
 	{
-		constexpr float rearHoldDelay = 0.12f;
-		constexpr float rearBulletSize = 0.85f;
-		if (m_triAngleRearReload > 0.0f)
-			m_triAngleRearReload -= deltaTime;
-		if (m_fighterSideReload > 0.0f)
-			m_fighterSideReload -= deltaTime;
-
-		if (!fireHeld || aimDirection.x * aimDirection.x + aimDirection.z * aimDirection.z <= 0.0001f)
-		{
-			m_triAngleHoldTime = 0.0f;
-			m_remainingTime = std::fmax(0.0f, m_remainingTime);
-			m_triAngleRearReload = std::fmax(0.0f, m_triAngleRearReload);
-			m_fighterSideReload = std::fmax(0.0f, m_fighterSideReload);
-			return;
-		}
-
-		const float interval = player->GetStats().GetReloadInterval();
-		if (m_remainingTime <= 0.0f)
-		{
-			Fire(playerPosition, aimDirection, 0.0f, 0.0f, 1.0f, TankStatsFormula::TRI_ANGLE_FRONT_LENGTH, 1.0f, 0.25f);
-			m_remainingTime = m_remainingTime > -interval ? interval + m_remainingTime : interval;
-		}
-
-		m_triAngleHoldTime = std::fmin(rearHoldDelay, m_triAngleHoldTime + deltaTime);
-		if (m_triAngleHoldTime < rearHoldDelay)
-		{
-			m_triAngleRearReload = std::fmax(0.0f, m_triAngleRearReload);
-			m_fighterSideReload = std::fmax(0.0f, m_fighterSideReload);
-			return;
-		}
-		if (m_triAngleRearReload <= 0.0f)
-		{
-			for (const float side : {-1.0f, 1.0f})
-			{
-				Fire(playerPosition, aimDirection, 0.0f, side * TankStatsFormula::TRI_ANGLE_REAR_ANGLE,
-				     rearBulletSize, TankStatsFormula::TRI_ANGLE_REAR_LENGTH, 0.20f, 2.4f);
-				if (tankClass == PlayerEvolution::Booster)
-					Fire(playerPosition, aimDirection, 0.0f, side * TankStatsFormula::BOOSTER_OUTER_REAR_ANGLE,
-					     rearBulletSize, TankStatsFormula::BOOSTER_OUTER_REAR_LENGTH, 0.20f, 1.8f);
-			}
-			m_triAngleRearReload = m_triAngleRearReload > -interval ? interval + m_triAngleRearReload : interval;
-		}
-		if (tankClass == PlayerEvolution::Fighter && m_fighterSideReload <= 0.0f)
-		{
-			const float sideInterval = interval * (100.0f / 66.0f);
-			for (const float side : {-1.0f, 1.0f})
-				Fire(playerPosition, aimDirection, 0.0f, side * TankStatsFormula::FIGHTER_SIDE_ANGLE,
-				     0.95f, TankStatsFormula::FIGHTER_SIDE_LENGTH, 0.80f, 0.25f);
-			m_fighterSideReload = m_fighterSideReload > -sideInterval ? sideInterval + m_fighterSideReload : sideInterval;
-		}
+		UpdateRearPropulsion(*player, playerPosition, aimDirection, deltaTime, fireHeld, tankClass);
 		return;
 	}
 
@@ -755,20 +706,11 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 
 	if (player && tankClass == PlayerEvolution::Skimmer)
 	{
-		const auto& stats = player->GetStats();
-		const float interval = stats.GetReloadInterval() / TankStatsFormula::GetReloadInterval(0) / 3.0f;
-		const bool reverse = ControllerInput::IsCurrent()
-		    ? ControllerInput::Held(XINPUT_GAMEPAD_RIGHT_SHOULDER)
-		    : (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0;
-		bullet->ConfigureSkimmerShell(stats.GetBulletDamageValue() * 0.18f, stats.GetBulletPenetrationValue(),
-		                             stats.GetBulletSpeedValue() * 0.90f, interval, reverse);
+		ConfigureSkimmerPayload(*player, *bullet);
 	}
 	else if (player && tankClass == PlayerEvolution::Rocketeer)
 	{
-		const auto& stats = player->GetStats();
-		const float interval = 0.36f * stats.GetReloadInterval() / TankStatsFormula::GetReloadInterval(0);
-		bullet->ConfigureRocket(stats.GetBulletDamageValue() * 0.18f, stats.GetBulletPenetrationValue(),
-		                        stats.GetBulletSpeedValue() * 0.90f, interval);
+		ConfigureRocketeerPayload(*player, *bullet);
 	}
 
 	if (player != nullptr)
