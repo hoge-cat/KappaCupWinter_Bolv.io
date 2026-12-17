@@ -229,15 +229,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	if (tankClass == PlayerEvolution::Gunner || tankClass == PlayerEvolution::AutoGunner ||
 	    tankClass == PlayerEvolution::GunnerTrapper)
 	{
-		const bool trapper = tankClass == PlayerEvolution::GunnerTrapper;
-		const int count = trapper ? GunnerSettings::TRAPPER_BARREL_COUNT : GunnerSettings::BARREL_COUNT;
-		const int step = m_gunnerStep % count;
-		const auto& barrel = trapper ? GunnerSettings::TRAPPER_BARRELS[step] : GunnerSettings::BARRELS[step];
-		const float random01 = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
-		const float spread = (2.0f * random01 - 1.0f) * GunnerSettings::SPREAD_DEGREES;
-		Fire(playerPosition, aimDirection, barrel.offset, spread,
-		     trapper ? GunnerSettings::TRAPPER_BULLET_SIZE : GunnerSettings::BULLET_SIZE, barrel.length);
-		m_gunnerStep = (step + 1) % count;
+		FireGunner(playerPosition, aimDirection, tankClass);
 	}
 	// 最終進化は共通の配置から弾を生成する。
 	else if (TwinEvolution::Find(tankClass) != nullptr)
@@ -308,20 +300,19 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	// Destroyerは大型弾を正面へ1発だけ発射する。
 	else if (tankClass == PlayerEvolution::Skimmer)
 	{
-		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::SKIMMER_BULLET_SCALE,
-		     TankStatsFormula::SKIMMER_INNER_LENGTH);
+		FireSkimmer(playerPosition, aimDirection);
 	}
 	else if (tankClass == PlayerEvolution::Rocketeer)
 	{
-		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::ROCKETEER_BULLET_SCALE);
+		FireRocketeer(playerPosition, aimDirection);
 	}
 	else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid)
 	{
-		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::DESTROYER_BULLET_SIZE);
+		FireDestroyer(playerPosition, aimDirection);
 	}
 	else if (tankClass == PlayerEvolution::Annihilator)
 	{
-		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::ANNIHILATOR_BULLET_SIZE);
+		FireAnnihilator(playerPosition, aimDirection);
 	}
 
 	// Flank Guard

@@ -498,23 +498,7 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 	else if (m_tankClass == PlayerEvolution::Gunner || m_tankClass == PlayerEvolution::AutoGunner ||
 	         m_tankClass == PlayerEvolution::GunnerTrapper)
 	{
-		const bool trapper = m_tankClass == PlayerEvolution::GunnerTrapper;
-		const auto barrels = GetCoaxialBarrels();
-		const int count = trapper ? GunnerSettings::TRAPPER_BARREL_COUNT : GunnerSettings::BARREL_COUNT;
-		for (int i = 0; i < count; ++i)
-		{
-			const auto& layout = trapper ? GunnerSettings::TRAPPER_BARRELS[i] : GunnerSettings::BARRELS[i];
-			barrels[i]->SetPosition(modelPosition + right * (layout.offset * m_levelScale));
-			barrels[i]->SetScale(Vector3(layout.width, layout.width, layout.length) * m_levelScale);
-		}
-		if (trapper)
-		{
-			const Vector3 rear = direction * -1.0f;
-			m_trapperBarrelRender.SetRotation(CreateBarrelRotation(rear));
-			m_trapperBarrelRender.SetPosition(modelPosition + rear * (TrapperSettings::LAUNCHER_OFFSET * m_levelScale));
-			m_trapperBarrelRender.SetScale(Vector3(GunnerSettings::REAR_LAUNCHER_WIDTH, GunnerSettings::REAR_LAUNCHER_WIDTH,
-			    GunnerSettings::REAR_LAUNCHER_LENGTH) * m_levelScale);
-		}
+		UpdateGunnerBarrels(modelPosition, direction, right);
 	}
 
 	// Machine Gun
@@ -525,19 +509,7 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 
 	else if (m_tankClass == PlayerEvolution::Annihilator)
 	{
-		if (!m_annihilatorBody.GetModel().IsInited())
-		{
-			m_annihilatorBody.Init("Assets/modelData/tank/TankAnnihilatorBody.tkm");
-			m_annihilatorBarrel.Init("Assets/modelData/tank/TankAnnihilatorBarrel.tkm");
-		}
-		m_annihilatorBody.SetPosition(modelPosition);
-		m_annihilatorBody.SetRotation(bodyRotation);
-		m_annihilatorBody.SetScale(bodyScale);
-		m_annihilatorBody.Update();
-		m_annihilatorBarrel.SetPosition(modelPosition);
-		m_annihilatorBarrel.SetRotation(forwardRotation);
-		m_annihilatorBarrel.SetScale(normalBarrelScale);
-		m_annihilatorBarrel.Update();
+		UpdateAnnihilator(modelPosition, bodyRotation, forwardRotation, bodyScale, normalBarrelScale);
 	}
 	else if (m_tankClass == PlayerEvolution::Rocketeer)
 	{
@@ -549,18 +521,7 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 	}
 	else if (m_tankClass == PlayerEvolution::Destroyer || m_tankClass == PlayerEvolution::Hybrid)
 	{
-		const float width = TankStatsFormula::DESTROYER_BARREL_WIDTH;
-		m_barrelRender1.SetScale(Vector3(width, width, 1.0f) * m_levelScale);
-		if (m_tankClass == PlayerEvolution::Hybrid)
-		{
-			const Vector3 rear = direction * -1.0f;
-			auto& spawner = m_droneSpawners[0];
-			spawner.SetPosition(modelPosition + rear * (TrapperSettings::DRONE_SPAWNER_OFFSET * m_levelScale));
-			spawner.SetRotation(CreateBarrelRotation(rear));
-			const float width = TrapperSettings::DRONE_SPAWNER_WIDTH;
-			spawner.SetScale(Vector3(width, width, TrapperSettings::DRONE_SPAWNER_LENGTH) * m_levelScale);
-			spawner.Update();
-		}
+		UpdateDestroyerBarrel(modelPosition, direction);
 	}
 
 	// Flank Guard
