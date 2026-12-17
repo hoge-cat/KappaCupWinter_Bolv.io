@@ -17,3 +17,8 @@ void TankWeapon::FireDestroyer(const Vector3& playerPosition, const Vector3& aim
 {
 		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::DESTROYER_BULLET_SIZE);
 }
+
+TankWeapon::ProjectileModifiers TankWeapon::GetDestroyerProjectileModifiers()
+{
+	return {3.0f, 2.0f, 0.7f};
+}

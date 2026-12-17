@@ -290,6 +290,16 @@
     <ClCompile Include="TankBattleship.cpp" />
     <ClCompile Include="TankNecromancer.cpp" />
     <ClCompile Include="TankLandmine.cpp" />
+    <ClCompile Include="TankGunnerTrapper.cpp" />
+    <ClCompile Include="TankAutoGunner.cpp" />
+    <ClCompile Include="TankFactory.cpp" />
+    <ClCompile Include="TankOverseer.cpp" />
+    <ClCompile Include="TankOverlord.cpp" />
+    <ClCompile Include="TankManager.cpp" />
+    <ClCompile Include="TankOvertrapper.cpp" />
+    <ClCompile Include="TankAutoSmasher.cpp" />
+    <ClCompile Include="TankAutoTrapper.cpp" />
+    <ClCompile Include="TankMegaTrapper.cpp" />
     <ClCompile Include="TankVisual.cpp" />
     <ClCompile Include="TankVisualRanger.cpp" />
     <ClCompile Include="TankVisualAssassin.cpp" />

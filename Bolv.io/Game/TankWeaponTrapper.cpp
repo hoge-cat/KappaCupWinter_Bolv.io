@@ -71,10 +71,10 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 	// 本家:
 	// 8.4 + 3.6 × Bullet Damage
 	// 通常弾と同様、命中時まで小数を保持する。
-	float damage = mega ? 12.6f + 5.4f * bulletDamageLevel
+	float damage = mega ? GetMegaTrapperDamage(bulletDamageLevel)
 	                    : TankStatsFormula::GetTrapperDamage(bulletDamageLevel);
 	if (tankClass == PlayerEvolution::Overtrapper)
-		damage = TankStatsFormula::GetBulletDamage(bulletDamageLevel) * 2.0f;
+		damage = GetOvertrapperDamage(bulletDamageLevel);
 
 	// Trap Penetration
 	// 本家:
@@ -141,7 +141,8 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 	const bool necromancer = tankClass == PlayerEvolution::Necromancer;
 	const bool manager = tankClass == PlayerEvolution::Manager;
 	const bool hybrid = tankClass == PlayerEvolution::Hybrid;
-	const int spawnerCount = (manager || hybrid) ? 1 : overlord ? 4 : 2;
+	const auto deployment = GetDroneDeployment(tankClass);
+	const int spawnerCount = deployment.spawnerCount;
 	const int droneLimit = overseer ? TrapperSettings::OVERSEER_DRONE_LIMIT : TrapperSettings::DRONE_LIMIT;
 	constexpr float COMMAND_DISTANCE = 780.0f;
 	constexpr float DEFENSE_RANGE = 900.0f;
@@ -180,119 +181,15 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 
 	if (tankClass == PlayerEvolution::Factory)
 	{
-		const bool hasTarget = steer || repel || closest < DEFENSE_RANGE * DEFENSE_RANGE;
-		const Vector3 focus = steer || repel ? center + direction * COMMAND_DISTANCE : target;
-		bool occupied[TrapperSettings::FACTORY_DRONE_LIMIT] = {};
-		const auto guide = [&](Bullet& drone)
-		{
-			const int slot = drone.GetDroneSlot();
-			occupied[slot] = true;
-			if (!hasTarget)
-			{
-				const float angle = slot * 6.28318531f / TrapperSettings::FACTORY_DRONE_LIMIT;
-				drone.SetDroneDestination(center + Vector3(std::sin(angle), 0.0f, std::cos(angle)) * (110.0f * scale));
-				drone.SetFactoryAim(Vector3::Zero);
-				return;
-			}
-
-			Vector3 toward = focus - drone.GetPosition();
-			toward.y = 0.0f;
-			const float distance = toward.Length();
-			if (distance > 0.001f)
-				toward *= 1.0f / distance;
-			else
-				toward = direction;
-
-			const Vector3 tangent(-toward.z, 0.0f, toward.x);
-			const float separation = 110.0f * scale;
-			Vector3 destination = focus - toward * separation;
-			if (repel && distance < 55.0f * scale)
-				destination = focus;
-			else if (repel && distance > 240.0f * scale)
-				destination = drone.GetPosition() - toward * COMMAND_DISTANCE;
-			else if (repel || distance <= separation * 1.4f)
-				destination = focus - toward * separation + tangent * (75.0f * scale);
-
-			drone.SetDroneDestination(destination);
-			drone.SetFactoryAim(toward * (repel ? -1.0f : 1.0f));
-		};
-		QueryGOs<Bullet>("bullet", [&](Bullet* drone)
-		{
-			if (drone && drone->IsFactoryDrone() && !drone->IsDead())
-				guide(*drone);
-			return true;
-		});
-		m_droneReload = std::fmax(0.0f, m_droneReload - deltaTime);
-		if (m_droneReload > 0.0f)
-			return;
-
-		for (int slot = 0; slot < TrapperSettings::FACTORY_DRONE_LIMIT; ++slot)
-		{
-			if (occupied[slot])
-				continue;
-			auto* drone = NewGO<Bullet>(0, "bullet");
-			if (!drone)
-				return;
-			const float reloadFactor = stats.GetReloadInterval() / TankStatsFormula::GetReloadInterval(0);
-			const float damage = TankStatsFormula::GetBulletDamage(stats.GetLevel(PlayerStats::BulletDamage));
-			const float health = 400.0f + 300.0f * stats.GetLevel(PlayerStats::BulletPenetration);
-			const float muzzle = TrapperSettings::FACTORY_SPAWNER_OFFSET + 15.0f * TrapperSettings::FACTORY_SPAWNER_LENGTH;
-			const Vector3 exitDirection = direction;
-			drone->Init(center + exitDirection * ((muzzle + 30.0f * TrapperSettings::FACTORY_DRONE_SCALE) * scale),
-			            exitDirection, damage * 2.8f, stats.GetBulletSpeedValue() * 0.65f, health, damage * 280.0f, scale);
-			drone->ConfigureFactoryDrone(slot, damage * 0.16f, static_cast<float>(stats.GetBulletPenetrationValue()),
-			                             stats.GetBulletSpeedValue(), 0.6f * reloadFactor);
-			guide(*drone);
-			m_droneReload = (60.0f / 34.0f) * reloadFactor;
-			return;
-		}
+		UpdateFactoryDrones(player, center, direction, target, deltaTime, steer, repel, closest < DEFENSE_RANGE * DEFENSE_RANGE,
+		                     COMMAND_DISTANCE);
 		return;
 	}
 
 	if (tankClass == PlayerEvolution::Battleship)
 	{
-		const auto battleshipDestination = [&](int spawner)
-		{
-			if (spawner < 2 && steer)
-				return center + direction * (repel ? -COMMAND_DISTANCE : COMMAND_DISTANCE);
-			if (closest < DEFENSE_RANGE * DEFENSE_RANGE)
-				return target;
-
-			return center + TrapperSettings::GetBattleshipSpawnerDirection(direction, spawner) * DEFENSE_RANGE;
-		};
-		QueryGOs<Bullet>("bullet", [&](Bullet* drone)
-		{
-			if (drone && drone->IsBattleshipDrone() && !drone->IsDead())
-				drone->SetDroneDestination(battleshipDestination(drone->GetDroneSlot()));
-			return true;
-		});
-		const float reload = 0.6f * stats.GetReloadInterval() / TankStatsFormula::GetReloadInterval(0);
-		const float damage = TankStatsFormula::GetBulletDamage(stats.GetLevel(PlayerStats::BulletDamage)) * 0.15f;
-		for (int pair = 0; pair < 2; ++pair)
-		{
-			float& cooldown = m_battleshipReload[pair];
-			cooldown -= deltaTime;
-			if (cooldown > 0.0f)
-				continue;
-			if (pair == 0 && !steer)
-			{
-				cooldown = 0.0f;
-				continue;
-			}
-			cooldown = std::fmax(0.0f, cooldown + reload);
-			for (int spawner = pair * 2; spawner < pair * 2 + 2; ++spawner)
-			{
-				auto* drone = NewGO<Bullet>(0, "bullet");
-				if (!drone)
-					continue;
-				const Vector3 facing = TrapperSettings::GetBattleshipSpawnerDirection(direction, spawner);
-				const float muzzle = 15.0f * TrapperSettings::BATTLESHIP_SPAWNER_LENGTH + 8.0f;
-				const Vector3 origin = TrapperSettings::GetBattleshipSpawnerPosition(center, direction, spawner, scale);
-				drone->Init(origin + facing * (muzzle * scale), facing, damage, stats.GetBulletSpeedValue() * 1.2f,
-				            static_cast<float>(stats.GetBulletPenetrationValue()), damage * 100.0f, scale);
-				drone->ConfigureBattleshipDrone(spawner, battleshipDestination(spawner));
-			}
-		}
+		UpdateBattleshipDrones(player, center, direction, target, deltaTime, steer, repel, closest < DEFENSE_RANGE * DEFENSE_RANGE,
+		                     COMMAND_DISTANCE, DEFENSE_RANGE);
 		return;
 	}
 
@@ -304,9 +201,12 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 		if (steer || repel)
 		{
 			const Vector3 side = TrapperSettings::GetOverseerSpawnerDirection(direction, 0);
-			const int column = necromancer ? slot % 8 : slot;
+			int column = slot;
+			float depth = 0.0f;
+			if (necromancer)
+				GetNecromancerDroneCommandSlot(slot, column, depth);
+			depth *= scale;
 			const float spacing = (static_cast<float>(column) - 3.5f) * 36.0f * scale;
-			const float depth = necromancer ? (slot / 8) * 45.0f * scale : 0.0f;
 			return center + direction * ((repel ? -1.0f : 1.0f) * (COMMAND_DISTANCE - depth)) + side * spacing;
 		}
 		if (closest < DEFENSE_RANGE * DEFENSE_RANGE)
@@ -314,18 +214,14 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 
 		if (overseer)
 		{
-			const int ringSize = necromancer ? 12 : TrapperSettings::OVERSEER_DRONE_LIMIT;
+			const int ringSize = necromancer ? GetNecromancerPatrolRingSize() : TrapperSettings::OVERSEER_DRONE_LIMIT;
 			const float angle = m_dronePatrolAngle + (slot % ringSize) * 6.28318531f / ringSize;
 			const float radius = 125.0f + (slot / ringSize) * 50.0f;
 			return center + Vector3(std::sin(angle), 0.0f, std::cos(angle)) * (radius * scale);
 		}
-		const Vector3 rear = hybrid ? direction * -1.0f : TrapperSettings::GetTriDirection(direction, slot + 1);
 		if (hybrid)
-		{
-			const Vector3 side(rear.z, 0.0f, -rear.x);
-			return center + (rear * 86.0f + side * (slot == 0 ? -22.0f : 22.0f)) * scale;
-		}
-		return center + rear * (86.0f * scale);
+			return center + GetHybridDroneStandbyOffset(direction, slot) * scale;
+		return center + TrapperSettings::GetTriDirection(direction, slot + 1) * (86.0f * scale);
 	};
 
 	bool occupied[TrapperSettings::NECROMANCER_MAX_DRONES] = {};
@@ -339,7 +235,7 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 		}
 		return true;
 	});
-	if (necromancer)
+	if (necromancer || spawnerCount == 0)
 		return;
 
 	m_droneReload = std::fmax(0.0f, m_droneReload - deltaTime);
@@ -348,7 +244,7 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 
 	const int damageLevel = stats.GetLevel(PlayerStats::BulletDamage);
 	// 引用のTank弾10に対するドローン9.75をBolv.ioの弾威力へ換算する。
-	const float damage = TankStatsFormula::GetBulletDamage(damageLevel) * (overseer ? 1.4f : 0.975f);
+	const float damage = TankStatsFormula::GetBulletDamage(damageLevel) * deployment.damage;
 	const float health = 400.0f + 300.0f * stats.GetLevel(PlayerStats::BulletPenetration);
 	const float muzzle = TrapperSettings::DRONE_SPAWNER_TIP * TrapperSettings::DRONE_SPAWNER_LENGTH +
 	                     TrapperSettings::DRONE_SPAWNER_OFFSET + 40.0f * TrapperSettings::DRONE_MODEL_SCALE;
@@ -364,13 +260,13 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 			break;
 		const Vector3 facing = hybrid ? direction * -1.0f : manager ? direction : overseer ? TrapperSettings::GetManualSpawnerDirection(direction, spawner, overlord)
 		                                : TrapperSettings::GetTriDirection(direction, slot + 1);
-		drone->Init(center + facing * (muzzle * scale), facing, damage, stats.GetBulletSpeedValue() * (overseer ? 0.8f : 1.0f),
+		drone->Init(center + facing * (muzzle * scale), facing, damage, stats.GetBulletSpeedValue() * deployment.speed,
 		            health, damage * 100.0f, scale);
 		drone->ConfigureDrone(slot, destination(slot), overseer);
 		if (!overlord)
 			firedSpawner[spawner] = true;
 		const int reloadTicks = SPAWN_TICKS[stats.GetLevel(PlayerStats::Reload)];
-		m_droneReload = (overseer || hybrid) ? (60.0f / (manager ? 34.0f : 17.0f)) * reloadTicks / SPAWN_TICKS[0]
+		m_droneReload = deployment.reloadAtZero > 0.0f ? deployment.reloadAtZero * reloadTicks / SPAWN_TICKS[0]
 		                        : reloadTicks * DIEP_TICK_SECONDS;
 		if (hybrid || (overlord && ++nextOverlordSpawner == spawnerCount))
 			break;
@@ -392,4 +288,23 @@ float TankWeapon::GetTrapperReloadInterval(int reloadLevel, bool mega) const
 
 	const int* reloadTicks = mega ? MEGA_TRAPPER_RELOAD_TICKS : TRAPPER_RELOAD_TICKS;
 	return static_cast<float>(reloadTicks[reloadLevel]) * DIEP_TICK_SECONDS;
+}
+
+TankWeapon::DroneDeployment TankWeapon::GetDroneDeployment(PlayerEvolution::TankClass tankClass)
+{
+	switch (tankClass)
+	{
+	case PlayerEvolution::Overseer:
+		return GetOverseerDroneDeployment();
+	case PlayerEvolution::Overlord:
+		return GetOverlordDroneDeployment();
+	case PlayerEvolution::Manager:
+		return GetManagerDroneDeployment();
+	case PlayerEvolution::Hybrid:
+		return GetHybridDroneDeployment();
+	case PlayerEvolution::Overtrapper:
+		return GetOvertrapperDroneDeployment();
+	default:
+		return {0, 0.0f, 0.0f, 0.0f};
+	}
 }

@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "TankWeapon.h"
+#include "TankStatsFormula.h"
 
 #include <cstdlib>
 
@@ -21,4 +22,9 @@ void TankWeapon::FireMachineGun(const Vector3& playerPosition, const Vector3& ai
 
 	// Twinから切り替えた場合のために初期化。
 	m_twinFireLeft = true;
+}
+
+TankWeapon::ProjectileModifiers TankWeapon::GetMachineGunProjectileModifiers()
+{
+	return {TankStatsFormula::GetMachineGunBulletDamageMultiplier(), 1.0f, 1.0f};
 }

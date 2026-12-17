@@ -35,6 +35,53 @@ public:
 	const std::array<Vector3, 5>& GetPeripheralTurretDirections() const { return m_peripheralTurretDirections; }
 
 private:
+	static float GetOvertrapperDamage(int level);
+	static float GetMegaTrapperDamage(int level);
+	static float GetAutoGunnerTurretDamage(int level);
+	static float GetAutoTrapperTurretDamage(int level);
+	static float GetAutoSmasherTurretDamage(int level, int maxLevel);
+	struct DroneDeployment
+	{
+		int spawnerCount;
+		float damage;
+		float speed;
+		float reloadAtZero;
+	};
+	static DroneDeployment GetDroneDeployment(PlayerEvolution::TankClass tankClass);
+	static DroneDeployment GetOverseerDroneDeployment();
+	static DroneDeployment GetOverlordDroneDeployment();
+	static DroneDeployment GetManagerDroneDeployment();
+	static DroneDeployment GetHybridDroneDeployment();
+	static DroneDeployment GetOvertrapperDroneDeployment();
+	static Vector3 GetHybridDroneStandbyOffset(const Vector3& direction, int slot);
+	static void GetNecromancerDroneCommandSlot(int slot, int& column, float& depth);
+	static int GetNecromancerPatrolRingSize();
+
+	struct ProjectileModifiers
+	{
+		float damage;
+		float penetration;
+		float speed;
+	};
+	ProjectileModifiers GetProjectileModifiers(PlayerEvolution::TankClass tankClass) const;
+	static ProjectileModifiers GetTwinProjectileModifiers();
+	static ProjectileModifiers GetTripleShotProjectileModifiers();
+	static ProjectileModifiers GetMachineGunProjectileModifiers();
+	static ProjectileModifiers GetGunnerTrapperProjectileModifiers();
+	static ProjectileModifiers GetGunnerProjectileModifiers();
+	static ProjectileModifiers GetAutoGunnerProjectileModifiers();
+	static ProjectileModifiers GetSkimmerProjectileModifiers();
+	static ProjectileModifiers GetRocketeerProjectileModifiers();
+	static ProjectileModifiers GetDestroyerProjectileModifiers();
+	static ProjectileModifiers GetAnnihilatorProjectileModifiers();
+	static ProjectileModifiers GetQuadTankProjectileModifiers();
+	void UpdateFactoryDrones(const Player& player, const Vector3& center, const Vector3& direction,
+                                      const Vector3& target, float deltaTime, bool steer, bool repel, bool targetInRange,
+                                      float COMMAND_DISTANCE);
+	void UpdateBattleshipDrones(const Player& player, const Vector3& center, const Vector3& direction,
+                                      const Vector3& target, float deltaTime, bool steer, bool repel, bool targetInRange,
+                                      float COMMAND_DISTANCE, float DEFENSE_RANGE);
+
 	void FireGunner(const Vector3& playerPosition, const Vector3& aimDirection, PlayerEvolution::TankClass tankClass);
 	void FireDestroyer(const Vector3& playerPosition, const Vector3& aimDirection);
 	void FireAnnihilator(const Vector3& playerPosition, const Vector3& aimDirection);

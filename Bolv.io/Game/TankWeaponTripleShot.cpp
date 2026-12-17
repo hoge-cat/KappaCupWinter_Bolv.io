@@ -34,3 +34,8 @@ float TankWeapon::GetTripleShotReloadMultiplier() const
 	// 本家にさらに近づける場合はここだけ調整可能。
 	return 1.0f;
 }
+
+TankWeapon::ProjectileModifiers TankWeapon::GetTripleShotProjectileModifiers()
+{
+	return {0.7f, 1.0f, 1.0f};
+}

@@ -31,3 +31,8 @@ float TankWeapon::GetTwinReloadMultiplier() const
 {
 	return TWIN_RELOAD_MULTIPLIER;
 }
+
+TankWeapon::ProjectileModifiers TankWeapon::GetTwinProjectileModifiers()
+{
+	return {0.585f, 0.9f, 1.0f};
+}

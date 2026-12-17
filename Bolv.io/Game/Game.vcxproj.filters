@@ -462,6 +462,36 @@
     <ClCompile Include="TankLandmine.cpp">
       <Filter>03_戦車\ランドマイン（Landmine）</Filter>
     </ClCompile>
+    <ClCompile Include="TankGunnerTrapper.cpp">
+      <Filter>03_戦車\ガンナートラッパー（GunnerTrapper）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankAutoGunner.cpp">
+      <Filter>03_戦車\オートガンナー（AutoGunner）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankFactory.cpp">
+      <Filter>03_戦車\ファクトリー（Factory）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankOverseer.cpp">
+      <Filter>03_戦車\オーバーシーア（Overseer）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankOverlord.cpp">
+      <Filter>03_戦車\オーバーロード（Overlord）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankManager.cpp">
+      <Filter>03_戦車\マネージャー（Manager）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankOvertrapper.cpp">
+      <Filter>03_戦車\オーバートラッパー（Overtrapper）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankAutoSmasher.cpp">
+      <Filter>03_戦車\オートスマッシャー（AutoSmasher）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankAutoTrapper.cpp">
+      <Filter>03_戦車\オートトラッパー（AutoTrapper）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankMegaTrapper.cpp">
+      <Filter>03_戦車\メガトラッパー（MegaTrapper）</Filter>
+    </ClCompile>
     <ClCompile Include="TankVisual.cpp">
       <Filter>03_戦車\共通</Filter>
     </ClCompile>
