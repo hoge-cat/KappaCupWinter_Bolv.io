@@ -38,3 +38,8 @@ void TankWeapon::FireGunner(const Vector3& playerPosition, const Vector3& aimDir
 		     trapper ? GunnerSettings::TRAPPER_BULLET_SIZE : GunnerSettings::BULLET_SIZE, barrel.length);
 		m_gunnerStep = (step + 1) % count;
 }
+
+TankWeapon::ProjectileModifiers TankWeapon::GetGunnerProjectileModifiers()
+{
+	return {GunnerSettings::BULLET_DAMAGE_MULTIPLIER, GunnerSettings::BULLET_PENETRATION_MULTIPLIER, GunnerSettings::BULLET_SPEED_MULTIPLIER};
+}

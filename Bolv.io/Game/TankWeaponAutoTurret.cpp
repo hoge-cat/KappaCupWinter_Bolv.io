@@ -95,9 +95,9 @@ void TankWeapon::UpdateAutoTurret(Player& player, const Vector3& position, const
 	const auto& stats = player.GetStats();
 	const int damageLevel = stats.GetLevel(PlayerStats::BulletDamage);
 	const int maxLevel = player.GetMaxUpgradeLevel(PlayerStats::BulletDamage);
-	const float damage = autoGunner ? TankStatsFormula::GetBulletDamage(damageLevel) * GunnerSettings::AUTO_GUNNER_TURRET_DAMAGE_MULTIPLIER
-	                   : autoSmasher ? TankStatsFormula::GetBulletDamage(damageLevel, maxLevel) * 0.30f
-	                                 : 3.15f + 1.35f * damageLevel;
+	const float damage = autoGunner ? GetAutoGunnerTurretDamage(damageLevel)
+	                   : autoSmasher ? GetAutoSmasherTurretDamage(damageLevel, maxLevel)
+	                                 : GetAutoTrapperTurretDamage(damageLevel);
 	const int collisionDamage = static_cast<int>(std::lround(damage * 25.0f));
 	const float muzzle = 50.0f * TrapperSettings::AUTO_TURRET_BARREL_LENGTH + 6.0f * BULLET_SIZE;
 	const Vector3 shotPosition = turretPosition + targetDirection * (muzzle * levelScale);

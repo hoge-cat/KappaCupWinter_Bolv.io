@@ -22,3 +22,8 @@ void TankWeapon::FireQuadTank(const Vector3& playerPosition, const Vector3& aimD
 	// 左
 	Fire(playerPosition, aimDirection, 0.0f, -90.0f);
 }
+
+TankWeapon::ProjectileModifiers TankWeapon::GetQuadTankProjectileModifiers()
+{
+	return {0.75f, 1.0f, 1.0f};
+}

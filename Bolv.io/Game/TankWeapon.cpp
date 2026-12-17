@@ -507,105 +507,12 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 
 		collisionDamage = player->GetBulletCollisionDamage();
 
-		// 基本値に砲身ごとの倍率を掛ける。HPへ反映するまで丸めず、
-		// Twinの4.55など、一発に含まれる小数も保持する。
-		float damageMultiplier = 1.0f;
-		float penetrationMultiplier = 1.0f;
-		if (const auto* pattern = TwinEvolution::Find(tankClass))
-		{
-			damageMultiplier = pattern->damage;
-			penetrationMultiplier = pattern->penetration;
-		}
-		else if (tankClass == PlayerEvolution::Twin)
-		{
-			damageMultiplier = 0.585f;
-			penetrationMultiplier = 0.9f;
-		}
-		else if (tankClass == PlayerEvolution::TripleShot)
-		{
-			damageMultiplier = 0.7f;
-		}
-		else if (tankClass == PlayerEvolution::MachineGun)
-		{
-			damageMultiplier = TankStatsFormula::GetMachineGunBulletDamageMultiplier();
-		}
-		else if (tankClass == PlayerEvolution::GunnerTrapper)
-		{
-			// 前方弾はガンナーと同じ威力で、弾速・貫通はBasicと同じ。
-			damageMultiplier = GunnerSettings::BULLET_DAMAGE_MULTIPLIER;
-		}
-		else if (tankClass == PlayerEvolution::Gunner || tankClass == PlayerEvolution::AutoGunner)
-		{
-			damageMultiplier = tankClass == PlayerEvolution::AutoGunner ? GunnerSettings::AUTO_GUNNER_MAIN_DAMAGE_MULTIPLIER
-			                                                           : GunnerSettings::BULLET_DAMAGE_MULTIPLIER;
-			penetrationMultiplier = GunnerSettings::BULLET_PENETRATION_MULTIPLIER;
-			speed *= GunnerSettings::BULLET_SPEED_MULTIPLIER;
-		}
-		else if (tankClass == PlayerEvolution::Skimmer)
-		{
-			// 現行Destroyerの主砲威力の半分。
-			damageMultiplier = 1.5f;
-			penetrationMultiplier = 2.0f;
-			speed *= 0.7f;
-		}
-		else if (tankClass == PlayerEvolution::Rocketeer)
-		{
-			damageMultiplier = 2.5f;
-			penetrationMultiplier = 2.2f;
-			speed *= 0.62f;
-		}
-		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid ||
-		         tankClass == PlayerEvolution::Annihilator)
-		{
-			// Basic基準で威力3倍、弾の耐久2倍。
-			damageMultiplier = 3.0f;
-			penetrationMultiplier = 2.0f;
-			speed *= tankClass == PlayerEvolution::Annihilator ? TankStatsFormula::ANNIHILATOR_BULLET_SPEED_MULTIPLIER : 0.7f;
-		}
-		else if (tankClass == PlayerEvolution::QuadTank)
-		{
-			damageMultiplier = 0.75f;
-		}
-		else if (tankClass == PlayerEvolution::TwinFlank)
-		{
-			damageMultiplier = GetTwinFlankBulletDamageMultiplier();
-			penetrationMultiplier = GetTwinFlankBulletPenetrationMultiplier();
-		}
-		else if (const auto* pattern = HunterEvolution::Find(tankClass))
-		{
-			damageMultiplier = pattern->damage;
-			speed *= pattern->speed;
-		}
-		else if (tankClass == PlayerEvolution::Hunter)
-		{
-			damageMultiplier = GetHunterBulletDamageMultiplier();
-		}
-		damage *= damageMultiplier;
-		collisionDamage *= damageMultiplier;
-		penetration *= penetrationMultiplier;
-
-		// Level Scale
-		const int currentLevel = player->GetProgress().GetLevel();
-
-		levelScale = TankStatsFormula::GetLevelScale(currentLevel);
-
-		// Sniper
-		if (tankClass == PlayerEvolution::Sniper)
-		{
-			speed *= GetSniperBulletSpeedMultiplier();
-		}
-
-		// Assassin
-		else if (UsesAssassinWeapon(tankClass))
-		{
-			speed *= GetAssassinBulletSpeedMultiplier();
-		}
-
-		// Hunter
-		else if (tankClass == PlayerEvolution::Hunter)
-		{
-			speed *= GetHunterBulletSpeedMultiplier();
-		}
+		const auto modifiers = GetProjectileModifiers(tankClass);
+		damage *= modifiers.damage;
+		collisionDamage *= modifiers.damage;
+		penetration *= modifiers.penetration;
+		speed *= modifiers.speed;
+		levelScale = TankStatsFormula::GetLevelScale(player->GetProgress().GetLevel());
 	}
 
 	// 砲身ごとの威力補正。通常の戦車では倍率1のまま。
@@ -714,5 +621,50 @@ void TankWeapon::Fire(const Vector3& playerPosition, const Vector3& aimDirection
 	if (audioManager != nullptr)
 	{
 		audioManager->PlayShootSE();
+	}
+}
+
+TankWeapon::ProjectileModifiers TankWeapon::GetProjectileModifiers(PlayerEvolution::TankClass tankClass) const
+{
+	if (const auto* pattern = TwinEvolution::Find(tankClass))
+		return {pattern->damage, pattern->penetration, 1.0f};
+	if (const auto* pattern = HunterEvolution::Find(tankClass))
+		return {pattern->damage, 1.0f, pattern->speed};
+	if (UsesAssassinWeapon(tankClass))
+		return {1.0f, 1.0f, GetAssassinBulletSpeedMultiplier()};
+
+	switch (tankClass)
+	{
+	case PlayerEvolution::Twin:
+		return GetTwinProjectileModifiers();
+	case PlayerEvolution::TripleShot:
+		return GetTripleShotProjectileModifiers();
+	case PlayerEvolution::MachineGun:
+		return GetMachineGunProjectileModifiers();
+	case PlayerEvolution::GunnerTrapper:
+		return GetGunnerTrapperProjectileModifiers();
+	case PlayerEvolution::Gunner:
+		return GetGunnerProjectileModifiers();
+	case PlayerEvolution::AutoGunner:
+		return GetAutoGunnerProjectileModifiers();
+	case PlayerEvolution::Skimmer:
+		return GetSkimmerProjectileModifiers();
+	case PlayerEvolution::Rocketeer:
+		return GetRocketeerProjectileModifiers();
+	case PlayerEvolution::Destroyer:
+	case PlayerEvolution::Hybrid:
+		return GetDestroyerProjectileModifiers();
+	case PlayerEvolution::Annihilator:
+		return GetAnnihilatorProjectileModifiers();
+	case PlayerEvolution::QuadTank:
+		return GetQuadTankProjectileModifiers();
+	case PlayerEvolution::TwinFlank:
+		return {GetTwinFlankBulletDamageMultiplier(), GetTwinFlankBulletPenetrationMultiplier(), 1.0f};
+	case PlayerEvolution::Hunter:
+		return {GetHunterBulletDamageMultiplier(), 1.0f, GetHunterBulletSpeedMultiplier()};
+	case PlayerEvolution::Sniper:
+		return {1.0f, 1.0f, GetSniperBulletSpeedMultiplier()};
+	default:
+		return {1.0f, 1.0f, 1.0f};
 	}
 }

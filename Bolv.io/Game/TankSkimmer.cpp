@@ -30,3 +30,8 @@ void TankWeapon::FireSkimmer(const Vector3& playerPosition, const Vector3& aimDi
 		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::SKIMMER_BULLET_SCALE,
 		     TankStatsFormula::SKIMMER_INNER_LENGTH);
 }
+
+TankWeapon::ProjectileModifiers TankWeapon::GetSkimmerProjectileModifiers()
+{
+	return {1.5f, 2.0f, 0.7f};
+}

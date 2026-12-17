@@ -27,3 +27,8 @@ void TankWeapon::FireRocketeer(const Vector3& playerPosition, const Vector3& aim
 {
 		Fire(playerPosition, aimDirection, 0.0f, 0.0f, TankStatsFormula::ROCKETEER_BULLET_SCALE);
 }
+
+TankWeapon::ProjectileModifiers TankWeapon::GetRocketeerProjectileModifiers()
+{
+	return {2.5f, 2.2f, 0.62f};
+}
