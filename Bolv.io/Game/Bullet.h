@@ -1,8 +1,12 @@
 #pragma once
 
+#include <cfloat>
+
 /// <summary>
 /// プレイヤーの弾の移動・命中・貫通力を管理する。
 /// </summary>
+class ShapeBox;
+
 class Bullet : public IGameObject
 {
 public:
@@ -35,6 +39,26 @@ public:
 	void Init(const Vector3& position, const Vector3& direction, float damage, float speed, float penetration,
 	          float collisionDamage, float levelScale);
 
+	void ConfigureDrone(int slot, const Vector3& destination, bool overseer, bool square = false);
+	void ConfigureFactoryDrone(int slot, float shotDamage, float shotHealth, float shotSpeed, float shotInterval);
+	void ConfigureSkimmerShell(float damage, float health, float speed, float interval, bool reverse);
+	void ConfigureRocket(float damage, float health, float speed, float interval);
+	bool HasPayload() const { return m_payloadShotInterval > 0.0f; }
+	bool IsRocket() const { return m_rocketLaunchSpeed > 0.0f; }
+	float GetSkimmerAngle() const { return m_skimmerAngle; }
+	bool IsFactoryDrone() const { return m_factoryDrone; }
+	void SetFactoryAim(const Vector3& direction) { m_factoryAim = direction; }
+	const Vector3& GetFactoryFacing() const { return m_factoryFacing; }
+	void ConfigureBattleshipDrone(int spawner, const Vector3& destination);
+	bool IsBattleshipDrone() const { return m_battleshipDrone; }
+	static bool TryConvertSquare(const ShapeBox& shape);
+	bool IsSquareDrone() const { return m_squareDrone; }
+	bool IsDrone() const { return m_droneSlot >= 0; }
+	bool IsOverseerDrone() const { return m_overseerDrone; }
+	int GetDroneSlot() const { return m_droneSlot; }
+	void SetDroneDestination(const Vector3& destination) { m_droneDestination = destination; }
+	const Vector3& GetDirection() const { return m_direction; }
+
 	/// <summary>
 	/// 索敵時に無効な弾を除外する。
 	/// </summary>
@@ -48,7 +72,7 @@ public:
 	/// </summary>
 	Vector3 GetVelocity() const
 	{
-		return m_direction * m_speed;
+		return IsDrone() ? m_droneVelocity : m_direction * m_speed;
 	}
 
 	/// <summary>
@@ -64,7 +88,7 @@ public:
 	/// </summary>
 	float GetRemainingLifetime() const
 	{
-		return m_remainingTime;
+		return IsDrone() && !m_battleshipDrone ? FLT_MAX : m_remainingTime;
 	}
 
 	// Renderer用
@@ -93,8 +117,34 @@ private:
 
 	// Movement
 	float m_speed = 500.0f;
+	static constexpr float LIFETIME = 3.0f;
+	float m_remainingTime = LIFETIME;
 
-	float m_remainingTime = 3.0f;
+	void UpdateFactoryShooting(float deltaTime);
+	void UpdatePayloadShooting(float deltaTime);
+	float m_payloadShotInterval = 0.0f;
+	float m_payloadShotCooldown = 0.0f;
+	float m_payloadShotDamage = 0.0f;
+	float m_payloadShotHealth = 0.0f;
+	float m_payloadShotSpeed = 0.0f;
+	float m_skimmerAngle = 0.0f;
+	float m_skimmerSpin = 0.0f;
+	float m_rocketLaunchSpeed = 0.0f;
+	bool m_factoryDrone = false;
+	Vector3 m_factoryAim = Vector3::Zero;
+	Vector3 m_factoryFacing = Vector3::AxisZ;
+	float m_factoryShotDamage = 0.0f;
+	float m_factoryShotHealth = 0.0f;
+	float m_factoryShotSpeed = 0.0f;
+	float m_factoryShotInterval = 0.0f;
+	float m_factoryShotCooldown = 0.0f;
+	bool m_battleshipDrone = false;
+	bool m_squareDrone = false;
+	bool m_overseerDrone = false;
+	int m_droneSlot = -1;
+	Vector3 m_droneDestination = Vector3::Zero;
+	Vector3 m_droneVelocity = Vector3::Zero;
+	float m_droneImpactCooldown = 0.0f;
 
 	// Level Scale
 	float m_levelScale = 1.0f;

@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "ArenaBounds.h"
 #include "EnemyBullet.h"
 #include "BulletImpact.h"
 
@@ -127,7 +128,8 @@ void EnemyBullet::Update()
 
 	const Vector3 previousPosition = m_position;
 
-	const Vector3 nextPosition = m_position + m_direction * m_speed * deltaTime;
+	Vector3 nextPosition = m_position + m_direction * m_speed * deltaTime;
+	const bool hitStage = ArenaBounds::ClipProjectile(previousPosition, nextPosition, m_radius);
 
 	// 違う戦車が発射した弾同士も相殺し、敵AIの迎撃を実際の衝突へつなげる。
 	// 同じ組を両方のUpdateで処理しない。発射した本人の弾同士は無視する。
@@ -281,7 +283,13 @@ void EnemyBullet::Update()
 	// 通常の敵弾や、プレイヤー被弾・弾同士の相殺処理は変えない。
 	if (m_ignoreShapes)
 	{
-		m_position = nextPosition;
+		if (hitStage)
+		{
+			BulletImpact::Emit(nextPosition, m_levelScale, true);
+			DeleteGO(this);
+		}
+		else
+			m_position = nextPosition;
 		return;
 	}
 
@@ -356,6 +364,13 @@ void EnemyBullet::Update()
 	{
 		DeleteGO(this);
 
+		return;
+	}
+
+	if (hitStage)
+	{
+		BulletImpact::Emit(nextPosition, m_levelScale, true);
+		DeleteGO(this);
 		return;
 	}
 

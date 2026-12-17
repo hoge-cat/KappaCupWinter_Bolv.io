@@ -40,32 +40,61 @@ void TankVisual::UpdateStalker(const Vector3& position, const Quaternion& bodyRo
 
 void TankVisual::RenderStalkerFade(float opacity)
 {
+	const bool landmine = m_tankClass == PlayerEvolution::Landmine;
+	ModelInitData data;
+	data.m_fxFilePath = "Assets/shader/StalkerFade.fx";
+	data.m_alphaBlendMode = AlphaBlendMode_Trans;
+	data.m_isDepthWrite = false;
+	data.m_colorBufferFormat[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
+	data.m_expandConstantBuffer = &m_stalkerFadeParameters;
+	data.m_expandConstantBufferSize = sizeof(m_stalkerFadeParameters);
 	if (!m_stalkerFadeBody.IsInited())
 	{
-		ModelInitData data;
-		data.m_fxFilePath = "Assets/shader/StalkerFade.fx";
 		data.m_tkmFilePath = "Assets/modelData/tank/TankBody.tkm";
-		data.m_alphaBlendMode = AlphaBlendMode_Trans;
-		data.m_isDepthWrite = false;
-		data.m_colorBufferFormat[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
-		data.m_expandConstantBuffer = &m_stalkerFadeParameters;
-		data.m_expandConstantBufferSize = sizeof(m_stalkerFadeParameters);
 		m_stalkerFadeBody.Init(data);
-		data.m_tkmFilePath = "Assets/modelData/tank/TankMachineGunBarrel.tkm";
-		m_stalkerFadeBarrel.Init(data);
 	}
 	m_stalkerFadeParameters.x = opacity;
 	m_stalkerFadeBody.UpdateWorldMatrix(m_stalkerBodyPosition, m_stalkerBodyRotation, Vector3::One * m_levelScale);
-	m_stalkerFadeBarrel.UpdateWorldMatrix(m_machineGunBarrelRender.GetVisualPosition(), m_stalkerBarrelRotation,
-	    Vector3(STALKER_BARREL_WIDTH, STALKER_BARREL_WIDTH, STALKER_BARREL_LENGTH) * m_levelScale);
+	if (landmine)
+	{
+		data.m_tkmFilePath = "Assets/modelData/tank/TankSmasherShell.tkm";
+		for (int i = 0; i < 2; ++i)
+		{
+			auto& shell = m_landmineFadeShells[i];
+			if (!shell.IsInited())
+				shell.Init(data);
+			shell.UpdateWorldMatrix(m_stalkerBodyPosition, m_landmineShellRotations[i], Vector3::One * m_levelScale);
+		}
+		g_renderingEngine->AddRenderObject(this);
+		return;
+	}
+	if (!m_stalkerFadeBarrel.IsInited())
+	{
+		data.m_tkmFilePath = "Assets/modelData/tank/TankMachineGunBarrel.tkm";
+		m_stalkerFadeBarrel.Init(data);
+	}
+	const bool manager = m_tankClass == PlayerEvolution::Manager;
+	const Vector3 barrelPosition = manager ? m_managerSpawnerPosition : m_machineGunBarrelRender.GetVisualPosition();
+	const Vector3 barrelScale = manager ? m_managerSpawnerScale :
+	    Vector3(STALKER_BARREL_WIDTH, STALKER_BARREL_WIDTH, STALKER_BARREL_LENGTH) * m_levelScale;
+	m_stalkerFadeBarrel.UpdateWorldMatrix(barrelPosition, m_stalkerBarrelRotation, barrelScale);
 	g_renderingEngine->AddRenderObject(this);
 }
 
 void TankVisual::OnTlanslucentRender(RenderContext& rc)
 {
 	const Vector3 eye = g_camera3D->GetPosition();
+	if (m_tankClass == PlayerEvolution::Landmine)
+	{
+		for (auto& shell : m_landmineFadeShells)
+			shell.Draw(rc);
+		m_stalkerFadeBody.Draw(rc);
+		return;
+	}
 	const float bodyDistance = (m_stalkerBodyPosition - eye).LengthSq();
-	const float barrelDistance = (m_machineGunBarrelRender.GetVisualPosition() - eye).LengthSq();
+	const Vector3 barrelPosition = m_tankClass == PlayerEvolution::Manager
+	    ? m_managerSpawnerPosition : m_machineGunBarrelRender.GetVisualPosition();
+	const float barrelDistance = (barrelPosition - eye).LengthSq();
 	if (barrelDistance > bodyDistance)
 	{
 		m_stalkerFadeBarrel.Draw(rc);

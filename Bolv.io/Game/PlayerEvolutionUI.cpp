@@ -27,8 +27,18 @@ namespace
 	                               "Assets/sprite/evolution/TripleTwin.dds", "Assets/sprite/evolution/Ranger.dds",
 	                               "Assets/sprite/evolution/Stalker.dds", "Assets/sprite/evolution/Predator.dds",
 	                               "Assets/sprite/evolution/Streamliner.dds", "Assets/sprite/evolution/Gunner.dds",
-	                               "Assets/sprite/evolution/GunnerTrapper.dds", "Assets/sprite/evolution/Annihilator.dds"};
-	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::Annihilator + 1,
+	                               "Assets/sprite/evolution/GunnerTrapper.dds", "Assets/sprite/evolution/Annihilator.dds",
+	                               "Assets/sprite/evolution/MegaTrapper.dds", "Assets/sprite/evolution/TriTrapper.dds",
+	                               "Assets/sprite/evolution/AutoTrapper.dds", "Assets/sprite/evolution/Overtrapper.dds",
+	                               "Assets/sprite/evolution/AutoGunner.dds", "Assets/sprite/evolution/Overseer.dds",
+	                               "Assets/sprite/evolution/Overlord.dds", "Assets/sprite/evolution/Manager.dds", "Assets/sprite/evolution/Necromancer.dds", "Assets/sprite/evolution/Battleship.dds", "Assets/sprite/evolution/Factory.dds",
+	                               "Assets/sprite/evolution/Hybrid.dds", "Assets/sprite/evolution/Auto3.dds",
+	                               "Assets/sprite/evolution/Auto5.dds", "Assets/sprite/evolution/Spike.dds",
+	                               "Assets/sprite/evolution/Landmine.dds", "Assets/sprite/evolution/AutoSmasher.dds",
+	                               "Assets/sprite/evolution/TriAngle.dds", "Assets/sprite/evolution/Booster.dds",
+	                               "Assets/sprite/evolution/Fighter.dds", "Assets/sprite/evolution/Skimmer.dds",
+	                               "Assets/sprite/evolution/Rocketeer.dds"};
+	static_assert(sizeof(PREVIEW_FILES) / sizeof(PREVIEW_FILES[0]) == PlayerEvolution::Rocketeer + 1,
 	              "進化先を追加したらプレビューも登録してください。");
 }
 
@@ -166,7 +176,14 @@ void PlayerEvolutionUI::UpdateCards()
 		const bool hover = ControllerInput::IsCurrent()
 		    ? m_controllerFocused && i == m_selectedCard
 		    : IsMouseOver(center, CARD_SIZE, CARD_SIZE);
-		Vector4 color = CARD_COLORS[i];
+		Vector4 color = (tankClass == PlayerEvolution::Necromancer || tankClass == PlayerEvolution::Battleship)
+		    ? CARD_COLORS[1] : tankClass == PlayerEvolution::Factory ? CARD_COLORS[5] :
+	      (tankClass == PlayerEvolution::Hybrid || tankClass == PlayerEvolution::Auto5 ||
+	       tankClass == PlayerEvolution::Landmine || tankClass == PlayerEvolution::TriAngle ||
+	       tankClass == PlayerEvolution::Booster) ? CARD_COLORS[0] :
+	      (tankClass == PlayerEvolution::Auto3 || tankClass == PlayerEvolution::Rocketeer) ? CARD_COLORS[3] :
+	      (tankClass == PlayerEvolution::AutoSmasher || tankClass == PlayerEvolution::Fighter) ? CARD_COLORS[1] :
+	      (tankClass == PlayerEvolution::Spike || tankClass == PlayerEvolution::Skimmer) ? CARD_COLORS[2] : CARD_COLORS[i];
 		if (hover)
 		{
 			color.x = std::fmin(1.0f, color.x * 1.08f);

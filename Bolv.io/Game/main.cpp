@@ -54,8 +54,20 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 	// 初期化を行うコードを書くのはここまで！！！
 	//////////////////////////////////////
 	// ここからゲームループ。
+#if defined(K2_DEBUG) && defined(_DEBUG)
+	bool fpsVisible = false;
+	bool wasF1Pressed = (GetAsyncKeyState(VK_F1) & 0x8000) != 0;
+#endif
 	while (DispatchWindowMessage())
 	{
+#if defined(K2_DEBUG) && defined(_DEBUG)
+		const bool f1Pressed = (GetAsyncKeyState(VK_F1) & 0x8000) != 0;
+		if (f1Pressed && !wasF1Pressed && GetForegroundWindow() == g_hWnd) {
+			fpsVisible = !fpsVisible;
+			nsK2EngineLow::g_engine->SetFpsVisible(fpsVisible);
+		}
+		wasF1Pressed = f1Pressed;
+#endif
 		ControllerInput::Update();
 
 		K2Engine::GetInstance()->Execute();

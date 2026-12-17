@@ -1,6 +1,11 @@
 ﻿#pragma once
+#include <array>
+#include <vector>
+#include <cstdint>
 #include "SprayerShotPattern.h"
 #include "PlayerEvolution.h"
+
+class Player;
 
 // 自機の射撃を管理する。
 /// <summary>
@@ -15,6 +20,7 @@ public:
 	void ResetInputAfterPause()
 	{
 		m_waitForFireRelease = true;
+		m_triAngleHoldTime = 0.0f;
 		m_hunterSecondShotPending = false;
 		m_hunterSecondShotRemainingTime = 0.0f;
 	}
@@ -23,13 +29,46 @@ public:
 	/// 毎フレームの処理を更新する。
 	/// </summary>
 	void Update(const Vector3& playerPosition, const Vector3& aimDirection);
+	const Vector3& GetAutoTurretDirection() const { return m_autoTurretDirection; }
+
+	const std::array<Vector3, 5>& GetPeripheralTurretDirections() const { return m_peripheralTurretDirections; }
 
 private:
+	struct PeripheralTarget
+	{
+		Vector3 position;
+		std::uintptr_t id;
+		bool shape;
+		float distanceSquared;
+		int assigned;
+	};
+	std::vector<PeripheralTarget> m_peripheralTargetsScratch;
+
 	/// <summary>Twin系の最終進化の砲身から発射する。</summary>
 	void FireTwinEvolution(const Vector3& position, const Vector3& direction, PlayerEvolution::TankClass tankClass);
 	int m_tripletStep = 0;
 	int m_hunterEvolutionStep = 0;
 	int m_gunnerStep = 0;
+	int m_triTrapperStep = 0;
+	float m_triAngleHoldTime = 0.0f;
+	float m_triAngleRearReload = 0.0f;
+	float m_fighterSideReload = 0.0f;
+	void UpdateDrones(const Player& player, const Vector3& position, const Vector3& direction, float deltaTime,
+	                  bool steer = false, bool repel = false);
+	float m_dronePatrolAngle = 0.0f;
+	bool m_autoFire = false;
+	bool m_autoFireKeyHeld = false;
+	float m_battleshipReload[2] = {};
+	float m_droneReload = 0.0f;
+	void UpdateAutoTurret(Player& player, const Vector3& position, const Vector3& forward, float deltaTime);
+	void UpdatePeripheralTurrets(const Player& player, const Vector3& position, const Vector3& aim, float dt, bool manual, int count);
+	std::array<Vector3, 5> m_peripheralTurretDirections{{Vector3::Zero, Vector3::Zero, Vector3::Zero, Vector3::Zero, Vector3::Zero}};
+	std::array<float, 5> m_peripheralTurretReload{};
+	std::array<std::uintptr_t, 5> m_peripheralTargets{};
+	std::array<Vector3, 5> m_peripheralTargetPositions{{Vector3::Zero, Vector3::Zero, Vector3::Zero, Vector3::Zero, Vector3::Zero}};
+	Vector3 m_autoTurretDirection = Vector3::AxisZ;
+	float m_autoTurretReload = 0.0f;
+	std::uintptr_t m_autoTurretTarget = 0;
 	float m_gunnerTrapRemaining = 0.0f;
 	// Octo Tankの十字砲身と斜め砲身を交互に切り替える。
 	bool m_octoDiagonalNext = false;
@@ -63,7 +102,7 @@ private:
 	/// <param name="shotDamageMultiplier">砲身ごとの威力・弾相殺威力の倍率。</param>
 	void Fire(const Vector3& playerPosition, const Vector3& aimDirection, float sideOffset, float angleOffsetDeg,
 	          float bulletSizeMultiplier = 1.0f, float muzzleDistanceMultiplier = 1.0f,
-	          float shotDamageMultiplier = 1.0f);
+	          float shotDamageMultiplier = 1.0f, float shotRecoilMultiplier = 1.0f);
 
 	/// <summary>
 	/// 基本戦車の砲身から弾を発射する。
@@ -178,7 +217,7 @@ private:
 	/// <summary>
 	/// Trapperの発射間隔を取得する。
 	/// </summary>
-	float GetTrapperReloadInterval(int reloadLevel) const;
+	float GetTrapperReloadInterval(int reloadLevel, bool mega) const;
 
 	/// <summary>
 	/// Machine Gunの砲身から弾を発射する。

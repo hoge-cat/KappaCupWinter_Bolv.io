@@ -24,8 +24,16 @@ namespace
 	constexpr int BODY_DAMAGE = 40;
 	constexpr int MAX_PROJECTILES = 96;
 	constexpr float WARNING_DURATION = 3.0f;
+	constexpr float WARNING_PANEL_WIDTH = 1100.0f;
+	constexpr float WARNING_PANEL_HEIGHT = 180.0f;
+	constexpr float WARNING_PANEL_Y = 120.0f;
+	constexpr float WARNING_PULSE_PERIOD = 0.85f;
 	constexpr float SHOT_INTERVAL = 0.35f;
+	constexpr float REGENERATION_PER_SECOND = 1.5f;
+	constexpr float REGENERATION_DELAY = 3.0f;
 	constexpr float TRAP_INTERVAL = 1.2f;
+	constexpr float DEFEAT_DURATION = 2.6f;
+	constexpr float DEFEAT_BURST_TIMES[] = {0.16f, 0.34f, 0.54f, 0.79f};
 
 	struct ProjectileParameters
 	{
@@ -120,11 +128,28 @@ bool DefenderBoss::Start()
 	}
 	BolvUI::Rect(m_barBackground, 808, 26, 0, 460, Vector4(0.13f, 0.13f, 0.16f, 1));
 	BolvUI::Rect(m_barFill, 800, 18, 0, 460, Vector4(0.94f, 0.25f, 0.30f, 1));
-	BolvUI::Rect(m_warningPanel, 1100, 180, 0, 120, Vector4(0.15f, 0.02f, 0.04f, 0.9f));
+	BolvUI::Center(m_name, L"Defender", 0, 505, 0.65f);
+	m_name.SetShadowParam(true, 2.0f, Vector4(0.05f, 0.05f, 0.05f, 1));
+	BolvUI::Rect(m_warningPanel, WARNING_PANEL_WIDTH, WARNING_PANEL_HEIGHT, 0, WARNING_PANEL_Y,
+	             Vector4(0, 0, 0, 0.62f));
+	for (int i = 0; i < 2; ++i)
+	{
+		const float sign = i == 0 ? -1.0f : 1.0f;
+		const float horizontalY = WARNING_PANEL_Y + sign * (WARNING_PANEL_HEIGHT * 0.5f + 5.0f);
+		const float verticalX = sign * (WARNING_PANEL_WIDTH * 0.5f + 5.0f);
+		const Vector4 transparent(1, 0.10f, 0.14f, 0);
+		BolvUI::Rect(m_warningGlow[i], WARNING_PANEL_WIDTH + 24, 14, 0, horizontalY, transparent);
+		BolvUI::Rect(m_warningGlow[i + 2], 14, WARNING_PANEL_HEIGHT + 8, verticalX, WARNING_PANEL_Y, transparent);
+		BolvUI::Rect(m_warningFrame[i], WARNING_PANEL_WIDTH + 14, 3, 0, horizontalY, transparent);
+		BolvUI::Rect(m_warningFrame[i + 2], 3, WARNING_PANEL_HEIGHT + 13, verticalX, WARNING_PANEL_Y, transparent);
+	}
 	BolvUI::Center(m_warning, L"警告：Defenderが接近中", 0, 145, 1.0f);
 	BolvUI::Center(m_warningHint, L"まもなく大型ボスが出現します", 0, 80, 0.65f);
 	m_warning.SetShadowParam(true, 2.0f, Vector4(0.05f, 0.05f, 0.05f, 1));
 	m_warningHint.SetShadowParam(true, 1.5f, Vector4(0.05f, 0.05f, 0.05f, 1));
+	BolvUI::Rect(m_defeatDimmer, UI_SPACE_WIDTH, UI_SPACE_HEIGHT, 0, 0, Vector4(0.025f, 0.045f, 0.075f, 0));
+	BolvUI::Rect(m_defeatAccent, 390, 3, 0, -42, Vector4(0.30f, 0.85f, 1, 0));
+	BolvUI::Center(m_defeatHeading, L"Defender 撃破", 0, 0, 1.45f);
 	return true;
 }
 
@@ -151,7 +176,7 @@ void DefenderBoss::BeginWarning(const Player& player)
 	}
 	m_state = State::Warning;
 	m_warningTimer = WARNING_DURATION;
-	AudioManager::PlaySelectSE();
+	AudioManager::PlayBossWarningSE();
 }
 
 void DefenderBoss::Update()
@@ -179,15 +204,48 @@ void DefenderBoss::Update()
 			m_state = State::Fighting;
 			UpdateModels();
 			BulletImpact::EmitDestruction(m_position + Vector3(0, 48, 0), 2, Vector4(0.95f, 0.35f, 0.25f, 1));
+			AudioManager::PlayBossArrivalSE();
 		}
 		break;
 	case State::Fighting:
 		UpdateFight(*player, deltaTime);
 		break;
 	case State::Defeated:
-		m_defeatTimer -= deltaTime;
+		UpdateDefeat(deltaTime);
 		break;
 	}
+}
+
+void DefenderBoss::UpdateDefeat(float deltaTime)
+{
+	m_defeatTimer = std::fmax(0.0f, m_defeatTimer - deltaTime);
+	const float elapsed = DEFEAT_DURATION - m_defeatTimer;
+	while (m_nextDefeatBurst < 4 && elapsed >= DEFEAT_BURST_TIMES[m_nextDefeatBurst])
+	{
+		const bool finalBurst = m_nextDefeatBurst == 3;
+		const Vector3 burstPosition = finalBurst
+		    ? m_position + Vector3::AxisY * (BODY_HEIGHT * 0.5f)
+		    : m_turretPositions[m_nextDefeatBurst];
+		BulletImpact::EmitDestruction(burstPosition, finalBurst ? 5.0f : 2.0f, Vector4(1, 0.53f, 0.25f, 1));
+		if (finalBurst)
+			AudioManager::PlayBossFinalBlastSE();
+		else
+			AudioManager::PlayBossTurretBurstSE();
+		++m_nextDefeatBurst;
+	}
+
+	const float textAlpha = BolvUI::Clamp01((elapsed - 0.80f) / 0.30f) *
+	                        BolvUI::Clamp01(m_defeatTimer / 0.38f);
+	const float transition = BolvUI::Clamp01((0.48f - m_defeatTimer) / 0.48f);
+	const float dim = 0.62f * textAlpha;
+	m_defeatDimmer.SetMulColor(Vector4(
+	    0.025f + (BolvUI::CLEAR_RESULT_BACKGROUND.x - 0.025f) * transition,
+	    0.045f + (BolvUI::CLEAR_RESULT_BACKGROUND.y - 0.045f) * transition,
+	    0.075f + (BolvUI::CLEAR_RESULT_BACKGROUND.z - 0.075f) * transition,
+	    dim + (1.0f - dim) * transition));
+	m_defeatAccent.SetMulColor(Vector4(0.30f, 0.85f, 1, textAlpha));
+	m_defeatHeading.SetColor(Vector4(0.85f, 0.96f, 1, textAlpha));
+	m_defeatHeading.SetShadowParam(true, 2.0f, Vector4(0.02f, 0.04f, 0.08f, textAlpha));
 }
 
 void DefenderBoss::UpdateModels()
@@ -323,15 +381,9 @@ void DefenderBoss::UpdateFight(Player& player, float deltaTime)
 		}
 		m_trapTimer = TRAP_INTERVAL;
 	}
-	// 本家の緩やかな回復に合わせ、秒数から蓄積して整数HPへ反映する。
-	m_regeneration += deltaTime * 3;
-	const int recovery = static_cast<int>(m_regeneration);
-	m_regeneration -= recovery;
-	m_hp += recovery;
-	if (m_hp > MAX_HP)
-	{
-		m_hp = MAX_HP;
-	}
+	const float recoveryTime = std::fmax(0.0f, deltaTime - m_regenerationDelayRemaining);
+	m_regenerationDelayRemaining = std::fmax(0.0f, m_regenerationDelayRemaining - deltaTime);
+	m_hp = std::fmin(static_cast<double>(MAX_HP), m_hp + recoveryTime * REGENERATION_PER_SECOND);
 	const Vector3 playerCenter = player.GetPosition() + Vector3(0, 30, 0);
 	if (m_contactTimer <= 0 && IsHit(playerCenter, playerCenter, player.GetCollisionRadius()))
 	{
@@ -450,6 +502,7 @@ void DefenderBoss::TakeDamage(float damage)
 		BulletImpact::Emit(m_position + Vector3(0, BODY_HEIGHT, 0), 1.0f, true);
 	}
 	m_hp -= damage;
+	m_regenerationDelayRemaining = REGENERATION_DELAY;
 	m_flash = 0.12f;
 	if (m_hp < 0.0001f)
 	{
@@ -461,12 +514,14 @@ void DefenderBoss::TakeDamage(float damage)
 	}
 	m_hp = 0;
 	m_state = State::Defeated;
-	m_defeatTimer = 1.4f;
+	m_defeatTimer = DEFEAT_DURATION;
+	UpdateDefeat(0.0f);
 	BulletImpact::EmitDestruction(m_position + Vector3(0, BODY_HEIGHT * 0.5f, 0), 4, Vector4(0.95f, 0.3f, 0.3f, 1));
 	if (auto* audio = FindGO<AudioManager>("audioManager"))
 	{
-		audio->PlayDestroySE();
+		audio->StopBGM();
 	}
+	AudioManager::PlayBossBreakSE();
 	if (auto* player = FindGO<Player>("player"))
 	{
 		player->AddExperience(30000);
@@ -482,22 +537,43 @@ void DefenderBoss::Render(RenderContext& rc)
 {
 	if (m_state == State::Warning)
 	{
+		const float elapsed = WARNING_DURATION - m_warningTimer;
+		const float pulse = 0.5f + 0.5f * std::cos(elapsed * (2.0f * PI / WARNING_PULSE_PERIOD));
+		for (auto& glow : m_warningGlow)
+		{
+			glow.SetMulColor(Vector4(1, 0.06f, 0.10f, 0.04f + 0.20f * pulse));
+			glow.Draw(rc);
+		}
+		for (auto& edge : m_warningFrame)
+		{
+			edge.SetMulColor(Vector4(1, 0.16f, 0.20f, 0.20f + 0.70f * pulse));
+			edge.Draw(rc);
+		}
 		m_warningPanel.Draw(rc);
 		m_warning.Draw(rc);
 		m_warningHint.Draw(rc);
 	}
 	m_muzzleSmoke.Draw();
+	const bool defeated = m_state == State::Defeated;
+	if (m_state == State::Fighting || (defeated && m_nextDefeatBurst < 4))
+	{
+		m_body.Draw(rc);
+		for (int i = 0; i < 3; ++i)
+		{
+			m_launchers[i].Draw(rc);
+			m_turrets[i].Draw(rc);
+			m_turretBarrels[i].Draw(rc);
+		}
+	}
+	if (defeated)
+	{
+		m_defeatDimmer.Draw(rc);
+		m_defeatAccent.Draw(rc);
+		m_defeatHeading.Draw(rc);
+	}
 	if (m_state != State::Fighting)
-	{
 		return;
-	}
-	m_body.Draw(rc);
-	for (int i = 0; i < 3; ++i)
-	{
-		m_launchers[i].Draw(rc);
-		m_turrets[i].Draw(rc);
-		m_turretBarrels[i].Draw(rc);
-	}
+
 	int counts[2] = {};
 	QueryGOs<EnemyBullet>("enemyBullet",
 	                      [&](EnemyBullet* bullet)
@@ -534,9 +610,5 @@ void DefenderBoss::Render(RenderContext& rc)
 	m_barFill.SetMulColor(m_flash > 0 ? Vector4(1, 0.8f, 0.8f, 1) : Vector4(0.94f, 0.25f, 0.30f, 1));
 	m_barBackground.Draw(rc);
 	m_barFill.Draw(rc);
-	wchar_t text[96];
-	swprintf_s(text, L"Defender　%d / %d", static_cast<int>(std::ceil(m_hp)), MAX_HP);
-	BolvUI::Center(m_name, text, 0, 505, 0.65f);
-	m_name.SetShadowParam(true, 2.0f, Vector4(0.05f, 0.05f, 0.05f, 1));
 	m_name.Draw(rc);
 }

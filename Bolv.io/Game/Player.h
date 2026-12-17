@@ -27,7 +27,8 @@ public:
 	/// <summary>
 	/// 発射に合わせて反動と演出を開始する。
 	/// </summary>
-	void NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direction, float bulletSizeMultiplier = 1.0f);
+	void NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direction, float bulletSizeMultiplier = 1.0f,
+	                     float shotRecoilMultiplier = 1.0f);
 
 	/// <summary>
 	/// 毎フレームの処理を更新する。
@@ -39,8 +40,8 @@ public:
 	void ResetInputAfterPause();
 	bool IsCloaked() const
 	{
-		return !m_health.IsDead() && m_evolution.GetCurrentClass() == PlayerEvolution::Stalker &&
-		       m_cloakTime >= STALKER_CLOAK_DELAY;
+		return !m_health.IsDead() && PlayerEvolution::CanCloak(m_evolution.GetCurrentClass()) &&
+		       m_cloakTime >= GetCloakDuration();
 	}
 
 	/// <summary>
@@ -69,16 +70,7 @@ public:
 	/// </summary>
 	float GetLevelScale() const
 	{
-		float scale = 1.0f;
-
-		const int currentLevel = m_progress.GetLevel();
-
-		for (int level = 1; level < currentLevel; ++level)
-		{
-			scale *= 1.01f;
-		}
-
-		return scale;
+		return TankStatsFormula::GetLevelScale(m_progress.GetLevel());
 	}
 
 	/// <summary>
@@ -163,7 +155,7 @@ public:
 	/// </summary>
 	int GetBodyDamage() const
 	{
-		return m_stats.GetBodyDamageVsShape();
+		return GetBodyDamageVsShape();
 	}
 
 	/// <summary>
@@ -171,7 +163,7 @@ public:
 	/// </summary>
 	int GetBodyDamageVsShape() const
 	{
-		return m_stats.GetBodyDamageVsShape();
+		return m_stats.GetBodyDamageVsShape(GetBodyDamageBonusLevels());
 	}
 
 	/// <summary>
@@ -179,7 +171,7 @@ public:
 	/// </summary>
 	int GetBodyDamageVsTank() const
 	{
-		return m_stats.GetBodyDamageVsTank();
+		return m_stats.GetBodyDamageVsTank(GetBodyDamageBonusLevels());
 	}
 
 	/// <summary>
@@ -187,7 +179,7 @@ public:
 	/// </summary>
 	int GetBodyDamageVsProjectile() const
 	{
-		return m_stats.GetBodyDamageVsProjectile();
+		return m_stats.GetBodyDamageVsProjectile(GetBodyDamageBonusLevels());
 	}
 
 	/// <summary>
@@ -266,6 +258,13 @@ public:
 	/// <summary>
 	/// 強化条件を確認して能力を強化する。
 	/// </summary>
+	int GetMaxUpgradeLevel(PlayerStats::StatType type) const
+	{
+		const auto tankClass = m_evolution.GetCurrentClass();
+		return tankClass == PlayerEvolution::AutoSmasher ? 10 :
+		       m_stats.GetMaxLevel(type, PlayerEvolution::HasRamOnlyUpgrades(tankClass));
+	}
+
 	bool UpgradeStat(PlayerStats::StatType type)
 	{
 		if (m_progress.GetUpgradePoints() <= 0)
@@ -273,14 +272,7 @@ public:
 			return false;
 		}
 
-		const bool isSmasher = m_evolution.GetCurrentClass() == PlayerEvolution::Smasher;
-
-		if (isSmasher && !m_stats.IsSmasherStat(type))
-		{
-			return false;
-		}
-
-		const int maxLevel = m_stats.GetMaxLevel(type, isSmasher);
+		const int maxLevel = GetMaxUpgradeLevel(type);
 
 		if (m_stats.GetLevel(type) >= maxLevel)
 		{
@@ -325,6 +317,11 @@ public:
 	}
 
 private:
+	int GetBodyDamageBonusLevels() const
+	{
+		return m_evolution.GetCurrentClass() == PlayerEvolution::Spike ? 2 : 0;
+	}
+
 	/// <summary>
 	/// 移動量と座標を更新する。
 	/// </summary>
@@ -365,7 +362,10 @@ private:
 
 	Vector3 m_moveSpeed = Vector3::Zero;
 
-	static constexpr float STALKER_CLOAK_DELAY = 2.0f;
+	float GetCloakDuration() const
+	{
+		return 2.0f;
+	}
 	float m_cloakTime = 0;
 	float m_cloakOpacity = 1.0f;
 	Vector3 m_aimDirection = Vector3(0.0f, 0.0f, 1.0f);

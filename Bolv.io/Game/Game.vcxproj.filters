@@ -1,9 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="03_戦車\レンジャー（Ranger）">
-      <UniqueIdentifier>{C90B1188-D3BA-43EA-B7C8-CC8FC58431F6}</UniqueIdentifier>
-    </Filter>
     <Filter Include="01_ゲーム進行">
       <UniqueIdentifier>{FBEC936A-9F5A-49D2-8449-BFEB13E31E8A}</UniqueIdentifier>
     </Filter>
@@ -19,6 +16,9 @@
     <Filter Include="03_戦車\アサシン（Assassin）">
       <UniqueIdentifier>{B8235F57-307A-40DA-9152-85D20DF0D551}</UniqueIdentifier>
     </Filter>
+    <Filter Include="03_戦車\ガンナー系（Gunner）">
+      <UniqueIdentifier>{8654A718-5B56-4AE1-B4DD-E3B601D3A61A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="03_戦車\クアッドタンク（QuadTank）">
       <UniqueIdentifier>{C4950C42-5BC4-42E7-B312-097AB6EE4377}</UniqueIdentifier>
     </Filter>
@@ -28,7 +28,7 @@
     <Filter Include="03_戦車\スプレイヤー（Sprayer）">
       <UniqueIdentifier>{F5889E1A-E033-4333-9509-2173406DAD87}</UniqueIdentifier>
     </Filter>
-    <Filter Include="03_戦車\スマッシャー（Smasher）">
+    <Filter Include="03_戦車\スマッシャー系（Smasher）">
       <UniqueIdentifier>{33C9878F-D278-4D92-A2E0-F546FB7ADBAD}</UniqueIdentifier>
     </Filter>
     <Filter Include="03_戦車\ツインフランク（TwinFlank）">
@@ -37,7 +37,7 @@
     <Filter Include="03_戦車\ツイン（Twin）">
       <UniqueIdentifier>{1A216214-2C8A-4A76-B38B-B265088996E7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="03_戦車\トラッパー（Trapper）">
+    <Filter Include="03_戦車\トラッパー系（Trapper）">
       <UniqueIdentifier>{D36997CF-CAD9-4AAB-97AD-B1C46362B1C3}</UniqueIdentifier>
     </Filter>
     <Filter Include="03_戦車\トリプルショット（TripleShot）">
@@ -46,17 +46,23 @@
     <Filter Include="03_戦車\ハンター（Hunter）">
       <UniqueIdentifier>{DD71CDA5-3396-46E7-A032-9E81E48D90F8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="03_戦車\フランクガード（FlankGuard）">
+    <Filter Include="03_戦車\フランクガード系（FlankGuard）">
       <UniqueIdentifier>{FA224657-F2AF-49EE-9604-475633A9F063}</UniqueIdentifier>
     </Filter>
     <Filter Include="03_戦車\マシンガン（MachineGun）">
       <UniqueIdentifier>{2D6415B4-EEDA-4AE9-8B3C-33879F106140}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\レンジャー（Ranger）">
+      <UniqueIdentifier>{C90B1188-D3BA-43EA-B7C8-CC8FC58431F6}</UniqueIdentifier>
     </Filter>
     <Filter Include="03_戦車\共通">
       <UniqueIdentifier>{2075BE87-BEBA-4D87-8A5A-A6C4EE830B26}</UniqueIdentifier>
     </Filter>
     <Filter Include="03_戦車\基本戦車（Basic）">
       <UniqueIdentifier>{229BA83C-1DC0-4458-B483-7741C004CC4B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03_戦車\自動砲台（Auto）">
+      <UniqueIdentifier>{075246E8-0A28-48CF-A5C1-78E0E6674DA5}</UniqueIdentifier>
     </Filter>
     <Filter Include="04_敵">
       <UniqueIdentifier>{436EEDB8-F93F-4131-A69E-CB2C47D614EB}</UniqueIdentifier>
@@ -73,11 +79,20 @@
     <Filter Include="05_ワールド・戦闘">
       <UniqueIdentifier>{959F06C9-2555-43CF-9DAF-0A65D4A1F57F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="05_ワールド・戦闘\カメラ">
+      <UniqueIdentifier>{8164CE73-2E6B-49E6-BA09-D2E188DC8718}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05_ワールド・戦闘\ステージ">
+      <UniqueIdentifier>{71B8B6DC-FD3C-49A1-8158-1F5C67EC2444}</UniqueIdentifier>
+    </Filter>
     <Filter Include="05_ワールド・戦闘\図形">
       <UniqueIdentifier>{A2D1031E-A9A3-4D60-B7B9-53D2D50303CE}</UniqueIdentifier>
     </Filter>
     <Filter Include="05_ワールド・戦闘\弾・トラップ">
       <UniqueIdentifier>{FDFACF71-B821-4798-8B78-0BF4F8A7300A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05_ワールド・戦闘\衝突判定">
+      <UniqueIdentifier>{4AB061CE-7B9C-4D0A-A699-9B5CC7625A88}</UniqueIdentifier>
     </Filter>
     <Filter Include="06_UI">
       <UniqueIdentifier>{B91E5DD4-94C6-4DAA-BA22-A720F90F70FA}</UniqueIdentifier>
@@ -88,6 +103,9 @@
     <Filter Include="06_UI\プレイ中">
       <UniqueIdentifier>{0AF55025-0631-4AE9-BD65-E3D40308976F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="06_UI\プレイ中\進化・強化">
+      <UniqueIdentifier>{EFE303BE-B7C3-44BE-86E1-EA4730A84322}</UniqueIdentifier>
+    </Filter>
     <Filter Include="06_UI\ポーズ・設定">
       <UniqueIdentifier>{4ACB3D3E-F400-52F4-4ABD-CB44A485BA24}</UniqueIdentifier>
     </Filter>
@@ -96,6 +114,12 @@
     </Filter>
     <Filter Include="07_演出・音声">
       <UniqueIdentifier>{865E6207-8065-4486-A0A2-4B0110F1AE66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="07_演出・音声\エフェクト">
+      <UniqueIdentifier>{BAD08858-5F93-4394-A731-783758C57CE2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="07_演出・音声\音声">
+      <UniqueIdentifier>{7D02BBF0-4728-4C4C-A593-5478240F9A0A}</UniqueIdentifier>
     </Filter>
     <Filter Include="08_素材">
       <UniqueIdentifier>{2D610A33-F20B-49C6-989A-29E4BC7BF96C}</UniqueIdentifier>
@@ -130,6 +154,9 @@
     <Filter Include="08_素材\画像">
       <UniqueIdentifier>{38C27387-2BB0-47F7-88C1-07EA596D5BB0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="08_素材\画像\進化カード">
+      <UniqueIdentifier>{AB356EEE-0E1F-4417-9149-B8280BB45018}</UniqueIdentifier>
+    </Filter>
     <Filter Include="08_素材\音声">
       <UniqueIdentifier>{4438A286-1841-4BCF-B6BF-EEE1BE4C5735}</UniqueIdentifier>
     </Filter>
@@ -142,11 +169,17 @@
     <Filter Include="09_基盤">
       <UniqueIdentifier>{D889584C-DDB9-45FB-A8BD-5B012A655206}</UniqueIdentifier>
     </Filter>
+    <Filter Include="09_基盤\入力">
+      <UniqueIdentifier>{DCFA54D7-7967-457E-8860-0E9E8947EA02}</UniqueIdentifier>
+    </Filter>
     <Filter Include="09_基盤\書式設定">
       <UniqueIdentifier>{FC101DE5-C2FB-C117-A3EB-2C33ECE4716A}</UniqueIdentifier>
     </Filter>
     <Filter Include="09_基盤\設定">
       <UniqueIdentifier>{C149EE05-3EB7-58B6-283A-F07DA53A86D3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="09_基盤\起動・システム">
+      <UniqueIdentifier>{B2E32DE9-8D0D-4D45-BE4E-9FDC5F8B258B}</UniqueIdentifier>
     </Filter>
     <Filter Include="09_基盤\開発ツール">
       <UniqueIdentifier>{D4FD51C6-BEE5-4207-6DC4-66261465BD43}</UniqueIdentifier>
@@ -157,16 +190,16 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AudioManager.cpp">
-      <Filter>07_演出・音声</Filter>
+      <Filter>07_演出・音声\音声</Filter>
     </ClCompile>
     <ClCompile Include="Background.cpp">
-      <Filter>05_ワールド・戦闘</Filter>
+      <Filter>05_ワールド・戦闘\ステージ</Filter>
     </ClCompile>
     <ClCompile Include="Bullet.cpp">
       <Filter>05_ワールド・戦闘\弾・トラップ</Filter>
     </ClCompile>
     <ClCompile Include="BulletImpact.cpp">
-      <Filter>07_演出・音声</Filter>
+      <Filter>07_演出・音声\エフェクト</Filter>
     </ClCompile>
     <ClCompile Include="BulletRenderer.cpp">
       <Filter>05_ワールド・戦闘\弾・トラップ</Filter>
@@ -175,7 +208,7 @@
       <Filter>06_UI\結果画面</Filter>
     </ClCompile>
     <ClCompile Include="CollisionGrid.cpp">
-      <Filter>05_ワールド・戦闘</Filter>
+      <Filter>05_ワールド・戦闘\衝突判定</Filter>
     </ClCompile>
     <ClCompile Include="DefenderBoss.cpp">
       <Filter>04_敵\ボス</Filter>
@@ -217,13 +250,13 @@
       <Filter>01_ゲーム進行</Filter>
     </ClCompile>
     <ClCompile Include="GameCamera.cpp">
-      <Filter>05_ワールド・戦闘</Filter>
+      <Filter>05_ワールド・戦闘\カメラ</Filter>
     </ClCompile>
     <ClCompile Include="GameOverUI.cpp">
       <Filter>06_UI\結果画面</Filter>
     </ClCompile>
     <ClCompile Include="ControllerInput.cpp">
-      <Filter>09_基盤\設定</Filter>
+      <Filter>09_基盤\入力</Filter>
     </ClCompile>
     <ClCompile Include="GameSettings.cpp">
       <Filter>09_基盤\設定</Filter>
@@ -232,10 +265,10 @@
       <Filter>06_UI\タイトル・ロード</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp">
-      <Filter>09_基盤</Filter>
+      <Filter>09_基盤\起動・システム</Filter>
     </ClCompile>
     <ClCompile Include="MuzzleSmoke.cpp">
-      <Filter>07_演出・音声</Filter>
+      <Filter>07_演出・音声\エフェクト</Filter>
     </ClCompile>
     <ClCompile Include="PauseUI.cpp">
       <Filter>06_UI\ポーズ・設定</Filter>
@@ -250,10 +283,10 @@
       <Filter>02_プレイヤー\成長・能力</Filter>
     </ClCompile>
     <ClCompile Include="PlayerEvolutionUI.cpp">
-      <Filter>06_UI\プレイ中</Filter>
+      <Filter>06_UI\プレイ中\進化・強化</Filter>
     </ClCompile>
     <ClCompile Include="PlayerGrowthEffect.cpp">
-      <Filter>07_演出・音声</Filter>
+      <Filter>07_演出・音声\エフェクト</Filter>
     </ClCompile>
     <ClCompile Include="PlayerHealth.cpp">
       <Filter>02_プレイヤー\成長・能力</Filter>
@@ -271,7 +304,7 @@
       <Filter>02_プレイヤー\成長・能力</Filter>
     </ClCompile>
     <ClCompile Include="PlayerUpgradeUI.cpp">
-      <Filter>06_UI\プレイ中</Filter>
+      <Filter>06_UI\プレイ中\進化・強化</Filter>
     </ClCompile>
     <ClCompile Include="RetryController.cpp">
       <Filter>01_ゲーム進行</Filter>
@@ -289,13 +322,13 @@
       <Filter>05_ワールド・戦闘\図形</Filter>
     </ClCompile>
     <ClCompile Include="StageWall.cpp">
-      <Filter>05_ワールド・戦闘</Filter>
+      <Filter>05_ワールド・戦闘\ステージ</Filter>
     </ClCompile>
     <ClCompile Include="stdafx.cpp">
-      <Filter>09_基盤</Filter>
+      <Filter>09_基盤\起動・システム</Filter>
     </ClCompile>
     <ClCompile Include="system\system.cpp">
-      <Filter>09_基盤</Filter>
+      <Filter>09_基盤\起動・システム</Filter>
     </ClCompile>
     <ClCompile Include="SprayerShotPattern.cpp">
       <Filter>03_戦車\スプレイヤー（Sprayer）</Filter>
@@ -316,7 +349,7 @@
       <Filter>03_戦車\基本戦車（Basic）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualFlankGuard.cpp">
-      <Filter>03_戦車\フランクガード（FlankGuard）</Filter>
+      <Filter>03_戦車\フランクガード系（FlankGuard）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualHunter.cpp">
       <Filter>03_戦車\ハンター（Hunter）</Filter>
@@ -328,7 +361,7 @@
       <Filter>03_戦車\クアッドタンク（QuadTank）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualSmasher.cpp">
-      <Filter>03_戦車\スマッシャー（Smasher）</Filter>
+      <Filter>03_戦車\スマッシャー系（Smasher）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualSniper.cpp">
       <Filter>03_戦車\スナイパー（Sniper）</Filter>
@@ -337,7 +370,7 @@
       <Filter>03_戦車\スプレイヤー（Sprayer）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualTrapper.cpp">
-      <Filter>03_戦車\トラッパー（Trapper）</Filter>
+      <Filter>03_戦車\トラッパー系（Trapper）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualTripleShot.cpp">
       <Filter>03_戦車\トリプルショット（TripleShot）</Filter>
@@ -364,7 +397,7 @@
       <Filter>03_戦車\基本戦車（Basic）</Filter>
     </ClCompile>
     <ClCompile Include="TankWeaponFlankGuard.cpp">
-      <Filter>03_戦車\フランクガード（FlankGuard）</Filter>
+      <Filter>03_戦車\フランクガード系（FlankGuard）</Filter>
     </ClCompile>
     <ClCompile Include="TankWeaponHunter.cpp">
       <Filter>03_戦車\ハンター（Hunter）</Filter>
@@ -381,8 +414,14 @@
     <ClCompile Include="TankWeaponSniper.cpp">
       <Filter>03_戦車\スナイパー（Sniper）</Filter>
     </ClCompile>
+    <ClCompile Include="TankWeaponAutoTurret.cpp">
+      <Filter>03_戦車\自動砲台（Auto）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankVisualAutoTurret.cpp">
+      <Filter>03_戦車\自動砲台（Auto）</Filter>
+    </ClCompile>
     <ClCompile Include="TankWeaponTrapper.cpp">
-      <Filter>03_戦車\トラッパー（Trapper）</Filter>
+      <Filter>03_戦車\トラッパー系（Trapper）</Filter>
     </ClCompile>
     <ClCompile Include="TankWeaponTripleShot.cpp">
       <Filter>03_戦車\トリプルショット（TripleShot）</Filter>
@@ -408,16 +447,19 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AudioManager.h">
-      <Filter>07_演出・音声</Filter>
+      <Filter>07_演出・音声\音声</Filter>
+    </ClInclude>
+    <ClInclude Include="ArenaSky.h">
+      <Filter>05_ワールド・戦闘\ステージ</Filter>
     </ClInclude>
     <ClInclude Include="Background.h">
-      <Filter>05_ワールド・戦闘</Filter>
+      <Filter>05_ワールド・戦闘\ステージ</Filter>
     </ClInclude>
     <ClInclude Include="Bullet.h">
       <Filter>05_ワールド・戦闘\弾・トラップ</Filter>
     </ClInclude>
     <ClInclude Include="BulletImpact.h">
-      <Filter>07_演出・音声</Filter>
+      <Filter>07_演出・音声\エフェクト</Filter>
     </ClInclude>
     <ClInclude Include="BulletRenderer.h">
       <Filter>05_ワールド・戦闘\弾・トラップ</Filter>
@@ -426,7 +468,7 @@
       <Filter>06_UI\結果画面</Filter>
     </ClInclude>
     <ClInclude Include="CollisionGrid.h">
-      <Filter>05_ワールド・戦闘</Filter>
+      <Filter>05_ワールド・戦闘\衝突判定</Filter>
     </ClInclude>
     <ClInclude Include="DefenderBoss.h">
       <Filter>04_敵\ボス</Filter>
@@ -468,13 +510,13 @@
       <Filter>01_ゲーム進行</Filter>
     </ClInclude>
     <ClInclude Include="GameCamera.h">
-      <Filter>05_ワールド・戦闘</Filter>
+      <Filter>05_ワールド・戦闘\カメラ</Filter>
     </ClInclude>
     <ClInclude Include="GameOverUI.h">
       <Filter>06_UI\結果画面</Filter>
     </ClInclude>
     <ClInclude Include="ControllerInput.h">
-      <Filter>09_基盤\設定</Filter>
+      <Filter>09_基盤\入力</Filter>
     </ClInclude>
     <ClInclude Include="GameSettings.h">
       <Filter>09_基盤\設定</Filter>
@@ -486,7 +528,7 @@
       <Filter>06_UI\タイトル・ロード</Filter>
     </ClInclude>
     <ClInclude Include="MuzzleSmoke.h">
-      <Filter>07_演出・音声</Filter>
+      <Filter>07_演出・音声\エフェクト</Filter>
     </ClInclude>
     <ClInclude Include="PauseUI.h">
       <Filter>06_UI\ポーズ・設定</Filter>
@@ -501,10 +543,10 @@
       <Filter>02_プレイヤー\成長・能力</Filter>
     </ClInclude>
     <ClInclude Include="PlayerEvolutionUI.h">
-      <Filter>06_UI\プレイ中</Filter>
+      <Filter>06_UI\プレイ中\進化・強化</Filter>
     </ClInclude>
     <ClInclude Include="PlayerGrowthEffect.h">
-      <Filter>07_演出・音声</Filter>
+      <Filter>07_演出・音声\エフェクト</Filter>
     </ClInclude>
     <ClInclude Include="PlayerHealth.h">
       <Filter>02_プレイヤー\成長・能力</Filter>
@@ -522,10 +564,10 @@
       <Filter>02_プレイヤー\成長・能力</Filter>
     </ClInclude>
     <ClInclude Include="PlayerUpgradeUI.h">
-      <Filter>06_UI\プレイ中</Filter>
+      <Filter>06_UI\プレイ中\進化・強化</Filter>
     </ClInclude>
     <ClInclude Include="resource1.h">
-      <Filter>09_基盤</Filter>
+      <Filter>09_基盤\起動・システム</Filter>
     </ClInclude>
     <ClInclude Include="RetryController.h">
       <Filter>01_ゲーム進行</Filter>
@@ -543,13 +585,13 @@
       <Filter>05_ワールド・戦闘\図形</Filter>
     </ClInclude>
     <ClInclude Include="StageWall.h">
-      <Filter>05_ワールド・戦闘</Filter>
+      <Filter>05_ワールド・戦闘\ステージ</Filter>
     </ClInclude>
     <ClInclude Include="stdafx.h">
-      <Filter>09_基盤</Filter>
+      <Filter>09_基盤\起動・システム</Filter>
     </ClInclude>
     <ClInclude Include="system\system.h">
-      <Filter>09_基盤</Filter>
+      <Filter>09_基盤\起動・システム</Filter>
     </ClInclude>
     <ClInclude Include="SprayerShotPattern.h">
       <Filter>03_戦車\スプレイヤー（Sprayer）</Filter>
@@ -560,8 +602,14 @@
     <ClInclude Include="TwinEvolution.h">
       <Filter>03_戦車\ツイン（Twin）</Filter>
     </ClInclude>
+    <ClInclude Include="ArenaBounds.h">
+      <Filter>05_ワールド・戦闘\ステージ</Filter>
+    </ClInclude>
+    <ClInclude Include="TrapperSettings.h">
+      <Filter>03_戦車\トラッパー系（Trapper）</Filter>
+    </ClInclude>
     <ClInclude Include="GunnerSettings.h">
-      <Filter>03_戦車\マシンガン（MachineGun）</Filter>
+      <Filter>03_戦車\ガンナー系（Gunner）</Filter>
     </ClInclude>
     <ClInclude Include="HunterEvolution.h">
       <Filter>03_戦車\ハンター（Hunter）</Filter>
@@ -594,6 +642,57 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Assets\sprite\evolution\Auto3.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Auto5.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\AutoSmasher.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Booster.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Fighter.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Hybrid.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Landmine.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Rocketeer.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Skimmer.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Spike.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\TriAngle.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\modelData\tank\RocketeerNozzle.tkm">
+      <Filter>08_素材\モデル\戦車</Filter>
+    </None>
+    <None Include="Assets\modelData\tank\SkimmerShellBarrel.tkm">
+      <Filter>08_素材\モデル\戦車</Filter>
+    </None>
+    <None Include="Assets\modelData\tank\TankRocketeerBarrel.tkm">
+      <Filter>08_素材\モデル\戦車</Filter>
+    </None>
+    <None Include="Assets\modelData\tank\TankSpikeShell.tkm">
+      <Filter>08_素材\モデル\戦車</Filter>
+    </None>
+    <None Include="..\tools\GenerateEvolutionPreviews.mjs">
+      <Filter>09_基盤\開発ツール</Filter>
+    </None>
+    <None Include="..\tools\GenerateTrapperModel.mjs">
+      <Filter>09_基盤\開発ツール</Filter>
+    </None>
     <None Include="..\docs\AssetAudit.json">
       <Filter>10_資料</Filter>
     </None>
@@ -843,6 +942,18 @@
     <None Include="Assets\modelData\tank\TankBody.max">
       <Filter>08_素材\制作元</Filter>
     </None>
+    <None Include="Assets\modelData\tank\TankAnnihilatorBody.tkm">
+      <Filter>08_素材\モデル\戦車</Filter>
+    </None>
+    <None Include="Assets\modelData\tank\TankAnnihilatorBarrel.tkm">
+      <Filter>08_素材\モデル\戦車</Filter>
+    </None>
+    <None Include="Assets\modelData\shape\NecromancerSpawner.tkm">
+      <Filter>08_素材\モデル\戦車</Filter>
+    </None>
+    <None Include="Assets\modelData\tank\BattleshipSpawner.tkm">
+      <Filter>08_素材\モデル\戦車</Filter>
+    </None>
     <None Include="Assets\modelData\tank\TankBody.tkm">
       <Filter>08_素材\モデル\戦車</Filter>
     </None>
@@ -878,6 +989,15 @@
     </None>
     <None Include="Assets\modelData\tank\Trap.tkm">
       <Filter>08_素材\モデル\戦車</Filter>
+    </None>
+    <None Include="Assets\shader\preProcess\DroneSurface.fx">
+      <Filter>08_素材\シェーダー</Filter>
+    </None>
+    <None Include="Assets\shader\preProcess\SquareDroneSurface.fx">
+      <Filter>08_素材\シェーダー</Filter>
+    </None>
+    <None Include="Assets\shader\preProcess\NecromancerSideSurface.fx">
+      <Filter>08_素材\シェーダー</Filter>
     </None>
     <None Include="Assets\shader\ArenaSurface.fx">
       <Filter>08_素材\シェーダー</Filter>
@@ -1045,82 +1165,115 @@
       <Filter>08_素材\画像</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Assassin.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Basic.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Triplet.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\PentaShot.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\SpreadShot.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Predator.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\GunnerTrapper.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Gunner.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Streamliner.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Stalker.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Ranger.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\TripleTwin.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\OctoTank.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Destroyer.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\AutoGunner.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Overseer.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Overlord.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Manager.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Necromancer.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Battleship.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Factory.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\Overtrapper.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\AutoTrapper.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\TriTrapper.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
+    </None>
+    <None Include="Assets\sprite\evolution\MegaTrapper.dds">
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Annihilator.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\FlankGuard.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Hunter.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\MachineGun.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\QuadTank.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Smasher.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Sniper.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Sprayer.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Trapper.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\TripleShot.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\Twin.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\evolution\TwinFlank.dds">
-      <Filter>08_素材\画像</Filter>
+      <Filter>08_素材\画像\進化カード</Filter>
     </None>
     <None Include="Assets\sprite\White.DDS">
       <Filter>08_素材\画像</Filter>

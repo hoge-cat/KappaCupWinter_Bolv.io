@@ -4,6 +4,7 @@
 #include "PlayerUpgradeUI.h"
 #include "Player.h"
 #include "PlayerStats.h"
+#include "TrapperSettings.h"
 
 #include <cwchar>
 #include "InGameUI.h"
@@ -55,7 +56,7 @@ bool PlayerUpgradeUI::CanAcceptInput() const
 
 int PlayerUpgradeUI::GetRowCount() const
 {
-	return m_player && m_player->GetEvolution().GetCurrentClass() == PlayerEvolution::Smasher ? 4 : STAT_COUNT;
+	return m_player && PlayerEvolution::HasRamOnlyUpgrades(m_player->GetEvolution().GetCurrentClass()) ? 4 : STAT_COUNT;
 }
 
 PlayerStats::StatType PlayerUpgradeUI::GetStatType(int row) const
@@ -74,7 +75,7 @@ bool PlayerUpgradeUI::CanUpgradeRow(int row) const
 		return false;
 	}
 	const auto type = GetStatType(row);
-	return m_player->GetStats().GetLevel(type) < m_player->GetStats().GetMaxLevel(type, GetRowCount() == 4);
+	return m_player->GetStats().GetLevel(type) < m_player->GetMaxUpgradeLevel(type);
 }
 
 int PlayerUpgradeUI::HitTest(float x, float y, bool plusOnly) const
@@ -257,7 +258,7 @@ void PlayerUpgradeUI::UpdateText()
 
 	const PlayerProgress& progress = m_player->GetProgress();
 
-	const bool isSmasher = m_player->GetEvolution().GetCurrentClass() == PlayerEvolution::Smasher;
+	const bool isSmasher = PlayerEvolution::HasRamOnlyUpgrades(m_player->GetEvolution().GetCurrentClass());
 
 	wchar_t text[256];
 
@@ -298,42 +299,49 @@ void PlayerUpgradeUI::UpdateText()
 	else
 	{
 		// 1 HP Regen
-		swprintf_s(text, 256, L"[1] 自動回復  %d / 7", stats.GetLevel(PlayerStats::HealthRegen));
+		swprintf_s(text, 256, L"[1] 自動回復  %d / %d", stats.GetLevel(PlayerStats::HealthRegen), m_player->GetMaxUpgradeLevel(PlayerStats::HealthRegen));
 
 		m_statFontRender[0].SetText(text);
 
 		// 2 Max Health
-		swprintf_s(text, 256, L"[2] 最大耐久力  %d / 7", stats.GetLevel(PlayerStats::MaxHealth));
+		swprintf_s(text, 256, L"[2] 最大耐久力  %d / %d", stats.GetLevel(PlayerStats::MaxHealth), m_player->GetMaxUpgradeLevel(PlayerStats::MaxHealth));
 
 		m_statFontRender[1].SetText(text);
 
 		// 3 Body Damage
-		swprintf_s(text, 256, L"[3] 体当たり威力  %d / 7", stats.GetLevel(PlayerStats::BodyDamage));
+		swprintf_s(text, 256, L"[3] 体当たり威力  %d / %d", stats.GetLevel(PlayerStats::BodyDamage), m_player->GetMaxUpgradeLevel(PlayerStats::BodyDamage));
 
 		m_statFontRender[2].SetText(text);
 
-		// 4 Bullet Speed
-		swprintf_s(text, 256, L"[4] 弾速  %d / 7", stats.GetLevel(PlayerStats::BulletSpeed));
+		const bool droneStats = PlayerEvolution::UsesManualDrones(m_player->GetEvolution().GetCurrentClass());
+		swprintf_s(text, 256, droneStats ? L"[4] ドローン速度  %d / %d" : L"[4] 弾速  %d / %d",
+		           stats.GetLevel(PlayerStats::BulletSpeed), m_player->GetMaxUpgradeLevel(PlayerStats::BulletSpeed));
 
 		m_statFontRender[3].SetText(text);
 
 		// 5 Penetration
-		swprintf_s(text, 256, L"[5] 弾の貫通力  %d / 7", stats.GetLevel(PlayerStats::BulletPenetration));
+		swprintf_s(text, 256, droneStats ? L"[5] ドローン耐久力  %d / %d" : L"[5] 弾の貫通力  %d / %d",
+		           stats.GetLevel(PlayerStats::BulletPenetration), m_player->GetMaxUpgradeLevel(PlayerStats::BulletPenetration));
 
 		m_statFontRender[4].SetText(text);
 
 		// 6 Bullet Damage
-		swprintf_s(text, 256, L"[6] 弾の威力  %d / 7", stats.GetLevel(PlayerStats::BulletDamage));
+		swprintf_s(text, 256, droneStats ? L"[6] ドローン威力  %d / %d" : L"[6] 弾の威力  %d / %d",
+		           stats.GetLevel(PlayerStats::BulletDamage), m_player->GetMaxUpgradeLevel(PlayerStats::BulletDamage));
 
 		m_statFontRender[5].SetText(text);
 
 		// 7 Reload
-		swprintf_s(text, 256, L"[7] 連射速度  %d / 7", stats.GetLevel(PlayerStats::Reload));
+		const int reload = stats.GetLevel(PlayerStats::Reload);
+		if (m_player->GetEvolution().GetCurrentClass() == PlayerEvolution::Necromancer)
+			swprintf_s(text, 256, L"[7] ドローン上限 %d (%d/7)", TrapperSettings::GetNecromancerDroneLimit(reload), reload);
+		else
+			swprintf_s(text, 256, L"[7] 連射速度  %d / %d", reload, m_player->GetMaxUpgradeLevel(PlayerStats::Reload));
 
 		m_statFontRender[6].SetText(text);
 
 		// 8 Movement Speed
-		swprintf_s(text, 256, L"[8] 移動速度  %d / 7", stats.GetLevel(PlayerStats::MovementSpeed));
+		swprintf_s(text, 256, L"[8] 移動速度  %d / %d", stats.GetLevel(PlayerStats::MovementSpeed), m_player->GetMaxUpgradeLevel(PlayerStats::MovementSpeed));
 
 		m_statFontRender[7].SetText(text);
 	}
@@ -372,13 +380,13 @@ void PlayerUpgradeUI::Render(RenderContext& rc)
 	{
 		return;
 	}
-	const bool smasher = m_player->GetEvolution().GetCurrentClass() == PlayerEvolution::Smasher;
+	const bool smasher = PlayerEvolution::HasRamOnlyUpgrades(m_player->GetEvolution().GetCurrentClass());
 	float mouseX = 0, mouseY = 0;
 	const int hovered = g_isCursorVisible && UpgradePointer(mouseX, mouseY) ? HitTest(mouseX, mouseY, true) : -1;
 	for (int i = 0; i < (smasher ? 4 : STAT_COUNT); ++i)
 	{
 		const auto type = GetStatType(i);
-		const int maximum = m_player->GetStats().GetMaxLevel(type, smasher);
+		const int maximum = m_player->GetMaxUpgradeLevel(type);
 		const float ratio =
 		    BolvUI::Clamp01(static_cast<float>(m_player->GetStats().GetLevel(type)) / (maximum > 0 ? maximum : 1));
 		const bool selected = ControllerInput::IsCurrent() &&

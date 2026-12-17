@@ -61,8 +61,6 @@ bool TitleUI::Start()
 	m_logo.Init("Assets/sprite/BolvLogo.DDS", 880.0f, 880.0f * 793.0f / 1983.0f);
 	PlaceSprite(m_logo, 315.0f);
 	m_logo.Update();
-	CenterText(m_subtitleFont, L"3D戦車シューティング", 0.8f, 180.0f);
-	m_subtitleFont.SetColor(Vector4(0.20f, 0.28f, 0.34f, 1.0f));
 	const wchar_t* labels[] = {L"ゲームスタート", L"戦車図鑑", L"ゲーム終了"};
 	for (int i = 0; i < 3; ++i)
 	{
@@ -76,7 +74,7 @@ bool TitleUI::Start()
 	}
 	CenterText(m_comingSoonFont, L"準備中", 0.55f, BUTTON_Y[1] - 22.0f);
 	m_comingSoonFont.SetColor(Vector4(0.36f, 0.44f, 0.52f, 1.0f));
-	CenterText(m_hintFont, L"WASD・上下キー・Tab：選択　Enter／Space：決定　左クリックでも操作可能", 0.55f, -465.0f);
+	CenterText(m_hintFont, L"WASD・上下キー・Tab：選択　Enter／Space：決定", 0.55f, -465.0f);
 	m_hintFont.SetColor(Vector4(0.22f, 0.28f, 0.34f, 1.0f));
 	GetCursorPos(&m_lastMouse);
 	m_wasMousePressed = Pressed(VK_LBUTTON);
@@ -301,14 +299,13 @@ void TitleUI::Render(RenderContext& rc)
 		m_buttonFills[i].Draw(rc);
 	}
 	m_logo.Draw(rc);
-	m_subtitleFont.Draw(rc);
 	for (auto& label : m_buttonLabels)
 	{
 		label.Draw(rc);
 	}
 	m_comingSoonFont.Draw(rc);
 	CenterText(m_hintFont, ControllerInput::IsCurrent() ? L"十字キー・左スティック：選択　A：決定"
-	    : L"WASD・上下キー・Tab：選択　Enter／Space：決定　左クリックでも操作可能", 0.55f, -465.0f);
+	    : L"WASD・上下キー・Tab：選択　Enter／Space：決定", 0.55f, -465.0f);
 	m_hintFont.Draw(rc);
 	DrawPresentation(rc);
 	if (m_presentationTime >= 2.6f)

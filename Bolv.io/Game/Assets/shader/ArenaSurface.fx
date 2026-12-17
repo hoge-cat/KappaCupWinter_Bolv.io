@@ -65,25 +65,65 @@ SPSOut PSMainCore(SPSIn psIn, int isShadowReciever)
 	// アルベドカラーと深度値を出力
 	// 床と壁の配色をテクスチャから独立させる。
 	float3 surfaceNormal = normalize(psIn.normal);
-	float3 color = float3(0.48f, 0.51f, 0.54f);
-	if (abs(surfaceNormal.y) > 0.9f && abs(psIn.worldPosition.y) < 2.0f)
+	float3 p = psIn.worldPosition;
+	float3 color;
+	if (abs(surfaceNormal.y) > 0.9f && abs(p.y) < 2.0f)
 	{
-		// ワールド座標基準なので、UVや解像度によらず同じ間隔になる。
-		float2 p = psIn.worldPosition.xz;
-		float2 footprint = max(fwidth(p), float2(0.001f, 0.001f));
-		float2 distanceToLine = abs(frac(p / 100.0f + 0.5f) - 0.5f) * 100.0f;
-		float2 coverage = 1.0f - smoothstep(float2(0.0f, 0.0f), footprint + 0.8f, distanceToLine);
-		// 遠方の線をフェードさせ、斜め視点でのちらつきを抑える。
-		float grid = max(coverage.x, coverage.y) * (1.0f - smoothstep(12.0f, 40.0f, max(footprint.x, footprint.y)));
-		color = lerp(float3(0.78f, 0.79f, 0.80f), float3(0.65f, 0.67f, 0.69f), grid * 0.65f);
-		float edge = max(abs(p.x), abs(p.y));
-		float boundary = smoothstep(1492.0f - max(footprint.x, footprint.y), 1495.0f, edge);
-		color = lerp(color, float3(0.40f, 0.44f, 0.48f), boundary);
+		float2 position = p.xz;
+		float2 footprint = fwidth(position);
+		float aa = max(footprint.x, footprint.y);
+		float2 tile = (position + 1500.0f) / 150.0f;
+		float2 uv = frac(tile);
+		float2 seam = min(uv, 1.0f - uv) * 150.0f;
+		float seams = (1.0f - smoothstep(0.6f, 1.4f + aa, min(seam.x, seam.y)))
+		            * (1.0f - smoothstep(6.0f, 29.0f, aa));
+		float tone = frac(dot(floor(tile), float2(0.372f, 0.618f)));
+		color = lerp(float3(0.58f, 0.66f, 0.71f), float3(0.67f, 0.73f, 0.76f), tone);
+		color = lerp(color, float3(0.35f, 0.44f, 0.50f), seams * 0.45f);
+
+		float radial = length(position);
+		float outerRing = 1.0f - smoothstep(3.0f, 5.0f + aa, abs(radial - 535.0f));
+		float innerRing = 1.0f - smoothstep(2.0f, 4.0f + aa, abs(radial - 485.0f));
+		float ringDashes = step(0.5f, frac(atan2(position.y, position.x) * 7.639437f));
+		color = lerp(color, float3(0.18f, 0.36f, 0.45f), saturate(outerRing * 0.45f + innerRing * ringDashes * 0.38f));
+
+		float edge = max(abs(position.x), abs(position.y));
+		float apron = smoothstep(1395.0f - aa, 1402.0f + aa, edge);
+		color = lerp(color, float3(0.28f, 0.40f, 0.48f), apron);
+		float border = 1.0f - smoothstep(2.0f, 4.0f + aa, abs(edge - 1390.0f));
+		color = lerp(color, float3(0.46f, 0.70f, 0.75f), border * 0.75f);
+		float alongEdge = abs(position.x) > abs(position.y) ? position.y : position.x;
+		float phase = frac((alongEdge + edge) / 47.0f);
+		float stripe = smoothstep(0.40f, 0.48f, phase) * (1.0f - smoothstep(0.87f, 0.95f, phase));
+		float caution = smoothstep(1440.0f - aa, 1442.0f + aa, edge) *
+		                (1.0f - smoothstep(1476.0f - aa, 1478.0f + aa, edge));
+		color = lerp(color, float3(0.87f, 0.64f, 0.27f), stripe * caution * (1.0f - smoothstep(8.0f, 30.0f, aa)));
+		if (edge > 1550.0f)
+		{
+			// A breakwater and blue water distinguish the playable deck from the surrounding floor mesh.
+			float coast = edge - 1550.0f;
+			float wave = sin(position.y * 0.013f + sin(position.x * 0.008f) * 1.7f);
+			float ripple = smoothstep(0.60f, 0.95f, wave) * (1.0f - smoothstep(12.0f, 75.0f, aa));
+			float3 water = lerp(float3(0.23f, 0.53f, 0.63f), float3(0.34f, 0.63f, 0.72f), ripple * 0.47f);
+			water = lerp(water, float3(0.55f, 0.72f, 0.80f), smoothstep(600.0f, 5600.0f, coast));
+			float apronJoint = 1.0f - smoothstep(1.0f, 3.0f + aa, abs(frac(alongEdge / 130.0f + 0.5f) - 0.5f) * 130.0f);
+			float3 breakwater = lerp(float3(0.40f, 0.51f, 0.55f), float3(0.29f, 0.39f, 0.43f), apronJoint * 0.6f);
+			color = lerp(breakwater, water, smoothstep(57.0f, 67.0f + aa, coast));
+			float foam = 1.0f - smoothstep(2.0f, 7.0f + aa, abs(coast - 72.0f - wave * 4.0f));
+			color = lerp(color, float3(0.76f, 0.88f, 0.89f), foam * 0.53f);
+		}
 	}
 	else
 	{
-		// 外周壁の上面を明るくして、立体感と境界の見やすさを保つ。
-		color = lerp(color, float3(0.62f, 0.65f, 0.68f), saturate(surfaceNormal.y));
+		float alongWall = abs(p.x) > abs(p.z) ? p.z : p.x;
+		float seamDistance = abs(frac(alongWall / 180.0f + 0.5f) - 0.5f) * 180.0f;
+		float seams = 1.0f - smoothstep(1.0f, 2.0f + fwidth(alongWall), seamDistance);
+		float upper = smoothstep(74.0f, 81.0f, p.y);
+		color = lerp(float3(0.23f, 0.33f, 0.42f), float3(0.39f, 0.53f, 0.62f), upper);
+		color = lerp(color, float3(0.15f, 0.22f, 0.28f), seams * 0.70f);
+		float inset = smoothstep(55.0f, 57.0f, p.y) * (1.0f - smoothstep(61.0f, 63.0f, p.y));
+		color = lerp(color, float3(0.33f, 0.61f, 0.68f), inset * (1.0f - seams));
+		color = lerp(color, float3(0.55f, 0.66f, 0.73f), saturate(surfaceNormal.y) * 0.72f);
 	}
 	psOut.albedo = float4(color, 1.0f);
 

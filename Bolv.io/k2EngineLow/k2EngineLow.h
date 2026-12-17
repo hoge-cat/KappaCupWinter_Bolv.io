@@ -208,8 +208,16 @@ namespace nsK2EngineLow {
 			m_frameRateInfo.maxFPS = maxFPS;
 		}
 		
+#if defined(K2_DEBUG) && defined(_DEBUG)
+		void SetFpsVisible(bool visible)
+		{
+			m_fpsVisible = visible;
+		}
+#endif
+
 	private:
-#ifdef K2_DEBUG
+#if defined(K2_DEBUG) && defined(_DEBUG)
+		bool m_fpsVisible = false;
 		std::unique_ptr<Font> m_fpsFont;
 		std::unique_ptr<Font> m_fpsFontShadow;
 #endif

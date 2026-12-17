@@ -33,7 +33,7 @@ namespace ControllerInput
 
 		bool KeyboardOrMouseButtonHeld()
 		{
-			const int keys[] = {'W', 'A', 'S', 'D', 'R', 'T', VK_LBUTTON, VK_RBUTTON, VK_RETURN, VK_SPACE,
+			const int keys[] = {'W', 'A', 'S', 'D', 'R', 'T', 'E', 'Q', VK_LBUTTON, VK_RBUTTON, VK_RETURN, VK_SPACE,
 			                    VK_ESCAPE, VK_SHIFT, VK_TAB, VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT};
 			for (int key : keys)
 				if ((GetAsyncKeyState(key) & 0x8000) != 0)

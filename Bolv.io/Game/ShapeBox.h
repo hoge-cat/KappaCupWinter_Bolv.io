@@ -157,7 +157,8 @@ public:
 	/// <summary>
 	/// ダメージを受けてHPを減らす。
 	/// </summary>
-	void TakeDamage(float damage, bool giveReward = true);
+	void TakeDamage(float damage, bool giveReward = true, bool allowConversion = false);
+	bool TryConvertToDrone();
 
 private:
 	// Diep.io Square

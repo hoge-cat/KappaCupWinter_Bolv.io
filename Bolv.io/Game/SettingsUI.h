@@ -61,7 +61,7 @@ private:
 	std::array<SpriteRender, 3> m_tracks, m_fills, m_knobs;
 	std::array<FontRender, ROW_COUNT> m_labels;
 	std::array<FontRender, 3> m_values;
-	FontRender m_heading, m_mode, m_hint, m_notice;
+	FontRender m_heading, m_mode, m_notice;
 	std::array<FontRender, 4> m_controllerValues;
 	bool m_open = false;
 	bool m_saveFailureAcknowledged = false;

@@ -12,6 +12,7 @@ namespace
 {
 	constexpr float ROW_Y[] = {330, 249, 168, 87, 6, -75, -156, -237, -335};
 	constexpr float SLIDER_LEFT = -50, SLIDER_WIDTH = 400;
+	constexpr float OPTION_VALUE_X = 235.0f;
 
 	bool Pressed(int key)
 	{
@@ -64,8 +65,6 @@ void SettingsUI::Start()
 		BolvUI::Rect(m_fills[i], SLIDER_WIDTH, 12, 150, ROW_Y[i], Vector4(0.08f, 0.73f, 0.93f, 1));
 		BolvUI::Rect(m_knobs[i], 20, 32, 150, ROW_Y[i], Vector4(0.85f, 0.96f, 1, 1));
 	}
-	BolvUI::Center(m_hint, L"上下・W/S：選択　左右・A/D：調整　Enter：決定　Esc：閉じる　F11：画面切替", 0, -407,
-	               0.40f);
 	BolvUI::Center(m_notice, L"", 0, -284, 0.43f);
 	Refresh();
 }
@@ -147,15 +146,15 @@ void SettingsUI::Refresh()
 		swprintf_s(value, L"%d％", percent);
 		BolvUI::Center(m_values[i], value, 430, ROW_Y[i], 0.65f);
 	}
-	BolvUI::Center(m_mode, GameSettings::GetFullscreen() ? L"フルスクリーン" : L"ウィンドウ", 150, ROW_Y[3], 0.68f);
-	BolvUI::Center(m_controllerValues[0], GameSettings::GetAutoFire() ? L"右スティックで自動射撃" : L"RTで射撃", 235, ROW_Y[4], 0.62f);
+	BolvUI::Center(m_mode, GameSettings::GetFullscreen() ? L"フルスクリーン" : L"ウィンドウ", OPTION_VALUE_X, ROW_Y[3], 0.62f);
+	BolvUI::Center(m_controllerValues[0], GameSettings::GetAutoFire() ? L"右スティックで自動射撃" : L"RTで射撃", OPTION_VALUE_X, ROW_Y[4], 0.62f);
 	for (int stick = 0; stick < 2; ++stick)
 	{
 		wchar_t value[16];
 		swprintf_s(value, L"%d％", GameSettings::GetStickDeadZone(stick == 1));
-		BolvUI::Center(m_controllerValues[stick + 1], value, 235, ROW_Y[5 + stick], 0.62f);
+		BolvUI::Center(m_controllerValues[stick + 1], value, OPTION_VALUE_X, ROW_Y[5 + stick], 0.62f);
 	}
-	BolvUI::Center(m_controllerValues[3], GameSettings::GetControllerVibration() ? L"オン" : L"オフ", 235, ROW_Y[7], 0.62f);
+	BolvUI::Center(m_controllerValues[3], GameSettings::GetControllerVibration() ? L"オン" : L"オフ", OPTION_VALUE_X, ROW_Y[7], 0.62f);
 }
 
 void SettingsUI::Update()
@@ -310,8 +309,5 @@ void SettingsUI::Render(RenderContext& rc)
 	m_mode.Draw(rc);
 	for (auto& value : m_controllerValues)
 		value.Draw(rc);
-	BolvUI::Center(m_hint, ControllerInput::IsCurrent() ? L"十字キー：選択・調整　A：切り替え　B：閉じる"
-	    : L"上下・W/S：選択　左右・A/D：調整　Enter：決定　Esc：閉じる　F11：画面切替", 0, -407, 0.40f);
-	m_hint.Draw(rc);
 	m_notice.Draw(rc);
 }

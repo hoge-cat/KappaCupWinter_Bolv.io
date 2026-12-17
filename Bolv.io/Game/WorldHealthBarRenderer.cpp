@@ -158,7 +158,9 @@ void WorldHealthBarRenderer::Render(RenderContext& rc)
 		}
 		Vector3 position = player->GetPosition();
 		position.y += 8.0f * player->GetLevelScale();
-		if (DrawHealthBar(rc, barIndex, position, player->GetHealth().GetHP(), player->GetHealth().GetMaxHP(),
+		const bool hiddenLandmine = player->GetEvolution().GetCurrentClass() == PlayerEvolution::Landmine &&
+		                            player->IsCloaked();
+		if (!hiddenLandmine && DrawHealthBar(rc, barIndex, position, player->GetHealth().GetHP(), player->GetHealth().GetMaxHP(),
 		                  64.0f * player->GetLevelScale()))
 		{
 			++barIndex;

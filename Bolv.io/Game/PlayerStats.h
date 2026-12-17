@@ -131,25 +131,25 @@ public:
 	/// <summary>
 	/// 図形に対する体当たりの威力を取得する。
 	/// </summary>
-	int GetBodyDamageVsShape() const
+	int GetBodyDamageVsShape(int bonusLevels = 0) const
 	{
-		return TankStatsFormula ::GetBodyDamageVsShape(m_levels[BodyDamage]);
+		return TankStatsFormula ::GetBodyDamageVsShape(m_levels[BodyDamage], bonusLevels);
 	}
 
 	/// <summary>
 	/// 戦車に対する体当たりの威力を取得する。
 	/// </summary>
-	int GetBodyDamageVsTank() const
+	int GetBodyDamageVsTank(int bonusLevels = 0) const
 	{
-		return TankStatsFormula ::GetBodyDamageVsTank(m_levels[BodyDamage]);
+		return TankStatsFormula ::GetBodyDamageVsTank(m_levels[BodyDamage], bonusLevels);
 	}
 
 	/// <summary>
 	/// 弾に対する体当たりの威力を取得する。
 	/// </summary>
-	int GetBodyDamageVsProjectile() const
+	int GetBodyDamageVsProjectile(int bonusLevels = 0) const
 	{
-		return TankStatsFormula ::GetBodyDamageVsProjectile(m_levels[BodyDamage]);
+		return TankStatsFormula ::GetBodyDamageVsProjectile(m_levels[BodyDamage], bonusLevels);
 	}
 
 	// 既存コード互換
