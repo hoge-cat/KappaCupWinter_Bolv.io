@@ -8,6 +8,6 @@ const TwinEvolution::Pattern& TwinEvolution::GetPentaShotPattern()
 	                               {17.5f, 0, 1.10f, 1.0f, 1.0f},
 	                               {-35, 0, 1.0f, 1.0f, 1.0f},
 	                               {35, 0, 1.0f, 1.0f, 1.0f}};
-	static const Pattern pentaPattern = {penta, 5, 0.50f, 1.0f, 0.80f};
+	static const Pattern pentaPattern = {penta, 5, 0.55f, 1.0f, 0.80f};
 	return pentaPattern;
 }
