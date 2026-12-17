@@ -541,19 +541,11 @@ void TankVisual::Update(const Vector3& position, const Vector3& aimDirection)
 	}
 	else if (m_tankClass == PlayerEvolution::Rocketeer)
 	{
-		if (!m_rocketeerBarrel.GetModel().IsInited())
-			m_rocketeerBarrel.Init("Assets/modelData/tank/TankRocketeerBarrel.tkm");
-		m_rocketeerBarrel.SetPosition(modelPosition);
-		m_rocketeerBarrel.SetRotation(forwardRotation);
-		m_rocketeerBarrel.SetScale(normalBarrelScale);
-		m_rocketeerBarrel.Update();
+		UpdateRocketeer(modelPosition, forwardRotation, normalBarrelScale);
 	}
 	else if (m_tankClass == PlayerEvolution::Skimmer)
 	{
-		const float outerWidth = TankStatsFormula::SKIMMER_OUTER_WIDTH;
-		const float innerWidth = TankStatsFormula::SKIMMER_INNER_WIDTH;
-		m_barrelRender1.SetScale(Vector3(outerWidth, outerWidth, TankStatsFormula::SKIMMER_OUTER_LENGTH) * m_levelScale);
-		m_barrelRender2.SetScale(Vector3(innerWidth, innerWidth, TankStatsFormula::SKIMMER_INNER_LENGTH) * m_levelScale);
+		UpdateSkimmer();
 	}
 	else if (m_tankClass == PlayerEvolution::Destroyer || m_tankClass == PlayerEvolution::Hybrid)
 	{

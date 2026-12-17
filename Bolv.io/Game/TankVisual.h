@@ -169,6 +169,8 @@ private:
 	/// Flank Guardの砲身の位置と回転を更新する。
 	/// </summary>
 	void UpdateFlankGuard(const Vector3& direction);
+	void UpdateRocketeer(const Vector3& modelPosition, const Quaternion& forwardRotation, const Vector3& barrelScale);
+	void UpdateSkimmer();
 	void UpdateRearPropulsion(const Vector3& direction);
 
 	/// <summary>

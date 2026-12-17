@@ -435,6 +435,12 @@
     <ClCompile Include="TankStatsFormula.cpp">
       <Filter>03_戦車\共通</Filter>
     </ClCompile>
+    <ClCompile Include="TankRocketeer.cpp">
+      <Filter>03_戦車\ロケッティア（Rocketeer）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankSkimmer.cpp">
+      <Filter>03_戦車\スキマー（Skimmer）</Filter>
+    </ClCompile>
     <ClCompile Include="TankVisual.cpp">
       <Filter>03_戦車\共通</Filter>
     </ClCompile>
@@ -446,6 +452,9 @@
     </ClCompile>
     <ClCompile Include="TankVisualBasic.cpp">
       <Filter>03_戦車\基本戦車（Basic）</Filter>
+    </ClCompile>
+    <ClCompile Include="TankTriAngle.cpp">
+      <Filter>03_戦車\トライアングル（TriAngle）</Filter>
     </ClCompile>
     <ClCompile Include="TankVisualFlankGuard.cpp">
       <Filter>03_戦車\フランクガード（FlankGuard）</Filter>
