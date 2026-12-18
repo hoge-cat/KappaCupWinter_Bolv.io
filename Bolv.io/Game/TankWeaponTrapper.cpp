@@ -137,8 +137,8 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 {
 	const auto tankClass = player.GetEvolution().GetCurrentClass();
 	const bool overseer = PlayerEvolution::UsesManualDrones(tankClass);
-	const bool radialRepel = tankClass == PlayerEvolution::Overseer && repel;
 	const bool overlord = tankClass == PlayerEvolution::Overlord;
+	const bool radialRepel = repel && (tankClass == PlayerEvolution::Overseer || overlord);
 	const bool necromancer = tankClass == PlayerEvolution::Necromancer;
 	const bool manager = tankClass == PlayerEvolution::Manager;
 	const bool hybrid = tankClass == PlayerEvolution::Hybrid;
@@ -201,7 +201,15 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 	const auto destination = [&](int slot, const Vector3& dronePosition)
 	{
 		if (radialRepel)
-			return GetOverseerRepelDestination(dronePosition, commandFocus, direction, COMMAND_DISTANCE);
+		{
+			Vector3 away = dronePosition - commandFocus;
+			away.y = 0.0f;
+			if (away.LengthSq() > 0.0001f)
+				away.Normalize();
+			else
+				away = direction * -1.0f;
+			return dronePosition + away * COMMAND_DISTANCE;
+		}
 		if (steer || repel)
 		{
 			const Vector3 side = TrapperSettings::GetOverseerSpawnerDirection(direction, 0);
