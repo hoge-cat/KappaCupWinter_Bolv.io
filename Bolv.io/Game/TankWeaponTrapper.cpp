@@ -139,8 +139,8 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 	const bool overseer = PlayerEvolution::UsesManualDrones(tankClass);
 	const bool overlord = tankClass == PlayerEvolution::Overlord;
 	const bool necromancer = tankClass == PlayerEvolution::Necromancer;
-	const bool radialRepel = repel && (tankClass == PlayerEvolution::Overseer || overlord || necromancer);
 	const bool manager = tankClass == PlayerEvolution::Manager;
+	const bool radialRepel = repel && (tankClass == PlayerEvolution::Overseer || overlord || necromancer || manager);
 	const bool hybrid = tankClass == PlayerEvolution::Hybrid;
 	const auto deployment = GetDroneDeployment(tankClass);
 	const int spawnerCount = deployment.spawnerCount;
