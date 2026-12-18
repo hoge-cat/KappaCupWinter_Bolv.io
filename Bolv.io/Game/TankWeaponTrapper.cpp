@@ -137,6 +137,7 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 {
 	const auto tankClass = player.GetEvolution().GetCurrentClass();
 	const bool overseer = PlayerEvolution::UsesManualDrones(tankClass);
+	const bool radialRepel = tankClass == PlayerEvolution::Overseer && repel;
 	const bool overlord = tankClass == PlayerEvolution::Overlord;
 	const bool necromancer = tankClass == PlayerEvolution::Necromancer;
 	const bool manager = tankClass == PlayerEvolution::Manager;
@@ -150,6 +151,7 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 	const auto& stats = player.GetStats();
 	const float scale = player.GetLevelScale();
 	const Vector3 center = position + Vector3::AxisY * (30.0f * scale);
+	const Vector3 commandFocus = center + direction * COMMAND_DISTANCE;
 
 	Vector3 target = Vector3::Zero;
 	float closest = DEFENSE_RANGE * DEFENSE_RANGE;
@@ -196,8 +198,10 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 	if (overseer)
 		m_dronePatrolAngle = std::fmod(m_dronePatrolAngle + deltaTime, 6.28318531f);
 
-	const auto destination = [&](int slot)
+	const auto destination = [&](int slot, const Vector3& dronePosition)
 	{
+		if (radialRepel)
+			return GetOverseerRepelDestination(dronePosition, commandFocus, direction, COMMAND_DISTANCE);
 		if (steer || repel)
 		{
 			const Vector3 side = TrapperSettings::GetOverseerSpawnerDirection(direction, 0);
@@ -231,7 +235,7 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 		    bullet->IsSquareDrone() == necromancer)
 		{
 			occupied[bullet->GetDroneSlot()] = true;
-			bullet->SetDroneDestination(destination(bullet->GetDroneSlot()));
+			bullet->SetDroneDestination(destination(bullet->GetDroneSlot(), bullet->GetPosition()));
 		}
 		return true;
 	});
@@ -260,9 +264,10 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 			break;
 		const Vector3 facing = hybrid ? direction * -1.0f : manager ? direction : overseer ? TrapperSettings::GetManualSpawnerDirection(direction, spawner, overlord)
 		                                : TrapperSettings::GetTriDirection(direction, slot + 1);
-		drone->Init(center + facing * (muzzle * scale), facing, damage, stats.GetBulletSpeedValue() * deployment.speed,
+		const Vector3 spawnPosition = center + facing * (muzzle * scale);
+		drone->Init(spawnPosition, facing, damage, stats.GetBulletSpeedValue() * deployment.speed,
 		            health, damage * 100.0f, scale);
-		drone->ConfigureDrone(slot, destination(slot), overseer);
+		drone->ConfigureDrone(slot, destination(slot, spawnPosition), overseer);
 		if (!overlord)
 			firedSpawner[spawner] = true;
 		const int reloadTicks = SPAWN_TICKS[stats.GetLevel(PlayerStats::Reload)];

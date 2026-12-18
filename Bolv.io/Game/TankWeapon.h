@@ -50,6 +50,8 @@ private:
 	};
 	static DroneDeployment GetDroneDeployment(PlayerEvolution::TankClass tankClass);
 	static DroneDeployment GetOverseerDroneDeployment();
+	static Vector3 GetOverseerRepelDestination(const Vector3& position, const Vector3& focus,
+	                                         const Vector3& direction, float distance);
 	static DroneDeployment GetOverlordDroneDeployment();
 	static DroneDeployment GetManagerDroneDeployment();
 	static DroneDeployment GetHybridDroneDeployment();
