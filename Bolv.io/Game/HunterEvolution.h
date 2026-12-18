@@ -20,9 +20,7 @@ namespace HunterEvolution
 
 	const Pattern& GetPredatorPattern();
 	const Pattern& GetStreamlinerPattern();
-	// 3発の間隔はBolv.ioの調整値。発射サイクル全体はWikiのtick表に合わせる。
-	static constexpr float PREDATOR_SHOT_GAP = 0.08f;
-	static constexpr int PREDATOR_RELOAD_TICKS[] = {45, 42, 38, 35, 32, 29, 27, 24};
+	float GetPredatorShotInterval(int nextBarrel, int reloadLevel);
 
 	static inline const Pattern* Find(PlayerEvolution::TankClass tankClass)
 	{
@@ -42,7 +40,6 @@ namespace HunterEvolution
 	{
 		if (tankClass == PlayerEvolution::Streamliner)
 			return basicInterval / GetStreamlinerPattern().count;
-		const float predatorCycle = PREDATOR_RELOAD_TICKS[reloadLevel] * 0.04f;
-		return nextBarrel == 0 ? predatorCycle - (GetPredatorPattern().count - 1) * PREDATOR_SHOT_GAP : PREDATOR_SHOT_GAP;
+		return GetPredatorShotInterval(nextBarrel, reloadLevel);
 	}
 }

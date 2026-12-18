@@ -9,3 +9,11 @@ const HunterEvolution::Pattern& HunterEvolution::GetPredatorPattern()
 	static constexpr Pattern Predator = {PredatorBarrels, 3, 0.75f, 1.40f};
 	return Predator;
 }
+
+float HunterEvolution::GetPredatorShotInterval(int nextBarrel, int reloadLevel)
+{
+	constexpr float shotGap = 0.08f;
+	constexpr int reloadTicks[] = {45, 42, 38, 35, 32, 29, 27, 24};
+	const float cycle = (60.0f / 34.0f) * reloadTicks[reloadLevel] / reloadTicks[0];
+	return nextBarrel == 0 ? cycle - (GetPredatorPattern().count - 1) * shotGap : shotGap;
+}
