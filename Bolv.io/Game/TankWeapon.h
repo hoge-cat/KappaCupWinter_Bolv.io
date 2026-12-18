@@ -36,8 +36,6 @@ public:
 
 private:
 	void FireSpreadShot(const Vector3& position, const Vector3& direction);
-	static float GetOvertrapperDamage(int level);
-	float GetOvertrapperReloadInterval(int reloadLevel) const;
 	static float GetMegaTrapperDamage(int level);
 	static float GetAutoGunnerTurretDamage(int level);
 	static float GetAutoTrapperTurretDamage(int level);
@@ -279,6 +277,7 @@ private:
 	/// Trapperの発射間隔を取得する。
 	/// </summary>
 	float GetTrapperReloadInterval(int reloadLevel, bool mega) const;
+	float GetStandardTrapReloadInterval(int reloadLevel) const;
 
 	/// <summary>
 	/// Machine Gunの砲身から弾を発射する。
