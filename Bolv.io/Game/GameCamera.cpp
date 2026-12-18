@@ -67,9 +67,7 @@ void GameCamera::Update()
 	target.y += 50.0f;
 
 	const bool predator = m_player->GetEvolution().GetCurrentClass() == PlayerEvolution::Predator;
-	const bool scoped = predator && GetForegroundWindow() == g_hWnd &&
-	    (ControllerInput::IsCurrent() ? ControllerInput::Held(XINPUT_GAMEPAD_RIGHT_SHOULDER)
-	                                  : (GetAsyncKeyState('Q') & 0x8000) != 0);
+	const bool scoped = predator && ControllerInput::SecondaryHeld();
 	if (scoped)
 	{
 		if (!m_scopeHeld)

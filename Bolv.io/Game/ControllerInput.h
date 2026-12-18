@@ -20,7 +20,7 @@ namespace ControllerInput
 	bool MenuLeft();
 	bool MenuRight();
 	bool FireHeld();
-	bool LeftTriggerHeld();
+	bool SecondaryHeld();
 	Stick Move();
 	Stick Aim();
 	void VibrateOnHit();

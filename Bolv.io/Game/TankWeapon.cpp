@@ -103,9 +103,9 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 
 	if (turretCount > 0)
 	{
-		const bool rearAim = tankClass == PlayerEvolution::Auto5 && !controller && !cursorMode &&
+		const bool rearAim = tankClass == PlayerEvolution::Auto5 && ControllerInput::SecondaryHeld() &&
 		                     !evolutionPointer && !PlayerUpgradeUI::PointerBlocksShooting() &&
-		                     (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0;
+		                     (!controller || !PlayerEvolutionUI::ControllerHasFocus());
 		UpdatePeripheralTurrets(*player, playerPosition, rearAim ? aimDirection * -1.0f : aimDirection,
 		                        deltaTime, (fireHeld && !evolutionPointer) || rearAim, turretCount);
 		return;
@@ -113,9 +113,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 
 	if (PlayerEvolution::UsesManualDrones(tankClass))
 	{
-		const bool repel = controller
-		    ? ControllerInput::LeftTriggerHeld() && !PlayerEvolutionUI::ControllerHasFocus()
-		    : !cursorMode && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
+		const bool repel = ControllerInput::SecondaryHeld() && (!controller || !PlayerEvolutionUI::ControllerHasFocus());
 		UpdateDrones(*player, playerPosition, aimDirection, deltaTime, fireHeld, repel);
 		return;
 	}
