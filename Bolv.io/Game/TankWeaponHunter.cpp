@@ -19,6 +19,7 @@ namespace
 	// 「quick succession」をBolv.ioで再現する値として
 	// 2tick = 0.08秒を採用する。
 	const float HUNTER_SECOND_SHOT_DELAY = 0.08f;
+	constexpr float HUNTER_SHOT_RECOIL_MULTIPLIER = 0.10f;
 
 	// 本家公開値:
 	// Bullet Speed = 1.4x Tank
@@ -63,7 +64,8 @@ void TankWeapon::FireHunter(const Vector3& playerPosition, const Vector3& aimDir
 	const float spreadDeg = (random01 * 2.0f - 1.0f) * HUNTER_SMALL_BULLET_SPREAD_DEG;
 
 	// 1発目
-	Fire(playerPosition, aimDirection, 0.0f, spreadDeg, HUNTER_SMALL_BULLET_SIZE, HUNTER_SMALL_MUZZLE_DISTANCE);
+	Fire(playerPosition, aimDirection, 0.0f, spreadDeg, HUNTER_SMALL_BULLET_SIZE, HUNTER_SMALL_MUZZLE_DISTANCE,
+	     1.0f, HUNTER_SHOT_RECOIL_MULTIPLIER);
 
 	// 2発目を予約
 	m_hunterSecondShotPending = true;
@@ -76,7 +78,7 @@ void TankWeapon::FireHunter(const Vector3& playerPosition, const Vector3& aimDir
 
 // FireHunterSecondShot
 // 大きい砲身側。
-// 左クリックを押し続けている場合だけUpdate()から呼ばれる。
+// 1発目から所定の時間が経過するとUpdate()から呼ばれる。
 void TankWeapon::FireHunterSecondShot(const Vector3& playerPosition, const Vector3& aimDirection)
 {
 	Player* player = FindGO<Player>("player");
@@ -91,7 +93,15 @@ void TankWeapon::FireHunterSecondShot(const Vector3& playerPosition, const Vecto
 		return;
 	}
 
-	Fire(playerPosition, aimDirection, 0.0f, 0.0f, HUNTER_BIG_BULLET_SIZE, HUNTER_BIG_MUZZLE_DISTANCE);
+	Fire(playerPosition, aimDirection, 0.0f, 0.0f, HUNTER_BIG_BULLET_SIZE, HUNTER_BIG_MUZZLE_DISTANCE,
+	     1.0f, HUNTER_SHOT_RECOIL_MULTIPLIER);
+}
+
+float TankWeapon::GetHunterReloadInterval(int reloadLevel)
+{
+	constexpr int reloadTicks[] = {38, 35, 32, 29, 27, 24, 22, 20};
+	const int level = reloadLevel < 0 ? 0 : (reloadLevel > 7 ? 7 : reloadLevel);
+	return (60.0f / 40.0f) * reloadTicks[level] / reloadTicks[0];
 }
 
 // Second Shot Delay

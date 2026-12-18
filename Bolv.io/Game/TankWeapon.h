@@ -258,6 +258,7 @@ private:
 	/// Hunterの2発目までの待ち時間を取得する。
 	/// </summary>
 	float GetHunterSecondShotDelay() const;
+	static float GetHunterReloadInterval(int reloadLevel);
 
 	/// <summary>
 	/// Hunterの弾速の倍率を取得する。

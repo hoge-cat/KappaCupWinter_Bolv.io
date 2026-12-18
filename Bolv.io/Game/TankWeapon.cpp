@@ -26,14 +26,6 @@ namespace
 		       tankClass == PlayerEvolution::Stalker;
 	}
 
-	// Hunter Reload
-	// Reload Lv:
-	// 0  1  2  3  4  5  6  7
-	// Tick:
-	// 38 35 32 29 27 24 22 20
-	// 1tick = 0.04秒
-	const int HUNTER_RELOAD_TICKS[8] = {38, 35, 32, 29, 27, 24, 22, 20};
-
 	const float DIEP_TICK_SECONDS = 0.04f;
 } // namespace
 
@@ -137,28 +129,14 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	// Hunter 2発目
 	// 小さい弾のあと、
 	// 少し遅れて大きい弾を撃つ。
-	// 左クリックを離したら
-	// 2発目をキャンセル。
 	if (m_hunterSecondShotPending)
 	{
-		if (!fireHeld)
+		m_hunterSecondShotRemainingTime -= deltaTime;
+		if (m_hunterSecondShotRemainingTime <= 0.0f)
 		{
+			FireHunterSecondShot(playerPosition, aimDirection);
 			m_hunterSecondShotPending = false;
-
 			m_hunterSecondShotRemainingTime = 0.0f;
-		}
-		else
-		{
-			m_hunterSecondShotRemainingTime -= deltaTime;
-
-			if (m_hunterSecondShotRemainingTime <= 0.0f)
-			{
-				FireHunterSecondShot(playerPosition, aimDirection);
-
-				m_hunterSecondShotPending = false;
-
-				m_hunterSecondShotRemainingTime = 0.0f;
-			}
 		}
 	}
 
@@ -396,24 +374,9 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 			    TankStatsFormula::GetAssassinReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
 		}
 
-		// Hunter
-		// Reload Lv0～7
-		// 38,35,32,29,27,24,22,20 tick
 		else if (tankClass == PlayerEvolution::Hunter)
 		{
-			int reloadLevel = player->GetStats().GetLevel(PlayerStats::Reload);
-
-			if (reloadLevel < 0)
-			{
-				reloadLevel = 0;
-			}
-
-			if (reloadLevel > 7)
-			{
-				reloadLevel = 7;
-			}
-
-			reloadInterval = static_cast<float>(HUNTER_RELOAD_TICKS[reloadLevel]) * DIEP_TICK_SECONDS;
+			reloadInterval = GetHunterReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
 		}
 
 		// Trapper
