@@ -18,9 +18,7 @@ void TankWeapon::ConfigureSkimmerPayload(const Player& player, Bullet& bullet)
 {
 	const auto& stats = player.GetStats();
 	const float interval = stats.GetReloadInterval() / TankStatsFormula::GetReloadInterval(0) / 3.0f;
-	const bool reverse = ControllerInput::IsCurrent()
-	    ? ControllerInput::Held(XINPUT_GAMEPAD_RIGHT_SHOULDER)
-	    : (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0;
+	const bool reverse = ControllerInput::SecondaryHeld();
 	bullet.ConfigureSkimmerShell(stats.GetBulletDamageValue() * 0.18f, stats.GetBulletPenetrationValue(),
 	                             stats.GetBulletSpeedValue() * 0.90f, interval, reverse);
 }

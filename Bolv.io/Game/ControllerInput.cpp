@@ -33,7 +33,7 @@ namespace ControllerInput
 
 		bool KeyboardOrMouseButtonHeld()
 		{
-			const int keys[] = {'W', 'A', 'S', 'D', 'R', 'T', 'E', 'Q', VK_LBUTTON, VK_RBUTTON, VK_RETURN, VK_SPACE,
+			const int keys[] = {'W', 'A', 'S', 'D', 'R', 'T', 'E', VK_LBUTTON, VK_RBUTTON, VK_RETURN, VK_SPACE,
 			                    VK_ESCAPE, VK_SHIFT, VK_TAB, VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT};
 			for (int key : keys)
 				if ((GetAsyncKeyState(key) & 0x8000) != 0)
@@ -122,9 +122,13 @@ namespace ControllerInput
 	bool MenuDown() { return Held(XINPUT_GAMEPAD_DPAD_DOWN) || move.y < -0.5f; }
 	bool MenuLeft() { return Held(XINPUT_GAMEPAD_DPAD_LEFT) || move.x < -0.5f; }
 	bool MenuRight() { return Held(XINPUT_GAMEPAD_DPAD_RIGHT) || move.x > 0.5f; }
-	bool LeftTriggerHeld()
+	bool SecondaryHeld()
 	{
-		return IsCurrent() && state.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
+		if (GetForegroundWindow() != g_hWnd)
+			return false;
+		if (IsCurrent())
+			return Held(XINPUT_GAMEPAD_RIGHT_SHOULDER);
+		return (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0 && (GetAsyncKeyState(VK_RBUTTON) & 0x8000) == 0;
 	}
 	bool FireHeld()
 	{
