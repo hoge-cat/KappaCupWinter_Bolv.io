@@ -196,7 +196,10 @@ public:
 	void TakeDamage(float damage)
 	{
 		const bool wasAlive = !m_health.IsDead();
-		if (wasAlive && damage > 0)
+		constexpr float STALKER_REVEAL_DAMAGE_RATIO = 0.05f;
+		const float revealDamage = m_health.GetMaxHP() * STALKER_REVEAL_DAMAGE_RATIO;
+		if (wasAlive && damage > 0 &&
+		    (m_evolution.GetCurrentClass() != PlayerEvolution::Stalker || damage >= revealDamage))
 			m_cloakTime = 0;
 		const auto previousHp = m_health.GetHP();
 		m_health.TakeDamage(damage);
@@ -364,7 +367,7 @@ private:
 
 	float GetCloakDuration() const
 	{
-		return 2.0f;
+		return m_evolution.GetCurrentClass() == PlayerEvolution::Stalker ? 1.0f : 2.0f;
 	}
 	float m_cloakTime = 0;
 	float m_cloakOpacity = 1.0f;

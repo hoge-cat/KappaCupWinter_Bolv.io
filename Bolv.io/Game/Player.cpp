@@ -1,6 +1,5 @@
 ﻿#include "stdafx.h"
 #include "ControllerInput.h"
-#include "GameSettings.h"
 #include "system/system.h"
 #include "Player.h"
 #include "DefenderBoss.h"
@@ -185,8 +184,7 @@ void Player::Update()
 	const float movementThreshold = STATIONARY_SPEED * deltaTime;
 	const bool moving = travel.LengthSq() > movementThreshold * movementThreshold;
 	const float cloakDuration = GetCloakDuration();
-	if (!PlayerEvolution::CanCloak(m_evolution.GetCurrentClass()) || moving ||
-	    (m_evolution.GetCurrentClass() == PlayerEvolution::Stalker && ControllerInput::IsCurrent() && GameSettings::GetAutoFire()))
+	if (!PlayerEvolution::CanCloak(m_evolution.GetCurrentClass()) || moving)
 		m_cloakTime = 0;
 	else
 		m_cloakTime = std::fmin(cloakDuration, m_cloakTime + deltaTime);
@@ -238,7 +236,7 @@ void Player::Update()
 	    m_evolution.GetCurrentClass() == PlayerEvolution::AutoGunner)
 		m_tankVisual.UpdateAutoTurret(m_position, m_tankWeapon.GetAutoTurretDirection());
 
-	// 停止中は約2秒で消え、解除時は短いフェードで元に戻る。
+	// 機体ごとの停止時間で消え、解除時は短いフェードで元に戻る。
 	constexpr float REVEAL_DURATION = 0.35f;
 	const float targetOpacity = 1.0f - m_cloakTime / cloakDuration;
 	if (m_cloakOpacity > targetOpacity)
