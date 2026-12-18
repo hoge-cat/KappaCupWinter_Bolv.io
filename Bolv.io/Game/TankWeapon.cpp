@@ -386,8 +386,8 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		{
 			int reloadLevel = player->GetStats().GetLevel(PlayerStats::Reload);
 
-			reloadInterval = tankClass == PlayerEvolution::Overtrapper
-			    ? GetOvertrapperReloadInterval(reloadLevel)
+			reloadInterval = (tankClass == PlayerEvolution::Trapper || tankClass == PlayerEvolution::Overtrapper)
+			    ? GetStandardTrapReloadInterval(reloadLevel)
 			    : GetTrapperReloadInterval(reloadLevel, tankClass == PlayerEvolution::MegaTrapper);
 			if (tankClass == PlayerEvolution::TriTrapper)
 				reloadInterval /= TrapperSettings::TRI_LAUNCHER_COUNT;

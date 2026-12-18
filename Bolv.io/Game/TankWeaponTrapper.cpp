@@ -59,6 +59,7 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 	const auto tankClass = player->GetEvolution().GetCurrentClass();
 	const bool mega = tankClass == PlayerEvolution::MegaTrapper;
 	const bool tri = tankClass == PlayerEvolution::TriTrapper;
+	const bool basic = tankClass == PlayerEvolution::Trapper;
 	if (tri)
 		direction = TrapperSettings::GetTriDirection(direction, m_triTrapperStep);
 
@@ -73,14 +74,15 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 	// 通常弾と同様、命中時まで小数を保持する。
 	float damage = mega ? GetMegaTrapperDamage(bulletDamageLevel)
 	                    : TankStatsFormula::GetTrapperDamage(bulletDamageLevel);
-	if (tankClass == PlayerEvolution::Overtrapper)
-		damage = GetOvertrapperDamage(bulletDamageLevel);
+	if (basic || tankClass == PlayerEvolution::Overtrapper)
+		damage = TankStatsFormula::GetBulletDamage(bulletDamageLevel) * 2.0f;
 
 	// Trap Penetration
 	// 本家:
 	// 3 + 2.25 × Bullet Penetration
 	// Bolv.ioは100倍内部スケール。
-	const int penetration = rearTrap
+	const int penetration = basic ? TankStatsFormula::GetBulletPenetration(bulletPenetrationLevel) * 2
+	    : rearTrap
 	    ? GunnerSettings::REAR_TRAP_PENETRATION_BASE + GunnerSettings::REAR_TRAP_PENETRATION_PER_POINT * bulletPenetrationLevel
 	    : mega ? static_cast<int>(std::lround(450.0f + 337.5f * bulletPenetrationLevel))
 	           : 300 + 225 * bulletPenetrationLevel;
@@ -287,6 +289,12 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 }
 
 // GetTrapperReloadInterval
+float TankWeapon::GetStandardTrapReloadInterval(int reloadLevel) const
+{
+	return (60.0f / 66.0f) * GetTrapperReloadInterval(reloadLevel, false) /
+	       GetTrapperReloadInterval(0, false);
+}
+
 float TankWeapon::GetTrapperReloadInterval(int reloadLevel, bool mega) const
 {
 	if (reloadLevel < 0)
