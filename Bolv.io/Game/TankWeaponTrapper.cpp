@@ -138,8 +138,8 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 	const auto tankClass = player.GetEvolution().GetCurrentClass();
 	const bool overseer = PlayerEvolution::UsesManualDrones(tankClass);
 	const bool overlord = tankClass == PlayerEvolution::Overlord;
-	const bool radialRepel = repel && (tankClass == PlayerEvolution::Overseer || overlord);
 	const bool necromancer = tankClass == PlayerEvolution::Necromancer;
+	const bool radialRepel = repel && (tankClass == PlayerEvolution::Overseer || overlord || necromancer);
 	const bool manager = tankClass == PlayerEvolution::Manager;
 	const bool hybrid = tankClass == PlayerEvolution::Hybrid;
 	const auto deployment = GetDroneDeployment(tankClass);
