@@ -281,7 +281,7 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 		const int reloadTicks = SPAWN_TICKS[stats.GetLevel(PlayerStats::Reload)];
 		m_droneReload = deployment.reloadAtZero > 0.0f ? deployment.reloadAtZero * reloadTicks / SPAWN_TICKS[0]
 		                        : reloadTicks * DIEP_TICK_SECONDS;
-		if (hybrid || (overlord && ++nextOverlordSpawner == spawnerCount))
+		if (!overseer || (overlord && ++nextOverlordSpawner == spawnerCount))
 			break;
 	}
 }
