@@ -55,13 +55,8 @@ float TankWeapon::GetTwinFlankReloadMultiplier() const
 // Bullet Damage
 float TankWeapon::GetTwinFlankBulletDamageMultiplier() const
 {
-	// Diep.io:
-	// Basic
-	// 7 + 3 * Level
-	// Twin Flank
-	// 4.2 + 1.8 * Level
-	// つまりBasicの60%。
-	return 0.60f;
+	// Tank弾を10.00としたときの威力は5.00。
+	return 0.50f;
 }
 
 // Bullet Penetration
