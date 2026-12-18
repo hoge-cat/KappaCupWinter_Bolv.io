@@ -70,14 +70,21 @@ void GameCamera::Update()
 	const bool scoped = predator && GetForegroundWindow() == g_hWnd &&
 	    (ControllerInput::IsCurrent() ? ControllerInput::Held(XINPUT_GAMEPAD_RIGHT_SHOULDER)
 	                                  : (GetAsyncKeyState('Q') & 0x8000) != 0);
-	Vector3 desiredScope = Vector3::Zero;
 	if (scoped)
 	{
-		desiredScope = Vector3(-m_offset.x, 0, -m_offset.z);
-		desiredScope.Normalize();
-		desiredScope *= 340.0f;
+		if (!m_scopeHeld)
+		{
+			Vector3 direction(-m_offset.x, 0, -m_offset.z);
+			direction.Normalize();
+			m_scopeTarget = target + direction * 340.0f;
+		}
+		m_scopeOffset = m_scopeTarget - target;
 	}
-	m_scopeOffset += (desiredScope - m_scopeOffset) * (1.0f - std::exp(-10.0f * g_gameTime->GetFrameDeltaTime()));
+	else
+	{
+		m_scopeOffset *= std::exp(-10.0f * g_gameTime->GetFrameDeltaTime());
+	}
+	m_scopeHeld = scoped;
 	target += m_scopeOffset;
 
 	g_camera3D->SetTarget(target);

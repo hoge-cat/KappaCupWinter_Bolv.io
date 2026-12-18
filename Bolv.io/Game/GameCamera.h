@@ -42,6 +42,8 @@ private:
 	Player* m_player = nullptr;
 
 	Vector3 m_scopeOffset = Vector3::Zero;
+	Vector3 m_scopeTarget = Vector3::Zero;
+	bool m_scopeHeld = false;
 	Vector3 m_offset = Vector3(0.0f, 300.0f, -600.0f);
 
 	// Lv1時のカメラ距離。
