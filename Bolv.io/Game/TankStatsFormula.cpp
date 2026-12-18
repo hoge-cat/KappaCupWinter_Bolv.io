@@ -278,7 +278,9 @@ float TankStatsFormula::GetLevelScale(int currentLevel)
 float TankStatsFormula::GetSniperReloadInterval(int reloadLevel)
 {
 	static const int ticks[] = {23, 21, 19, 18, 16, 15, 14, 12};
-	return ticks[ClampStatLevel(reloadLevel, 7)] * 0.04f;
+	// リロード無強化で毎分66発に合わせ、各段階の間隔比を保つ。
+	constexpr float baseInterval = 60.0f / 66.0f;
+	return baseInterval * ticks[ClampStatLevel(reloadLevel, 7)] / ticks[0];
 }
 
 // 参考: https://diepio.fandom.com/wiki/Assassin
