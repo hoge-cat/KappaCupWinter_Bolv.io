@@ -30,5 +30,5 @@ void TankWeapon::FireRocketeer(const Vector3& playerPosition, const Vector3& aim
 
 TankWeapon::ProjectileModifiers TankWeapon::GetRocketeerProjectileModifiers()
 {
-	return {2.5f, 2.2f, 0.62f};
+	return {5.0f, 2.2f, 0.62f};
 }
