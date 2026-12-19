@@ -12,6 +12,7 @@ namespace
 
 	// Sniper
 	const float SNIPER_CAMERA_DISTANCE_MULTIPLIER = 1.18f;
+	const float SMASHER_CAMERA_DISTANCE_MULTIPLIER = 1.18f;
 
 	// Assassin
 	// Sniperよりさらに遠くを見る。
@@ -116,6 +117,10 @@ void GameCamera::UpdateLevelDistance()
 	if (tankClass == PlayerEvolution::Sniper || tankClass == PlayerEvolution::GunnerTrapper)
 	{
 		classDistanceScale = SNIPER_CAMERA_DISTANCE_MULTIPLIER;
+	}
+	else if (PlayerEvolution::IsSmasherFamily(tankClass))
+	{
+		classDistanceScale = SMASHER_CAMERA_DISTANCE_MULTIPLIER;
 	}
 
 	// 2Dの視野倍率をそのまま保証せず、既存3Dカメラの距離へ相対比率を適用する。
