@@ -102,7 +102,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 
 	if (turretCount > 0)
 	{
-		const bool rearAim = tankClass == PlayerEvolution::Auto5 && ControllerInput::SecondaryHeld() &&
+		const bool rearAim = ControllerInput::SecondaryHeld() &&
 		                     !evolutionPointer && !PlayerUpgradeUI::PointerBlocksShooting() &&
 		                     (!controller || !PlayerEvolutionUI::ControllerHasFocus());
 		UpdatePeripheralTurrets(*player, playerPosition, rearAim ? aimDirection * -1.0f : aimDirection,
