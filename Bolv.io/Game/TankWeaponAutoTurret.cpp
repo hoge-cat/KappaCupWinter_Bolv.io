@@ -159,7 +159,7 @@ void TankWeapon::UpdatePeripheralTurrets(const Player& player, const Vector3& po
 	if (!auto5 && manualTurret >= 0)
 		turrets[manualTurret].manual = true;
 
-	const auto consider = [&](const Vector3& position, const IGameObject* object, bool shape)
+	const auto consider = [&](const Vector3& position, const IGameObject* object, PeripheralTargetPriority priority)
 	{
 		if (auto5)
 		{
@@ -167,13 +167,14 @@ void TankWeapon::UpdatePeripheralTurrets(const Player& player, const Vector3& po
 			const float distanceSquared = offset.x * offset.x + offset.z * offset.z;
 			const float collectionRange = trackingRange + TrapperSettings::AUTO3_TURRET_OFFSET * scale;
 			if (distanceSquared <= collectionRange * collectionRange)
-				targets.push_back({position, reinterpret_cast<std::uintptr_t>(object), shape, distanceSquared, 0});
+				targets.push_back({position, reinterpret_cast<std::uintptr_t>(object), priority, distanceSquared, 0});
 			return;
 		}
+		const bool enemy = priority == PeripheralTargetPriority::Enemy;
 		for (int i = 0; i < count; ++i)
 		{
 			auto& turret = turrets[i];
-			if (turret.manual || (shape && turret.hasEnemy))
+			if (turret.manual || (!enemy && turret.hasEnemy))
 				continue;
 			Vector3 offset = position - turret.pivot;
 			offset.y = 0.0f;
@@ -183,7 +184,7 @@ void TankWeapon::UpdatePeripheralTurrets(const Player& player, const Vector3& po
 			{
 				turret.target = offset;
 				turret.distanceSquared = distanceSquared;
-				turret.hasEnemy = !shape;
+				turret.hasEnemy = enemy;
 			}
 		}
 	};
@@ -191,18 +192,19 @@ void TankWeapon::UpdatePeripheralTurrets(const Player& player, const Vector3& po
 	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
 	{
 		if (enemy && !enemy->IsDead())
-			consider(enemy->GetPosition(), enemy, false);
+			consider(enemy->GetPosition(), enemy, PeripheralTargetPriority::Enemy);
 		return true;
 	});
 	const auto* boss = FindGO<DefenderBoss>("defenderBoss");
 	if (boss && boss->IsFighting())
-		consider(boss->GetPosition(), boss, false);
+		consider(boss->GetPosition(), boss, PeripheralTargetPriority::Enemy);
 
-	// 敵がいない砲台だけ図形を探す。
+	// オート5は敵、クラッシャー、通常図形の順に割り当てる。
 	QueryGOs<ShapeBox>("shapeBox", [&](ShapeBox* shape)
 	{
 		if (shape && shape->IsAlive())
-			consider(shape->GetCenter(), shape, true);
+			consider(shape->GetCenter(), shape,
+			         shape->IsCrasher() ? PeripheralTargetPriority::Crasher : PeripheralTargetPriority::Shape);
 		return true;
 	});
 
@@ -240,15 +242,16 @@ void TankWeapon::UpdatePeripheralTurrets(const Player& player, const Vector3& po
 
 		std::stable_sort(targets.begin(), targets.end(), [](const PeripheralTarget& a, const PeripheralTarget& b)
 		{
-			return a.shape == b.shape ? a.distanceSquared < b.distanceSquared : !a.shape;
+			return a.priority == b.priority ? a.distanceSquared < b.distanceSquared : a.priority < b.priority;
 		});
 
-		// 同じ優先度では追尾を維持し、敵の割り当てを図形より先に済ませる。
-		for (const bool shapes : {false, true})
+		// 同じ優先度では追尾を維持する。
+		for (const auto priority : {PeripheralTargetPriority::Enemy, PeripheralTargetPriority::Crasher,
+		                            PeripheralTargetPriority::Shape})
 		{
 			for (auto& target : targets)
 			{
-				if (target.shape != shapes)
+				if (target.priority != priority)
 					continue;
 				for (int i = 0; i < count; ++i)
 					if (target.id == m_peripheralTargets[i])
@@ -256,7 +259,7 @@ void TankWeapon::UpdatePeripheralTurrets(const Player& player, const Vector3& po
 			}
 			for (auto& target : targets)
 			{
-				if (target.shape != shapes)
+				if (target.priority != priority)
 					continue;
 				// 旋回範囲を抜けた追尾対象を、射線が通る隣の砲台へ引き継ぐ。
 				const bool tracked = std::find(m_peripheralTargets.begin(), m_peripheralTargets.end(), target.id) !=

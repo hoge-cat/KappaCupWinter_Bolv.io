@@ -93,11 +93,12 @@ private:
 	void ConfigureRocketeerPayload(const Player& player, Bullet& bullet);
 	void ConfigureSkimmerPayload(const Player& player, Bullet& bullet);
 
+	enum class PeripheralTargetPriority { Enemy, Crasher, Shape };
 	struct PeripheralTarget
 	{
 		Vector3 position;
 		std::uintptr_t id;
-		bool shape;
+		PeripheralTargetPriority priority;
 		float distanceSquared;
 		int assigned;
 	};
