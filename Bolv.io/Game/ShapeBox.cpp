@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "ShapeBox.h"
+#include "ArenaBounds.h"
 #include "Bullet.h"
 #include "BulletImpact.h"
 #include "Player.h"
@@ -23,7 +24,8 @@ namespace
 	// 通常図形の基礎値。報酬はスコアと経験値で共通。
 	const ShapeParameters SHAPES[] = {{10, 10, 8, 48.0f, 1.6f, 48.0f, Vector4(0.98f, 0.81f, 0.30f, 1)},
 	                                  {30, 25, 8, 40.0f, 1.0f, 60.0f, Vector4(0.96f, 0.31f, 0.31f, 1)},
-	                                  {100, 130, 12, 52.0f, 1.0f, 60.0f, Vector4(0.32f, 0.51f, 0.94f, 1)}};
+	                                  {100, 130, 12, 52.0f, 1.0f, 60.0f, Vector4(0.32f, 0.51f, 0.94f, 1)},
+	                                  {20, 15, 6, 28.0f, 0.70f, 42.0f, Vector4(0.78f, 0.26f, 0.58f, 1)}};
 	static_assert(sizeof(SHAPES) / sizeof(SHAPES[0]) == static_cast<int>(ShapeBox::Type::Count),
 	              "Shape parameters must match Type");
 
@@ -131,7 +133,7 @@ bool ShapeBox::IsPolygonHit(const Vector3& start, const Vector3& end, float radi
 	{
 		return false;
 	}
-	const int sides = m_type == Type::Triangle ? 3 : 5;
+	const int sides = m_type == Type::Triangle || IsCrasher() ? 3 : 5;
 	const float r = GetCollisionRadius();
 	for (int i = 0; i < sides; ++i)
 	{
@@ -152,7 +154,7 @@ bool ShapeBox::IsPolygonHit(const Vector3& start, const Vector3& end, float radi
 bool ShapeBox::IsPolygonTouch(const Vector3& center, float radius) const
 {
 	const Vector3 p = ToCollisionSpace(center) - GetCenter();
-	const int sides = m_type == Type::Triangle ? 3 : 5;
+	const int sides = m_type == Type::Triangle || IsCrasher() ? 3 : 5;
 	const float r = GetCollisionRadius();
 	bool inside = true;
 	float nearestSquared = 1.0e30f;
@@ -263,6 +265,39 @@ void ShapeBox::UpdateMotion(float deltaTime)
 	m_driftAngle = std::fmod(m_driftAngle + m_turnSpeed * deltaTime, 6.2831853f);
 	m_rotationAngle = std::fmod(m_rotationAngle + m_spinSpeed * deltaTime, 6.2831853f);
 	Vector3 velocity(std::cos(m_driftAngle) * m_driftSpeed, 0, std::sin(m_driftAngle) * m_driftSpeed);
+	if (IsCrasher())
+	{
+		constexpr float detectionRadius = 350.0f;
+		constexpr float pursuitRadius = ArenaBounds::SQUARE_ZONE_RADIUS + 170.0f;
+		const auto* player = FindGO<Player>("player");
+		Vector3 travel = m_spawnPosition - m_position;
+		float speed = 85.0f;
+		if (player && !player->GetHealth().IsDead() && !player->IsCloaked())
+		{
+			Vector3 target = player->GetPosition();
+			target.y = 0.0f;
+			Vector3 toPlayer = target - GetCenter();
+			toPlayer.y = 0.0f;
+			if (target.LengthSq() <= pursuitRadius * pursuitRadius &&
+			    toPlayer.LengthSq() <= detectionRadius * detectionRadius)
+			{
+				travel = toPlayer;
+				speed = 190.0f;
+			}
+		}
+		const float distance = travel.Length();
+		velocity = Vector3::Zero;
+		if (distance > 0.001f)
+		{
+			velocity = travel * std::fmin(speed / distance, 1.0f / deltaTime);
+			m_rotationAngle = std::atan2(-travel.x, -travel.z);
+		}
+	}
+	else if (m_hasZoneSpawn)
+	{
+		// 四角形は押し出されたあと、出現位置の周辺へ戻る。
+		velocity += (m_spawnPosition - m_position) * 0.22f;
+	}
 	// 図形同士が近づいたときは緩やかに押し合い、重なり続けるのを防ぐ。
 	QueryGOs<ShapeBox>("shapeBox",
 	                   [&](ShapeBox* other)
@@ -465,6 +500,21 @@ void ShapeBox::Update()
 
 	if (m_respawnTimer <= 0.0f)
 	{
+		if (m_hasZoneSpawn)
+		{
+			const auto* player = FindGO<Player>("player");
+			if (player && !player->GetHealth().IsDead())
+			{
+				const Vector3 offset = player->GetPosition() - (m_spawnPosition + GetCenter() - m_position);
+				const float clearance = GetCollisionRadius() + player->GetCollisionRadius() + 10.0f;
+				if (offset.x * offset.x + offset.z * offset.z < clearance * clearance)
+				{
+					m_respawnTimer = 0.5f;
+					return;
+				}
+			}
+			m_position = m_spawnPosition;
+		}
 		m_hp = GetMaxHP();
 
 		m_respawnTimer = 0.0f;
