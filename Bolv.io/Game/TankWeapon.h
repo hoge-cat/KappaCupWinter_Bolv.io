@@ -37,6 +37,7 @@ public:
 private:
 	void FireSpreadShot(const Vector3& position, const Vector3& direction);
 	static float GetMegaTrapperDamage(int level);
+	static int GetMegaTrapperPenetration(int level);
 	static float GetAutoGunnerTurretDamage(int level);
 	static float GetAutoTrapperTurretDamage(int level);
 	static float GetAutoSmasherTurretDamage(int level, int maxLevel);
