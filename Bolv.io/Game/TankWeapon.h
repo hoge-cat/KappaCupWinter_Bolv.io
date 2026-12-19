@@ -76,7 +76,6 @@ private:
 	static ProjectileModifiers GetSkimmerProjectileModifiers();
 	static ProjectileModifiers GetRocketeerProjectileModifiers();
 	static ProjectileModifiers GetDestroyerProjectileModifiers();
-	static ProjectileModifiers GetAnnihilatorProjectileModifiers();
 	static ProjectileModifiers GetQuadTankProjectileModifiers();
 	void UpdateFactoryDrones(const Player& player, const Vector3& center, const Vector3& direction,
                                       const Vector3& target, float deltaTime, bool steer, bool repel, bool targetInRange,

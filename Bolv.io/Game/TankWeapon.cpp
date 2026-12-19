@@ -345,15 +345,11 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		}
 
 		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid ||
-		         tankClass == PlayerEvolution::Skimmer || tankClass == PlayerEvolution::Rocketeer)
+		         tankClass == PlayerEvolution::Annihilator || tankClass == PlayerEvolution::Skimmer ||
+		         tankClass == PlayerEvolution::Rocketeer)
 		{
 			reloadInterval = TankStatsFormula::GetDestroyerReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload))
 			                 * (25.0f / 26.0f);
-		}
-		else if (tankClass == PlayerEvolution::Annihilator)
-		{
-			reloadInterval =
-			    TankStatsFormula::GetDestroyerReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
 		}
 
 		// Sniper
@@ -615,9 +611,8 @@ TankWeapon::ProjectileModifiers TankWeapon::GetProjectileModifiers(PlayerEvoluti
 		return GetRocketeerProjectileModifiers();
 	case PlayerEvolution::Destroyer:
 	case PlayerEvolution::Hybrid:
-		return GetDestroyerProjectileModifiers();
 	case PlayerEvolution::Annihilator:
-		return GetAnnihilatorProjectileModifiers();
+		return GetDestroyerProjectileModifiers();
 	case PlayerEvolution::QuadTank:
 		return GetQuadTankProjectileModifiers();
 	case PlayerEvolution::TwinFlank:
