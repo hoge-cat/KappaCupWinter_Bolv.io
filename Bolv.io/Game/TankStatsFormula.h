@@ -74,6 +74,7 @@ public:
 	/// </summary>
 	/// <param name="reloadLevel">連射の強化段階。0から7の範囲へ補正する。</param>
 	static float GetMachineGunReloadInterval(int reloadLevel);
+	static float GetPlayerMachineGunReloadInterval(int reloadLevel);
 	/// <summary>
 	/// Machine Gunの弾の威力の倍率を取得する。
 	/// </summary>
