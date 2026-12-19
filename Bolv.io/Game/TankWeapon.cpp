@@ -26,7 +26,6 @@ namespace
 		       tankClass == PlayerEvolution::Stalker;
 	}
 
-	const float DIEP_TICK_SECONDS = 0.04f;
 } // namespace
 
 // Update
@@ -169,7 +168,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	{
 		FireTrapper(playerPosition, aimDirection * -1.0f, true);
 		const int reload = player->GetStats().GetLevel(PlayerStats::Reload);
-		const float interval = GunnerSettings::REAR_RELOAD_TICKS[reload] * DIEP_TICK_SECONDS;
+		const float interval = GetGunnerTrapperRearInterval(reload);
 		m_gunnerTrapRemaining = m_gunnerTrapRemaining > -interval ? m_gunnerTrapRemaining + interval : interval;
 	}
 

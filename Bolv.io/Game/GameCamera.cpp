@@ -113,7 +113,7 @@ void GameCamera::UpdateLevelDistance()
 	const PlayerEvolution::TankClass tankClass = m_player->GetEvolution().GetCurrentClass();
 
 	// Sniper
-	if (tankClass == PlayerEvolution::Sniper)
+	if (tankClass == PlayerEvolution::Sniper || tankClass == PlayerEvolution::GunnerTrapper)
 	{
 		classDistanceScale = SNIPER_CAMERA_DISTANCE_MULTIPLIER;
 	}
