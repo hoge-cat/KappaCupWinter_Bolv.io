@@ -74,6 +74,8 @@ void GameCamera::Update()
 		if (!m_scopeHeld)
 		{
 			Vector3 direction(-m_offset.x, 0, -m_offset.z);
+			if (m_player->IsAutoSpinEnabled())
+				direction = m_player->GetAimDirection();
 			direction.Normalize();
 			m_scopeTarget = target + direction * 340.0f;
 		}
