@@ -68,6 +68,7 @@ private:
 	static ProjectileModifiers GetTripleShotProjectileModifiers();
 	static ProjectileModifiers GetMachineGunProjectileModifiers();
 	static ProjectileModifiers GetGunnerTrapperProjectileModifiers();
+	static float GetGunnerTrapperRearInterval(int reloadLevel);
 	static ProjectileModifiers GetGunnerProjectileModifiers();
 	static ProjectileModifiers GetAutoGunnerProjectileModifiers();
 	static ProjectileModifiers GetSkimmerProjectileModifiers();

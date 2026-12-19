@@ -35,7 +35,8 @@ void TankWeapon::FireGunner(const Vector3& playerPosition, const Vector3& aimDir
 		const float random01 = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
 		const float spread = (2.0f * random01 - 1.0f) * GunnerSettings::SPREAD_DEGREES;
 		Fire(playerPosition, aimDirection, barrel.offset, spread,
-		     trapper ? GunnerSettings::TRAPPER_BULLET_SIZE : GunnerSettings::BULLET_SIZE, barrel.length);
+		     trapper ? GunnerSettings::TRAPPER_BULLET_SIZE : GunnerSettings::BULLET_SIZE, barrel.length,
+		     1.0f, trapper ? GunnerSettings::TRAPPER_SHOT_RECOIL_MULTIPLIER : 1.0f);
 		m_gunnerStep = (step + 1) % count;
 }
 
