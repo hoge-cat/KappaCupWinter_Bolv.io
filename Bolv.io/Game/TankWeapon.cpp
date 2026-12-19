@@ -96,7 +96,8 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 	if (autoFirePressed && !controller && !cursorMode)
 		m_autoFire = !m_autoFire;
 	const bool fireHeld = controller
-	    ? ControllerInput::FireHeld() && !PlayerEvolutionUI::ControllerHasFocus() && !ControllerInput::Pressed(XINPUT_GAMEPAD_Y)
+	    ? ControllerInput::FireHeld(player && player->IsAutoSpinEnabled()) && !PlayerEvolutionUI::ControllerHasFocus() &&
+	          !ControllerInput::Pressed(XINPUT_GAMEPAD_Y)
 	    : !cursorMode && !PlayerUpgradeUI::PointerBlocksShooting() &&
 	          (m_autoFire || (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0);
 
