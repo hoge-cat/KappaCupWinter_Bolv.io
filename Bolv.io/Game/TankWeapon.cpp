@@ -344,13 +344,13 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 			reloadInterval = GetMachineGunReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
 		}
 
-		else if (tankClass == PlayerEvolution::Skimmer || tankClass == PlayerEvolution::Rocketeer)
+		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid ||
+		         tankClass == PlayerEvolution::Skimmer || tankClass == PlayerEvolution::Rocketeer)
 		{
 			reloadInterval = TankStatsFormula::GetDestroyerReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload))
 			                 * (25.0f / 26.0f);
 		}
-		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid ||
-		         tankClass == PlayerEvolution::Annihilator)
+		else if (tankClass == PlayerEvolution::Annihilator)
 		{
 			reloadInterval =
 			    TankStatsFormula::GetDestroyerReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));

@@ -20,5 +20,5 @@ void TankWeapon::FireDestroyer(const Vector3& playerPosition, const Vector3& aim
 
 TankWeapon::ProjectileModifiers TankWeapon::GetDestroyerProjectileModifiers()
 {
-	return {3.0f, 2.0f, 0.7f};
+	return {6.0f, 2.0f, 0.7f};
 }
