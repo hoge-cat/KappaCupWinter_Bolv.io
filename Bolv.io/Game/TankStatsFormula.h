@@ -47,8 +47,7 @@ public:
 	// 長くした分だけ根元側に移動し、砲口は車体中心から50の位置に保つ。
 	static constexpr float ANNIHILATOR_BARREL_SETBACK = 25.0f;
 	// コミュニティ実測表の弾速と、同表のDestroyerに対する反動比。
-	static constexpr float ANNIHILATOR_BULLET_SPEED_MULTIPLIER = 0.75f;
-	static constexpr float ANNIHILATOR_RECOIL_MULTIPLIER = 17.0f / 15.0f;
+	static constexpr float ANNIHILATOR_RECOIL_MULTIPLIER = 1.25f;
 
 	/// <summary>
 	/// Destroyerの強化段階ごとの発射間隔を秒で取得する。
