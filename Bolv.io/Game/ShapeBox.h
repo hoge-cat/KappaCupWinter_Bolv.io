@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <cmath>
+#include <cstdint>
 
 /// <summary>
 /// 図形の移動・当たり判定・耐久力を管理する。
@@ -211,6 +212,7 @@ private:
 	Vector3 m_position = Vector3::Zero;
 	Vector3 m_spawnPosition = Vector3::Zero;
 	bool m_hasZoneSpawn = false;
+	std::uintptr_t m_crasherTarget = 0;
 
 	// 弾の倍率による小数ダメージを、表示値への丸めと分離して保持する。
 	double m_hp = MAX_HP;
