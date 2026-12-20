@@ -21,8 +21,9 @@ void Enemy::BuildStats()
 	static std::mt19937 random(std::random_device{}());
 	std::uniform_real_distribution<double> variation(0.60, 1.40);
 	const auto build = m_evolution.GetBuildType();
-	auto weights = profiles[build];
-	const int cap = PlayerEvolution::HasRamOnlyUpgrades(m_evolution.GetTankClass()) ? 10 : 7;
+	const auto tankClass = m_evolution.GetTankClass();
+	auto weights = tankClass == PlayerEvolution::AutoSmasher ? profiles[Build::Balanced] : profiles[build];
+	const int cap = PlayerEvolution::IsSmasherFamily(tankClass) ? 10 : 7;
 	for (double& weight : weights)
 		weight *= variation(random);
 

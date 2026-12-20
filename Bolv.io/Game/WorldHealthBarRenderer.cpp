@@ -177,7 +177,7 @@ void WorldHealthBarRenderer::Render(RenderContext& rc)
 			                return true;
 		                }
 
-		                if (enemy->IsDead())
+		                if (enemy->IsDead() || enemy->IsCloaked())
 		                {
 			                return true;
 		                }

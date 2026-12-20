@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 class Enemy;
+class ShapeBox;
 
 /// <summary>
 /// 敵の弾の移動・命中・貫通力を管理する。
@@ -12,6 +13,14 @@ public:
 	/// 初期化する。
 	/// </summary>
 	bool Start();
+	enum class Kind { Shot, Trap, Drone, SquareDrone, FactoryDrone, BattleshipDrone, SkimmerShell, Rocket };
+	void ConfigureSpecial(Kind kind, float radius, float lifetime, float payloadInterval = 0.0f,
+	                      bool reverseSpin = false);
+	void GuideDrone(const Vector3& destination, bool attack);
+	Kind GetKind() const { return m_kind; }
+	bool IsDrone() const;
+	const Vector3& GetDirection() const { return m_direction; }
+	void SetFlightDirection(const Vector3& direction) { m_direction = direction; }
 
 	// ボス弾も既存の相殺・被弾処理を使い、寿命・移動・図形との接触を切り替える。
 	/// <summary>
@@ -183,6 +192,19 @@ private:
 	bool IsHitPlayer(const Vector3& start, const Vector3& end, const Vector3& playerPosition, float playerRadius) const;
 
 private:
+	void UpdateSpecial(float deltaTime);
+	bool TryConvertShape(ShapeBox& shape, float damage);
+	Kind m_kind = Kind::Shot;
+	Vector3 m_destination = Vector3::Zero;
+	bool m_attack = false;
+	float m_launchSpeed = 0.0f;
+	float m_payloadInterval = 0.0f;
+	float m_payloadCooldown = 0.0f;
+	float m_payloadAngle = 0.0f;
+	float m_payloadSpin = 240.0f;
+	float m_payloadDamage = 0.0f;
+	float m_payloadHealth = 0.0f;
+	float m_shapeContactCooldown = 0.0f;
 	bool m_bossProjectile = false;
 	bool m_bossTrap = false;
 	bool m_ignoreShapes = false;

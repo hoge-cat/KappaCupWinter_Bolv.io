@@ -51,7 +51,7 @@ void TankWeapon::UpdateAutoTurret(Player& player, const Vector3& position, const
 
 	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
 	{
-		if (enemy && !enemy->IsDead())
+		if (enemy && !enemy->IsDead() && !enemy->IsCloaked())
 			consider(enemy->GetPosition() + Vector3::AxisY * enemy->GetCollisionRadius(), enemy);
 		return true;
 	});
@@ -191,7 +191,7 @@ void TankWeapon::UpdatePeripheralTurrets(const Player& player, const Vector3& po
 
 	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
 	{
-		if (enemy && !enemy->IsDead())
+		if (enemy && !enemy->IsDead() && !enemy->IsCloaked())
 			consider(enemy->GetPosition(), enemy, PeripheralTargetPriority::Enemy);
 		return true;
 	});

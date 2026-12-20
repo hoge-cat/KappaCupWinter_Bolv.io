@@ -24,10 +24,20 @@ bool ShapeBox::TryConvertToDrone()
 	if (!IsAlive() || m_type != Type::Square || !Bullet::TryConvertSquare(*this))
 		return false;
 
+	ConsumeForDrone();
+	return true;
+}
+
+bool ShapeBox::CanRecruitAsDrone(float damage) const
+{
+	return m_type == Type::Square && IsAlive() && damage > 0.0f && m_hp - damage < 0.0001f;
+}
+
+void ShapeBox::ConsumeForDrone()
+{
 	m_hp = 0.0f;
 	m_pushVelocity = Vector3::Zero;
 	m_respawnTimer = 5.0f;
-	return true;
 }
 
 void ShapeBox::TakeDamage(float damage, bool rewardPlayer, bool allowConversion)
