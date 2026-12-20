@@ -13,14 +13,17 @@ public:
 		Triangle,
 		Pentagon,
 		Crasher,
+		LargeCrasher,
+		AlphaPentagon,
 		Count
 	};
 	/// <summary>
 	/// 図形の種類を設定する。
 	/// </summary>
 	void SetType(Type type);
-	bool IsCrasher() const { return m_type == Type::Crasher; }
-	void SetSquareZoneSpawn(const Vector3& position)
+	static bool IsCrasherType(Type type) { return type == Type::Crasher || type == Type::LargeCrasher; }
+	bool IsCrasher() const { return IsCrasherType(m_type); }
+	void SetNestSpawn(const Vector3& position)
 	{
 		m_hasZoneSpawn = true;
 		m_spawnPosition = position;

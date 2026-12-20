@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "ControllerInput.h"
+#include "ArenaBounds.h"
 
 #include "TankVisual.h"
 #include "TankWeapon.h"
@@ -362,7 +363,7 @@ private:
 	bool m_debugLevelUpKeyPressed = false;
 #endif
 
-	Vector3 m_position = Vector3(0.0f, 50.0f, 0.0f);
+	Vector3 m_position = Vector3(0.0f, 50.0f, ArenaBounds::PLAYER_SPAWN_Z);
 
 	Vector3 m_moveSpeed = Vector3::Zero;
 
