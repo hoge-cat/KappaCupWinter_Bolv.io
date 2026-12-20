@@ -267,6 +267,25 @@ void EnemyTargeting::SelectTarget(Enemy& owner, Player* player)
 				                   consider(TargetShape, shape, shape->GetPosition(), .9f);
 			                   return true;
 		                   });
+	if (!m_retreating && selectedType != TargetPlayerBullet && selectedType != TargetEnemyBullet &&
+	    owner.CanRecruitMoreSquares())
+	{
+		float nearestSquare = SEARCH_RADIUS * SEARCH_RADIUS;
+		QueryGOs<ShapeBox>("shapeBox", [&](ShapeBox* shape)
+		{
+			if (!shape || !shape->IsAlive() || shape->GetType() != ShapeBox::Type::Square)
+				return true;
+			const float distance = DistanceSquared(position, shape->GetCenter());
+			if (distance < nearestSquare)
+			{
+				nearestSquare = distance;
+				selectedType = TargetShape;
+				selectedObject = shape;
+				selectedPosition = shape->GetPosition();
+			}
+			return true;
+		});
+	}
 	m_targetType = selectedType;
 	m_targetObject = selectedObject;
 	m_targetPosition = selectedPosition;

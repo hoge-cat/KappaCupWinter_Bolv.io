@@ -70,13 +70,13 @@ void EnemyBulletRenderer::Render(RenderContext& rc)
 		const int capacity = batch == 0 ? MAX_INSTANCE : AUXILIARY_CAPACITY;
 		if (counts[batch] >= capacity)
 			return true;
-		const auto& forward = bullet->GetDirection();
+		const auto& forward = bullet->GetKind() == Kind::FactoryDrone ? bullet->GetFactoryFacing() : bullet->GetDirection();
 		Quaternion rotation = Quaternion::Identity;
-		rotation.SetRotationDeg(Vector3::AxisY, std::atan2(forward.x, forward.z) * 57.29578f + 180.0f);
+		rotation.SetRotationDeg(Vector3::AxisY, std::atan2(forward.x, forward.z) * 57.29578f + (batch == 3 ? 0.0f : 180.0f));
 		const float scale = bullet->GetLevelScale();
 		Vector3 position = bullet->GetPosition();
 		if (batch == 3)
-			position += forward * (21.0f * scale);
+			position -= forward * 21.0f;
 		const Vector3 uniformScale(scale, scale, scale);
 		const int slot = counts[batch]++;
 		m_models[batch].UpdateInstancingData(slot, position, rotation, uniformScale);

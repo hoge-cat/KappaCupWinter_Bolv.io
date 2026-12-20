@@ -43,6 +43,7 @@ public:
 	{
 		return m_targetType == TargetPlayer || m_targetType == TargetEnemy;
 	}
+	bool IsTargetShape() const { return m_targetType == TargetShape; }
 
 	/// <summary>低HPのため退避中か判定する。</summary>
 	bool IsRetreating() const

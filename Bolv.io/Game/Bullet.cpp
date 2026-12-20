@@ -221,11 +221,6 @@ void Bullet::Update()
 		const float limit = ArenaBounds::HALF_SIZE - m_radius - 2.0f;
 		const Vector3 target(std::fmax(-limit, std::fmin(limit, m_droneDestination.x)), m_position.y,
 		                     std::fmax(-limit, std::fmin(limit, m_droneDestination.z)));
-		const Vector3 offset = target - m_position;
-		const float distance = offset.Length();
-		Vector3 desiredVelocity = distance > 0.01f
-		    ? offset * std::fmin(2.5f, m_speed / distance)
-		    : Vector3::Zero;
 		// Keep a visible gap even when several drones share an attack target.
 		Vector3 separation = Vector3::Zero;
 		QueryGOs<Bullet>("bullet", [&](Bullet* other)
@@ -235,34 +230,13 @@ void Bullet::Update()
 			    other->IsBattleshipDrone() != IsBattleshipDrone() || other->IsFactoryDrone() != IsFactoryDrone())
 				return true;
 
-			Vector3 away = m_position - other->GetPosition();
-			away.y = 0.0f;
-			const float gap = away.Length();
 			const float clearance = (m_radius + other->GetCollisionRadius()) * 1.25f;
-			if (gap < clearance)
-			{
-				const Vector3 direction = gap > 0.001f ? away * (1.0f / gap)
-				    : Vector3::AxisX * (m_droneSlot < other->GetDroneSlot() ? -1.0f : 1.0f);
-				separation += direction * ((clearance - gap) / clearance);
-			}
+			separation += TrapperSettings::GetDroneSeparation(m_position - other->GetPosition(), clearance,
+			                                                m_droneSlot < other->GetDroneSlot() ? -1.0f : 1.0f);
 			return true;
 		});
-		desiredVelocity += separation * (m_speed * 2.0f);
-		const float desiredSpeed = desiredVelocity.Length();
-		if (desiredSpeed > m_speed)
-			desiredVelocity *= m_speed / desiredSpeed;
-		m_droneVelocity += (desiredVelocity - m_droneVelocity) * (1.0f - std::exp(-5.5f * deltaTime));
-
-		const float speedSquared = m_droneVelocity.LengthSq();
-		if (speedSquared > 4.0f)
-		{
-			const float yaw = std::atan2(m_direction.x, m_direction.z);
-			const float targetYaw = std::atan2(m_droneVelocity.x, m_droneVelocity.z);
-			const float difference = std::remainder(targetYaw - yaw, 6.28318531f);
-			const float maxTurn = 5.0f * deltaTime;
-			const float nextYaw = yaw + std::fmax(-maxTurn, std::fmin(maxTurn, difference));
-			m_direction = Vector3(std::sin(nextYaw), 0.0f, std::cos(nextYaw));
-		}
+		TrapperSettings::UpdateDroneSteering(target - m_position, separation, m_speed, deltaTime,
+		                                    m_droneVelocity, m_direction);
 	}
 	if (!IsDrone() || m_battleshipDrone)
 		m_remainingTime -= deltaTime;
