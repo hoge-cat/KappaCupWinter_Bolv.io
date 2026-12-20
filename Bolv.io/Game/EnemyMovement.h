@@ -19,7 +19,7 @@ public:
 	/// </summary>
 	void Update(Vector3& position, Vector3& aimDirection, const Vector3& targetPosition, EnemyMoveType type,
 	            float deltaTime, float movementSpeedMultiplier, float maxAimErrorDeg, float aimChangeInterval,
-	            const Vector3& aimTargetPosition);
+	            const Vector3& aimTargetPosition, float preferredDistance);
 
 	/// <summary>
 	/// 周回する向きを設定する。

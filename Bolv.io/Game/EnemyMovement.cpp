@@ -88,7 +88,7 @@ void EnemyMovement::UpdateAimError(float deltaTime, float maxAimErrorDeg, float 
 // Update
 void EnemyMovement::Update(Vector3& position, Vector3& aimDirection, const Vector3& targetPosition, EnemyMoveType type,
                            float deltaTime, float movementSpeedMultiplier, float maxAimErrorDeg,
-                           float aimChangeInterval, const Vector3& aimTargetPosition)
+                           float aimChangeInterval, const Vector3& aimTargetPosition, float preferredDistance)
 {
 	// 実際の移動速度
 	if (movementSpeedMultiplier < 0.1f)
@@ -116,8 +116,7 @@ void EnemyMovement::Update(Vector3& position, Vector3& aimDirection, const Vecto
 			// プレイヤー方向に対する横方向。
 			const Vector3 tangent(-direction.z, 0.0f, direction.x);
 
-			// 距離400へ戻りながら旋回
-			Vector3 velocity = direction * ((distance - 400.0f) * 0.8f) + tangent * moveSpeed * m_orbitSign;
+			Vector3 velocity = direction * ((distance - preferredDistance) * 0.8f) + tangent * moveSpeed * m_orbitSign;
 
 			const float speed = std::sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
 
@@ -143,22 +142,19 @@ void EnemyMovement::Update(Vector3& position, Vector3& aimDirection, const Vecto
 			// Chase
 			else if (type == EnemyMoveType::Chase)
 			{
-				if (distance > 55.0f)
-				{
-					signedDistance = distance - 55.0f;
-				}
+				signedDistance = distance;
 			}
 
 			// KeepDistance
 			else
 			{
-				if (distance > 450.0f)
+				if (distance > preferredDistance + 50.0f)
 				{
-					signedDistance = distance - 450.0f;
+					signedDistance = distance - preferredDistance - 50.0f;
 				}
-				else if (distance < 350.0f)
+				else if (distance < preferredDistance - 50.0f)
 				{
-					signedDistance = distance - 350.0f;
+					signedDistance = distance - preferredDistance + 50.0f;
 				}
 			}
 

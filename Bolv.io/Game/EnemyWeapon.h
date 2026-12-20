@@ -15,7 +15,8 @@ public:
 	/// <summary>
 	/// 毎フレームの処理を更新する。
 	/// </summary>
-	void Update(Enemy& enemy, const Vector3& position, const Vector3& direction, bool hasTarget);
+	void Update(Enemy& enemy, const Vector3& position, const Vector3& direction, bool hasTarget, bool firePrimary);
+	bool IsPrimaryReady(float deltaTime) const { return m_remainingTime <= deltaTime; }
 	bool TryConvertShape(Enemy& enemy, ShapeBox& shape, float damage);
 	const std::array<Vector3, 5>& GetTurretDirections() const { return m_turretDirections; }
 
