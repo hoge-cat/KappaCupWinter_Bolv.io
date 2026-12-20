@@ -330,6 +330,10 @@
     <ClCompile Include="EnemyBuildStats.cpp">
       <Filter>04_敵\能力・進化</Filter>
     </ClCompile>
+    <ClCompile Include="EnemyDroneWeapon.cpp"><Filter>04_敵\AI</Filter></ClCompile>
+    <ClCompile Include="EnemyProjectileBehavior.cpp"><Filter>05_ワールド・戦闘\弾・トラップ</Filter></ClCompile>
+    <ClCompile Include="EnemySpecialVisual.cpp"><Filter>04_敵</Filter></ClCompile>
+    <ClCompile Include="EnemySpecialWeapons.cpp"><Filter>04_敵\AI</Filter></ClCompile>
     <ClCompile Include="EnemyLoadout.cpp">
       <Filter>04_敵\能力・進化</Filter>
     </ClCompile>
@@ -1197,6 +1201,7 @@
     <None Include="Assets\shader\preProcess\CrasherSurface.fx">
       <Filter>08_素材\シェーダー</Filter>
     </None>
+    <None Include="Assets\shader\preProcess\EnemyDroneSurface.fx"><Filter>08_素材\シェーダー</Filter></None>
     <None Include="Assets\shader\preProcess\RareShapeSurface.fx">
       <Filter>08_素材\シェーダー</Filter>
     </None>

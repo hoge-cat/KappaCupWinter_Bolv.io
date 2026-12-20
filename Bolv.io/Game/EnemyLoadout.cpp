@@ -2,6 +2,7 @@
 #include "EnemyLoadout.h"
 #include "HunterEvolution.h"
 #include "GunnerSettings.h"
+#include "TrapperSettings.h"
 #include "TankStatsFormula.h"
 #include <array>
 
@@ -55,14 +56,31 @@ const TwinEvolution::Pattern* EnemyLoadout::Find(PlayerEvolution::TankClass tank
 	static const Pattern predatorPattern{predator.data(), 3, 0.75f, 1, 0};
 	static const Pattern streamlinerPattern{streamliner.data(), 5, 0.20f, 1, 0};
 	static const Pattern gunnerPattern{gunner.data(), GunnerSettings::BARREL_COUNT, 0.225f, 0.5f, 0};
+	static constexpr Barrel gunnerTrapper[] = {{0, -6, 1, 0.54f, 0.45f}, {0, 6, 1, 0.54f, 0.45f}};
+	static constexpr Barrel skimmer[] = {{0, 0, 1.13f, 1.95f, TankStatsFormula::SKIMMER_BULLET_SCALE}};
+	static constexpr Barrel rocketeer[] = {{0, 0, 1.12f, 1.70f, TankStatsFormula::ROCKETEER_BULLET_SCALE}};
+	static constexpr Barrel propulsion[] = {
+	    {0, 0, 1.06f, 1.08f, 1}, {-154, 0, 0.96f, 0.97f, 0.85f}, {154, 0, 0.96f, 0.97f, 0.85f},
+	    {-132, 0, 0.87f, 0.78f, 0.85f}, {132, 0, 0.87f, 0.78f, 0.85f}};
+	static const Pattern gunnerTrapperPattern{gunnerTrapper, 2, 0.5f, 1, 0};
+	static const Pattern skimmerPattern{skimmer, 1, 3.0f, 2.0f, 0};
+	static const Pattern rocketeerPattern{rocketeer, 1, 5.0f, 2.2f, 0};
+	static const Pattern triAnglePattern{propulsion, 3, 1, 1, 0};
+	static const Pattern boosterPattern{propulsion, 5, 1, 1, 0};
 	switch (tankClass)
 	{
+	case Class::TriAngle: case Class::Fighter: return &triAnglePattern;
+	case Class::Booster: return &boosterPattern;
+	case Class::GunnerTrapper: return &gunnerTrapperPattern;
+	case Class::AutoGunner: return &gunnerPattern;
+	case Class::Skimmer: return &skimmerPattern;
+	case Class::Rocketeer: return &rocketeerPattern;
 	case Class::TripleShot: return &triplePattern;
 	case Class::QuadTank: return &quadPattern;
 	case Class::TwinFlank: return &twinFlankPattern;
-	case Class::Assassin: return &assassinPattern;
+	case Class::Assassin: case Class::Stalker: return &assassinPattern;
 	case Class::Ranger: return &rangerPattern;
-	case Class::Destroyer: return &destroyerPattern;
+	case Class::Destroyer: case Class::Hybrid: return &destroyerPattern;
 	case Class::Annihilator: return &annihilatorPattern;
 	case Class::Hunter: return &hunterPattern;
 	case Class::Predator: return &predatorPattern;
@@ -72,12 +90,12 @@ const TwinEvolution::Pattern* EnemyLoadout::Find(PlayerEvolution::TankClass tank
 	}
 }
 
-bool EnemyLoadout::Supports(PlayerEvolution::TankClass tankClass)
+bool EnemyLoadout::HasPrimaryGun(PlayerEvolution::TankClass tankClass)
 {
 	switch (tankClass)
 	{
 	case Class::Basic: case Class::Twin: case Class::Sniper: case Class::MachineGun:
-	case Class::FlankGuard: case Class::Smasher: case Class::Sprayer: return true;
+	case Class::FlankGuard: case Class::Sprayer: return true;
 	default: return Find(tankClass) != nullptr;
 	}
 }
@@ -88,8 +106,8 @@ float EnemyLoadout::Reload(PlayerEvolution::TankClass tankClass, int nextStep, i
 		return TwinEvolution::GetReloadInterval(tankClass, level);
 	switch (tankClass)
 	{
-	case Class::Assassin: case Class::Ranger: return TankStatsFormula::GetAssassinReloadInterval(level);
-	case Class::Destroyer: case Class::Annihilator: return TankStatsFormula::GetDestroyerReloadInterval(level) * (25.0f / 26.0f);
+	case Class::Assassin: case Class::Ranger: case Class::Stalker: return TankStatsFormula::GetAssassinReloadInterval(level);
+	case Class::Destroyer: case Class::Annihilator: case Class::Hybrid: case Class::Skimmer: case Class::Rocketeer: return TankStatsFormula::GetDestroyerReloadInterval(level) * (25.0f / 26.0f);
 	case Class::Predator: case Class::Streamliner: return HunterEvolution::ShotInterval(tankClass, nextStep, level, basicInterval);
 	case Class::Hunter:
 	{
@@ -97,7 +115,8 @@ float EnemyLoadout::Reload(PlayerEvolution::TankClass tankClass, int nextStep, i
 		return nextStep == 0 ? 1.5f * ticks[level] / ticks[0] - 0.08f : 0.08f;
 	}
 	case Class::TwinFlank: return basicInterval * 0.5f;
-	case Class::Gunner: return basicInterval / GunnerSettings::BARREL_COUNT;
+	case Class::GunnerTrapper: return basicInterval / GunnerSettings::TRAPPER_BARREL_COUNT;
+	case Class::Gunner: case Class::AutoGunner: return basicInterval / GunnerSettings::BARREL_COUNT;
 	default: return basicInterval;
 	}
 }
@@ -106,11 +125,12 @@ float EnemyLoadout::BulletSpeedMultiplier(PlayerEvolution::TankClass tankClass)
 {
 	switch (tankClass)
 	{
-	case Class::Assassin: case Class::Ranger: case Class::Hunter: case Class::Predator:
+	case Class::Assassin: case Class::Ranger: case Class::Stalker: case Class::Hunter: case Class::Predator:
 		return TankStatsFormula::GetSniperBulletSpeedMultiplier();
-	case Class::Destroyer: case Class::Annihilator: return 0.7f;
+	case Class::Destroyer: case Class::Annihilator: case Class::Hybrid: case Class::Skimmer: return 0.7f;
+	case Class::Rocketeer: return 0.62f;
 	case Class::Streamliner: return 1.25f;
-	case Class::Gunner: return GunnerSettings::BULLET_SPEED_MULTIPLIER;
+	case Class::Gunner: case Class::AutoGunner: return GunnerSettings::BULLET_SPEED_MULTIPLIER;
 	default: return 1.0f;
 	}
 }

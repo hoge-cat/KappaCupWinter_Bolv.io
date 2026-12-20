@@ -89,6 +89,7 @@ bool EnemyRenderer::Start()
 	                     true, PATTERN_BARREL_CAPACITY, false);
 	for (int i = 0; i < PATTERN_BARREL_CAPACITY; ++i)
 		m_patternBarrels.RemoveInstance(i);
+	InitSpecialModels();
 
 	// 最初は全部非表示
 	for (int i = 0; i < MAX_INSTANCE; ++i)
@@ -113,6 +114,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 {
 	// Smasher外装回転
 	m_smasherRotationDeg += 90.0f * g_gameTime->GetFrameDeltaTime();
+	m_landmineRotationDeg = std::fmod(m_landmineRotationDeg + 135.0f * g_gameTime->GetFrameDeltaTime(), 360.0f);
 
 	if (m_smasherRotationDeg >= 360.0f)
 	{
@@ -121,6 +123,8 @@ void EnemyRenderer::Render(RenderContext& rc)
 
 	int instanceNo = 0;
 	int patternBarrelCount = 0;
+	for (int& count : m_specialCounts)
+		count = 0;
 
 	QueryGOs<Enemy>(
 	    "enemy",
@@ -131,7 +135,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 			    return true;
 		    }
 
-		    if (enemy->IsDead())
+		    if (enemy->IsDead() || enemy->IsCloaked())
 		    {
 			    return true;
 		    }
@@ -152,6 +156,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 
 		    m_smasherShellRender.RemoveInstance(instanceNo);
 		    m_spikeShellRender.RemoveInstance(instanceNo);
+		    ClearSpecialBody(instanceNo);
 
 		    // Level Scale
 		    const float levelScale = enemy->GetLevelScale();
@@ -198,7 +203,12 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    const Vector3 bodyScale(levelScale, levelScale, levelScale);
 
 		    // 本体
-		    m_bodyRender.UpdateInstancingData(instanceNo, modelPosition, bodyRotation, bodyScale);
+		    const auto type = enemy->GetTankClass();
+		    if (type == PlayerEvolution::Necromancer || type == PlayerEvolution::Factory)
+			    m_bodyRender.RemoveInstance(instanceNo);
+		    else
+			    m_bodyRender.UpdateInstancingData(instanceNo, modelPosition, bodyRotation, bodyScale);
+		    AppendSpecialModels(*enemy, instanceNo, modelPosition, direction, levelScale);
 
 		    // クラス
 		    const EnemyEvolution::TankClass tankClass = enemy->GetTankClass();
@@ -283,7 +293,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    }
 
 		    // Smasher
-		    else if (PlayerEvolution::HasRamOnlyUpgrades(tankClass))
+		    else if (PlayerEvolution::IsSmasherFamily(tankClass))
 		    {
 			    // 砲身なし。
 
@@ -329,6 +339,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 
 		m_smasherShellRender.RemoveInstance(i);
 		m_spikeShellRender.RemoveInstance(i);
+		ClearSpecialBody(i);
 	}
 
 	m_previousInstanceCount = instanceNo;
@@ -349,4 +360,5 @@ void EnemyRenderer::Render(RenderContext& rc)
 
 	m_smasherShellRender.Draw(rc);
 	m_spikeShellRender.Draw(rc);
+	DrawSpecialModels(rc);
 }

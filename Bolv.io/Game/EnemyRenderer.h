@@ -1,5 +1,7 @@
 #pragma once
 
+class Enemy;
+
 /// <summary>
 /// 敵戦車の本体と砲身を描画する。
 /// </summary>
@@ -31,6 +33,16 @@ private:
 	static constexpr int PATTERN_BARREL_CAPACITY = 64;
 	ModelRender m_patternBarrels;
 	int m_previousPatternBarrels = 0;
+	void InitSpecialModels();
+	void DrawSpecialModels(RenderContext& rc);
+	void AppendSpecialModels(const Enemy& enemy, int slot, const Vector3& position, const Vector3& direction, float scale);
+	void ClearSpecialBody(int slot);
+	static constexpr int SPECIAL_CAPACITY = 64;
+	ModelRender m_specialBarrels[3];
+	ModelRender m_squareBodies;
+	ModelRender m_landmineShell;
+	int m_specialCounts[3] = {};
+	int m_previousSpecialCounts[3] = {};
 
 	// Machine Gun / Sprayer主砲
 	ModelRender m_machineGunBarrelRender;
@@ -43,4 +55,5 @@ private:
 
 	// Smasher回転
 	float m_smasherRotationDeg = 0.0f;
+	float m_landmineRotationDeg = 0.0f;
 };

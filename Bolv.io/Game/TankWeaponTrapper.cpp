@@ -170,7 +170,7 @@ void TankWeapon::UpdateDrones(const Player& player, const Vector3& position, con
 	};
 	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
 	{
-		if (enemy && !enemy->IsDead())
+		if (enemy && !enemy->IsDead() && !enemy->IsCloaked())
 			consider(enemy->GetPosition());
 		return true;
 	});

@@ -18,7 +18,8 @@ public:
 private:
 	static const int MAX_INSTANCE = 2000;
 
-	ModelRender m_modelRender;
-
-	int m_previousInstanceCount = 0;
+	static constexpr int AUXILIARY_CAPACITY = 256;
+	static constexpr int BATCH_COUNT = 4;
+	ModelRender m_models[BATCH_COUNT];
+	int m_previousCounts[BATCH_COUNT] = {};
 };
