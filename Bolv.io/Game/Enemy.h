@@ -63,7 +63,9 @@ public:
 	bool TryConvertShape(class ShapeBox& shape, float damage) { return m_weapon.TryConvertShape(*this, shape, damage); }
 	const Vector3& GetTargetPosition() const { return m_targeting.GetTargetPosition(); }
 	bool HasWeaponTarget() const { return m_targeting.HasTarget() && !m_targeting.IsTargetProjectile(); }
-	bool IsCloaked() const { return m_cloakTime >= (GetTankClass() == PlayerEvolution::Stalker ? 1.0f : 2.0f); }
+	bool IsCloaked() const { return m_cloakOpacity <= 0.0f; }
+	float GetCloakOpacity() const { return m_cloakOpacity; }
+	bool CanRecruitMoreSquares() const;
 	void Reveal() { m_cloakTime = 0.0f; }
 	const std::array<Vector3, 5>& GetTurretDirections() const { return m_weapon.GetTurretDirections(); }
 
@@ -309,6 +311,7 @@ private:
 	// ターゲット選択
 	EnemyTargeting m_targeting;
 	float m_cloakTime = 0.0f;
+	float m_cloakOpacity = 1.0f;
 
 	EnemyWeapon m_weapon;
 
