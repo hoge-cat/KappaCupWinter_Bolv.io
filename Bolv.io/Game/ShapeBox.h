@@ -22,6 +22,7 @@ public:
 	/// 図形の種類を設定する。
 	/// </summary>
 	void SetType(Type type);
+	bool IsRare() const { return m_rare; }
 	static bool IsCrasherType(Type type) { return type == Type::Crasher || type == Type::LargeCrasher; }
 	bool IsCrasher() const { return IsCrasherType(m_type); }
 	void SetNestSpawn(const Vector3& position)
@@ -192,6 +193,7 @@ private:
 	/// </summary>
 	bool IsPolygonTouch(const Vector3& center, float radius) const;
 	Type m_type = Type::Square;
+	bool m_rare = false;
 
 	/// <summary>
 	/// 漂流・回転・押し戻しによる移動を更新する。
@@ -216,6 +218,9 @@ private:
 
 	// 弾の倍率による小数ダメージを、表示値への丸めと分離して保持する。
 	double m_hp = MAX_HP;
+	double m_damageFreeTime = 0.0;
+	void UpdateRecovery(float deltaTime);
+	Vector3 GetCrasherVelocity(float deltaTime);
 
 	float m_respawnTimer = 0.0f;
 };
