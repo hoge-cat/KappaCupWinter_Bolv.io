@@ -241,6 +241,8 @@
     <ClCompile Include="EnemyBulletRenderer.cpp" />
     <ClCompile Include="EnemyContact.cpp" />
     <ClCompile Include="EnemyEvolution.cpp" />
+    <ClCompile Include="EnemyBuildStats.cpp" />
+    <ClCompile Include="EnemyLoadout.cpp" />
     <ClCompile Include="EnemyMovement.cpp" />
     <ClCompile Include="EnemyRenderer.cpp" />
     <ClCompile Include="EnemySpawner.cpp" />
@@ -363,6 +365,7 @@
     <ClInclude Include="EnemyBulletRenderer.h" />
     <ClInclude Include="EnemyContact.h" />
     <ClInclude Include="EnemyEvolution.h" />
+    <ClInclude Include="EnemyLoadout.h" />
     <ClInclude Include="EnemyMovement.h" />
     <ClInclude Include="EnemyRenderer.h" />
     <ClInclude Include="EnemySpawner.h" />

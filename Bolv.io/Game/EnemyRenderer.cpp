@@ -1,5 +1,6 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "EnemyRenderer.h"
+#include "EnemyLoadout.h"
 #include "SprayerShotPattern.h"
 #include "Enemy.h"
 
@@ -81,6 +82,13 @@ bool EnemyRenderer::Start()
 	// Smasher外装
 	m_smasherShellRender.Init("Assets/modelData/tank/TankSmasherShell.tkm", nullptr, 0, EnModelUpAxis::enModelUpAxisZ,
 	                          true, MAX_INSTANCE, false);
+	m_spikeShellRender.Init("Assets/modelData/tank/TankSpikeShell.tkm", nullptr, 0, EnModelUpAxis::enModelUpAxisZ,
+	                        true, MAX_INSTANCE, false);
+
+	m_patternBarrels.Init("Assets/modelData/tank/TankBarrel.tkm", nullptr, 0, EnModelUpAxis::enModelUpAxisZ,
+	                     true, PATTERN_BARREL_CAPACITY, false);
+	for (int i = 0; i < PATTERN_BARREL_CAPACITY; ++i)
+		m_patternBarrels.RemoveInstance(i);
 
 	// 最初は全部非表示
 	for (int i = 0; i < MAX_INSTANCE; ++i)
@@ -94,6 +102,7 @@ bool EnemyRenderer::Start()
 		m_machineGunBarrelRender.RemoveInstance(i);
 
 		m_smasherShellRender.RemoveInstance(i);
+		m_spikeShellRender.RemoveInstance(i);
 	}
 
 	return true;
@@ -111,6 +120,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 	}
 
 	int instanceNo = 0;
+	int patternBarrelCount = 0;
 
 	QueryGOs<Enemy>(
 	    "enemy",
@@ -141,6 +151,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    m_machineGunBarrelRender.RemoveInstance(instanceNo);
 
 		    m_smasherShellRender.RemoveInstance(instanceNo);
+		    m_spikeShellRender.RemoveInstance(instanceNo);
 
 		    // Level Scale
 		    const float levelScale = enemy->GetLevelScale();
@@ -192,8 +203,20 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    // クラス
 		    const EnemyEvolution::TankClass tankClass = enemy->GetTankClass();
 
-		    // Basic
-		    if (tankClass == EnemyEvolution::Basic)
+		    if (const auto* pattern = EnemyLoadout::Find(tankClass))
+		    {
+			    for (int i = 0; i < pattern->count && patternBarrelCount < PATTERN_BARREL_CAPACITY; ++i)
+			    {
+				    const auto& barrel = pattern->barrels[i];
+				    const float radians = barrel.angle * PI / 180.0f;
+				    const Vector3 facing = direction * std::cos(radians) + right * std::sin(radians);
+				    const Vector3 barrelRight(facing.z, 0.0f, -facing.x);
+				    const Vector3 base = modelPosition + barrelRight * (barrel.sideOffset * levelScale);
+				    const Vector3 scale = Vector3(barrel.width, barrel.width, barrel.length) * levelScale;
+				    m_patternBarrels.UpdateInstancingData(patternBarrelCount++, base, CreateBarrelRotation(facing), scale);
+			    }
+		    }
+		    else if (tankClass == PlayerEvolution::Basic)
 		    {
 			    const Quaternion barrelRotation = CreateBarrelRotation(direction);
 
@@ -201,7 +224,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    }
 
 		    // Twin
-		    else if (tankClass == EnemyEvolution::Twin)
+		    else if (tankClass == PlayerEvolution::Twin)
 		    {
 			    const Quaternion barrelRotation = CreateBarrelRotation(direction);
 
@@ -217,7 +240,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    }
 
 		    // Sniper
-		    else if (tankClass == EnemyEvolution::Sniper)
+		    else if (tankClass == PlayerEvolution::Sniper)
 		    {
 			    const Quaternion barrelRotation = CreateBarrelRotation(direction);
 
@@ -232,7 +255,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    }
 
 		    // Machine Gun
-		    else if (tankClass == EnemyEvolution::MachineGun)
+		    else if (tankClass == PlayerEvolution::MachineGun)
 		    {
 			    const Quaternion barrelRotation = CreateBarrelRotation(direction);
 
@@ -244,7 +267,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    }
 
 		    // Flank Guard
-		    else if (tankClass == EnemyEvolution::FlankGuard)
+		    else if (tankClass == PlayerEvolution::FlankGuard)
 		    {
 			    // 正面
 			    const Quaternion frontRotation = CreateBarrelRotation(direction);
@@ -260,19 +283,20 @@ void EnemyRenderer::Render(RenderContext& rc)
 		    }
 
 		    // Smasher
-		    else if (tankClass == EnemyEvolution::Smasher)
+		    else if (PlayerEvolution::HasRamOnlyUpgrades(tankClass))
 		    {
 			    // 砲身なし。
 
 			    Quaternion shellRotation = Quaternion::Identity;
 
-			    shellRotation.SetRotationDeg(Vector3::AxisY, m_smasherRotationDeg);
-
-			    m_smasherShellRender.UpdateInstancingData(instanceNo, modelPosition, shellRotation, bodyScale);
+			    const bool spike = tankClass == PlayerEvolution::Spike;
+			    shellRotation.SetRotationDeg(Vector3::AxisY, m_smasherRotationDeg * (spike ? 2.0f : 1.0f));
+			    auto& shell = spike ? m_spikeShellRender : m_smasherShellRender;
+			    shell.UpdateInstancingData(instanceNo, modelPosition, shellRotation, bodyScale);
 		    }
 
 		    // Sprayer
-		    else if (tankClass == EnemyEvolution::Sprayer)
+		    else if (tankClass == PlayerEvolution::Sprayer)
 		    {
 			    const Quaternion barrelRotation = CreateBarrelRotation(direction);
 
@@ -304,9 +328,13 @@ void EnemyRenderer::Render(RenderContext& rc)
 		m_machineGunBarrelRender.RemoveInstance(i);
 
 		m_smasherShellRender.RemoveInstance(i);
+		m_spikeShellRender.RemoveInstance(i);
 	}
 
 	m_previousInstanceCount = instanceNo;
+	for (int i = patternBarrelCount; i < m_previousPatternBarrels; ++i)
+		m_patternBarrels.RemoveInstance(i);
+	m_previousPatternBarrels = patternBarrelCount;
 
 	// 一括描画
 	m_bodyRender.Draw(rc);
@@ -314,8 +342,11 @@ void EnemyRenderer::Render(RenderContext& rc)
 	m_barrelRender1.Draw(rc);
 
 	m_barrelRender2.Draw(rc);
+	if (patternBarrelCount > 0)
+		m_patternBarrels.Draw(rc);
 
 	m_machineGunBarrelRender.Draw(rc);
 
 	m_smasherShellRender.Draw(rc);
+	m_spikeShellRender.Draw(rc);
 }

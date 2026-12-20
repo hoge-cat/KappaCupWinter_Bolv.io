@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <cmath>
 
 #include "EnemyWeapon.h"
@@ -121,7 +121,7 @@ public:
 	/// </summary>
 	int GetBodyDamageVsTank() const
 	{
-		return m_stats.GetBodyDamageVsTank();
+		return TankStatsFormula::GetBodyDamageVsTank(m_stats.GetLevel(EnemyStats::BodyDamage), GetTankClass() == PlayerEvolution::Spike ? 2 : 0);
 	}
 
 	/// <summary>
@@ -129,7 +129,7 @@ public:
 	/// </summary>
 	int GetBodyDamageVsShape() const
 	{
-		return m_stats.GetBodyDamageVsShape();
+		return TankStatsFormula::GetBodyDamageVsShape(m_stats.GetLevel(EnemyStats::BodyDamage), GetTankClass() == PlayerEvolution::Spike ? 2 : 0);
 	}
 
 	/// <summary>
@@ -137,7 +137,7 @@ public:
 	/// </summary>
 	int GetBodyDamageVsProjectile() const
 	{
-		return m_stats.GetBodyDamageVsProjectile();
+		return TankStatsFormula::GetBodyDamageVsProjectile(m_stats.GetLevel(EnemyStats::BodyDamage), GetTankClass() == PlayerEvolution::Spike ? 2 : 0);
 	}
 
 	/// <summary>
@@ -274,7 +274,7 @@ private:
 	/// <summary>
 	/// 能力を強化する順番を決める。
 	/// </summary>
-	void UpgradePriority(EnemyStats::StatType type, int maxLevel, int& remainingPoints);
+
 
 private:
 	Player* m_player = nullptr;

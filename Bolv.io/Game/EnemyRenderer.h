@@ -28,12 +28,16 @@ private:
 	ModelRender m_barrelRender1;
 
 	ModelRender m_barrelRender2;
+	static constexpr int PATTERN_BARREL_CAPACITY = 64;
+	ModelRender m_patternBarrels;
+	int m_previousPatternBarrels = 0;
 
 	// Machine Gun / Sprayer主砲
 	ModelRender m_machineGunBarrelRender;
 
 	// Smasher六角外装
 	ModelRender m_smasherShellRender;
+	ModelRender m_spikeShellRender;
 
 	int m_previousInstanceCount = 0;
 
