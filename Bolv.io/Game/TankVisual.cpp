@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "TankVisual.h"
 #include "TwinEvolution.h"
 #include "HunterEvolution.h"
@@ -206,12 +206,17 @@ namespace
 }
 
 // Init
-void TankVisual::Init()
+void TankVisual::Init(bool enemyColor)
 {
 	// 本体
-	m_bodyRender.Init("Assets/modelData/tank/TankBody.tkm");
+	m_enemyColor = enemyColor;
+	if (m_enemyColor)
+		m_bodyRender.Init("Assets/modelData/tank/TankBody.tkm", nullptr, 0, enModelUpAxisZ, false, 1, true,
+		                  "Assets/shader/preProcess/EnemyDroneSurface.fx");
+	else
+		m_bodyRender.Init("Assets/modelData/tank/TankBody.tkm");
 	m_necromancerBody.Init("Assets/modelData/shape/ShapeBox.tkm", nullptr, 0, enModelUpAxisY, false, 1, true,
-	                       "Assets/shader/preProcess/DroneSurface.fx");
+	                       m_enemyColor ? "Assets/shader/preProcess/EnemyDroneSurface.fx" : "Assets/shader/preProcess/DroneSurface.fx");
 	for (auto& side : m_necromancerSides)
 		side.Init("Assets/modelData/tank/BattleshipSpawner.tkm", nullptr, 0, enModelUpAxisY, false, 1, true,
 		          "Assets/shader/preProcess/NecromancerSideSurface.fx");

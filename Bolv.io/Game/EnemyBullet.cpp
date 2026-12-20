@@ -130,7 +130,17 @@ void EnemyBullet::Update()
 
 	const Vector3 previousPosition = m_position;
 
-	Vector3 nextPosition = m_position + m_direction * m_speed * deltaTime;
+	Vector3 nextPosition = m_position + GetVelocity() * deltaTime;
+	if (m_kind == Kind::FactoryDrone)
+	{
+		const float limit = ArenaBounds::HALF_SIZE - m_radius - 2.0f;
+		nextPosition.x = std::fmax(-limit, std::fmin(limit, nextPosition.x));
+		nextPosition.z = std::fmax(-limit, std::fmin(limit, nextPosition.z));
+		if (std::fabs(nextPosition.x) >= limit && nextPosition.x * m_factoryVelocity.x > 0.0f)
+			m_factoryVelocity.x = 0.0f;
+		if (std::fabs(nextPosition.z) >= limit && nextPosition.z * m_factoryVelocity.z > 0.0f)
+			m_factoryVelocity.z = 0.0f;
+	}
 	const bool hitStage = ArenaBounds::ClipProjectile(previousPosition, nextPosition, m_radius);
 
 	// 違う戦車が発射した弾同士も相殺し、敵AIの迎撃を実際の衝突へつなげる。

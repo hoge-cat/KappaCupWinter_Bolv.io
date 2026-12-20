@@ -244,7 +244,6 @@
     <ClCompile Include="EnemyBuildStats.cpp" />
     <ClCompile Include="EnemyDroneWeapon.cpp" />
     <ClCompile Include="EnemyProjectileBehavior.cpp" />
-    <ClCompile Include="EnemySpecialVisual.cpp" />
     <ClCompile Include="EnemySpecialWeapons.cpp" />
     <ClCompile Include="EnemyLoadout.cpp" />
     <ClCompile Include="EnemyMovement.cpp" />
@@ -567,6 +566,7 @@
     <None Include="Assets\shader\PBRLighting.h" />
     <None Include="Assets\shader\PlayerGrowthEffect.fx" />
     <None Include="Assets\shader\StalkerFade.fx" />
+    <None Include="Assets\shader\EnemyStalkerFade.fx" />
     <None Include="Assets\shader\postEffect\bloom.fx" />
     <None Include="Assets\shader\postEffect\CalcSceneLuminance.fx" />
     <None Include="Assets\shader\postEffect\dof.fx" />

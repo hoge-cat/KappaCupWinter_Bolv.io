@@ -20,32 +20,15 @@ void TankWeapon::UpdateFactoryDrones(const Player& player, const Vector3& center
 		occupied[slot] = true;
 		if (!hasTarget)
 		{
-			const float angle = slot * 6.28318531f / TrapperSettings::FACTORY_DRONE_LIMIT;
-			drone.SetDroneDestination(center + Vector3(std::sin(angle), 0.0f, std::cos(angle)) * (110.0f * scale));
+			drone.SetDroneDestination(TrapperSettings::GetFactoryStandby(center, slot, scale));
 			drone.SetFactoryAim(Vector3::Zero);
 			return;
 		}
 
-		Vector3 toward = focus - drone.GetPosition();
-		toward.y = 0.0f;
-		const float distance = toward.Length();
-		if (distance > 0.001f)
-			toward *= 1.0f / distance;
-		else
-			toward = direction;
-
-		const Vector3 tangent(-toward.z, 0.0f, toward.x);
-		const float separation = 110.0f * scale;
-		Vector3 destination = focus - toward * separation;
-		if (repel && distance < 55.0f * scale)
-			destination = focus;
-		else if (repel && distance > 240.0f * scale)
-			destination = drone.GetPosition() - toward * COMMAND_DISTANCE;
-		else if (repel || distance <= separation * 1.4f)
-			destination = focus - toward * separation + tangent * (75.0f * scale);
-
-		drone.SetDroneDestination(destination);
-		drone.SetFactoryAim(toward * (repel ? -1.0f : 1.0f));
+		const auto course = TrapperSettings::GetFactoryCourse(drone.GetPosition(), focus, direction, scale,
+		                                                     repel, COMMAND_DISTANCE);
+		drone.SetDroneDestination(course.destination);
+		drone.SetFactoryAim(course.aim);
 	};
 	QueryGOs<Bullet>("bullet", [&](Bullet* drone)
 	{
