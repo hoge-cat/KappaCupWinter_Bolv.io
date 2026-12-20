@@ -2,13 +2,14 @@
 #include "EnemySpawner.h"
 #include "Enemy.h"
 #include "Player.h"
+#include "ArenaBounds.h"
 
 // Update
 void EnemySpawner::Update(const Player& player)
 {
 	RemoveDeadEnemies();
 
-	if (player.GetHealth().IsDead())
+	if (!m_randomSpawnEnabled || player.GetHealth().IsDead())
 	{
 		return;
 	}
@@ -35,6 +36,44 @@ void EnemySpawner::Update(const Player& player)
 	{
 		m_spawnTimer = 1.0f;
 	}
+}
+
+bool EnemySpawner::SpawnForInspection(const Player& player, PlayerEvolution::TankClass tank, bool ram)
+{
+	RemoveDeadEnemies();
+	if (m_enemies.size() >= MAX_ENEMIES)
+		return false;
+
+	Vector3 center = player.GetPosition();
+	center.y = 0.0f;
+	Vector3 forward = g_camera3D->GetForward();
+	forward.y = 0.0f;
+	if (forward.LengthSq() < 0.001f)
+		forward = Vector3::AxisZ;
+	forward.Normalize();
+	const Vector3 right(forward.z, 0.0f, -forward.x);
+	const Vector3 directions[] = {forward, forward + right, forward - right, right, right * -1.0f, forward * -1.0f};
+	constexpr float limit = ArenaBounds::HALF_SIZE - 100.0f;
+	for (auto direction : directions)
+	{
+		direction.Normalize();
+		const Vector3 position = center + direction * 350.0f;
+		if (std::fabs(position.x) > limit || std::fabs(position.z) > limit)
+			continue;
+		bool occupied = false;
+		for (const Enemy* enemy : m_enemies)
+			occupied |= (position - enemy->GetPosition()).LengthSq() < 125.0f * 125.0f;
+		if (occupied)
+			continue;
+		auto* enemy = NewGO<Enemy>(0, "enemy");
+		if (!enemy)
+			return false;
+		enemy->SetPosition(position);
+		enemy->ConfigureForInspection(tank, ram);
+		m_enemies.push_back(enemy);
+		return true;
+	}
+	return false;
 }
 
 // GenerateEnemyLevel

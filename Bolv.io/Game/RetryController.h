@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "PlayerEvolution.h"
 
@@ -25,6 +25,7 @@ private:
 		WaitingForGameReady,
 		Playing,
 		Paused,
+		Inspecting,
 		ClearResult,
 		WaitingForDeletion
 	};

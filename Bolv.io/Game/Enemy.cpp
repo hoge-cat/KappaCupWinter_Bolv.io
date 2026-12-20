@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Enemy.h"
 #include "PlayerProgress.h"
 #include "BulletImpact.h"
@@ -18,22 +18,21 @@ bool Enemy::Start()
 // Configure
 void Enemy::Configure(int level, EnemyEvolution::BuildType buildType)
 {
-	// Level
-	if (level < 1)
-	{
-		level = 1;
-	}
+	const int spawnLevel = (std::max)(1, (std::min)(45, level));
+	m_evolution.Configure(spawnLevel, buildType);
+	InitializeStatsAndMovement(spawnLevel);
+}
 
-	if (level > 45)
-	{
-		level = 45;
-	}
+void Enemy::ConfigureForInspection(PlayerEvolution::TankClass tank, bool ram)
+{
+	m_evolution.ConfigureForInspection(tank, ram);
+	InitializeStatsAndMovement(45);
+}
 
+void Enemy::InitializeStatsAndMovement(int level)
+{
 	m_level = level;
 	m_score = PlayerProgress::GetTotalExperienceForLevel(level);
-
-	// Evolution
-	m_evolution.Configure(m_level, buildType);
 
 	// Stats
 	m_stats.Reset();

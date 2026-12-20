@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include <bitset>
 #include "system.h"
 #include "../PlayerUpgradeUI.h"
 #include "../GameSettings.h"
@@ -11,6 +12,7 @@ HWND g_hWnd = NULL;
 namespace
 {
 	bool isFullscreen = true;
+	std::bitset<256> frameInput;
 	RECT windowedRect = {};
 	bool windowedMaximized = false;
 } // namespace
@@ -247,6 +249,8 @@ LRESULT CALLBACK MsgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	{
 	case WM_KEYDOWN:
 	case WM_SYSKEYDOWN:
+		if (wParam < frameInput.size() && (lParam & (static_cast<LPARAM>(1) << 30)) == 0)
+			frameInput.set(wParam);
 		if (wParam == VK_F11)
 		{
 			// Bit 30 is set for repeated key-down messages while the key is held.
@@ -259,6 +263,10 @@ LRESULT CALLBACK MsgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			}
 			return 0;
 		}
+		return DefWindowProc(hWnd, msg, wParam, lParam);
+
+	case WM_LBUTTONDOWN:
+		frameInput.set(VK_LBUTTON);
 		return DefWindowProc(hWnd, msg, wParam, lParam);
 
 	case WM_SIZING:
@@ -401,8 +409,14 @@ void InitGame(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, in
 ///////////////////////////////////////////////////////////////////
 // ウィンドウメッセージをディスパッチ。
 ///////////////////////////////////////////////////////////////////
+bool WasGameInputPressed(unsigned int key)
+{
+	return key < frameInput.size() && frameInput[key];
+}
+
 bool DispatchWindowMessage()
 {
+	frameInput.reset();
 	MSG msg = {0};
 
 	while (WM_QUIT != msg.message)
