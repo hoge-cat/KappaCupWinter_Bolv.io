@@ -248,6 +248,7 @@
     <ClCompile Include="EnemySpecialWeapons.cpp" />
     <ClCompile Include="EnemyLoadout.cpp" />
     <ClCompile Include="EnemyMovement.cpp" />
+    <ClCompile Include="EnemyCombatMovement.cpp" />
     <ClCompile Include="EnemyRenderer.cpp" />
     <ClCompile Include="EnemySpawner.cpp" />
     <ClCompile Include="EnemyStats.cpp" />

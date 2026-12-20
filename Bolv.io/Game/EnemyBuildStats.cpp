@@ -22,8 +22,28 @@ void Enemy::BuildStats()
 	std::uniform_real_distribution<double> variation(0.60, 1.40);
 	const auto build = m_evolution.GetBuildType();
 	const auto tankClass = m_evolution.GetTankClass();
-	auto weights = tankClass == PlayerEvolution::AutoSmasher ? profiles[Build::Balanced] : profiles[build];
+	auto weights = profiles[build];
+	if (build == Build::Rammer && !PlayerEvolution::HasRamOnlyUpgrades(tankClass) && tankClass != PlayerEvolution::Basic)
+	{
+		using Class = PlayerEvolution;
+		const bool usesRecoil = Class::UsesRearPropulsion(tankClass) || tankClass == Class::Destroyer ||
+		    tankClass == Class::Hybrid || tankClass == Class::Annihilator || tankClass == Class::PentaShot;
+		// Lv45で使い切れる配分から、出現レベルのポイント数だけ引く。
+		weights = usesRecoil ? Weights{{5, 7, 7, 0, 0, 0, 7, 7}} : Weights{{7, 10, 9, 0, 0, 0, 0, 7}};
+		if (!usesRecoil && tankClass != Class::AutoSmasher)
+			weights = {{7, 7, 7, 2, 1, 1, 1, 7}};
+		for (int point = 0; point < CalculateUpgradePointCount(); ++point)
+		{
+			std::discrete_distribution<int> choose(weights.begin(), weights.end());
+			const auto stat = static_cast<Stats::StatType>(choose(random));
+			m_stats.Upgrade(stat, tankClass == Class::AutoSmasher ? 10 : 7);
+			--weights[stat];
+		}
+		return;
+	}
 	const int cap = PlayerEvolution::IsSmasherFamily(tankClass) ? 10 : 7;
+	if (PlayerEvolution::UsesRearPropulsion(tankClass))
+		weights = {{1, 3, 2, 4, 8, 8, 12, 10}};
 	for (double& weight : weights)
 		weight *= variation(random);
 

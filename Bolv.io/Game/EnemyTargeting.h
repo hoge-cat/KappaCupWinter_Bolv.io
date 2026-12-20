@@ -39,6 +39,11 @@ public:
 		return m_targetType != TargetNone;
 	}
 
+	bool IsTargetTank() const
+	{
+		return m_targetType == TargetPlayer || m_targetType == TargetEnemy;
+	}
+
 	/// <summary>低HPのため退避中か判定する。</summary>
 	bool IsRetreating() const
 	{

@@ -30,6 +30,25 @@ void EnemyEvolution::Configure(int level, BuildType buildType)
 			break;
 	}
 	m_tankClass = route.GetCurrentClass();
-	if (PlayerEvolution::IsSmasherFamily(m_tankClass))
+	if (PlayerEvolution::HasRamOnlyUpgrades(m_tankClass))
+	{
 		m_buildType = Rammer;
+		return;
+	}
+
+	// 同じ機体でも出現ごとに運用を選ぶ。進化経路の抽選とは独立。
+	int ramChance = 0;
+	switch (m_tankClass)
+	{
+	case PlayerEvolution::Booster: case PlayerEvolution::Annihilator: ramChance = 45; break;
+	case PlayerEvolution::Destroyer: case PlayerEvolution::TriAngle: ramChance = 35; break;
+	case PlayerEvolution::Hybrid: case PlayerEvolution::Fighter: ramChance = 25; break;
+	case PlayerEvolution::PentaShot: case PlayerEvolution::Stalker:
+	case PlayerEvolution::Manager: case PlayerEvolution::AutoSmasher: ramChance = 15; break;
+	default: break;
+	}
+	if (std::uniform_int_distribution<int>(1, 100)(random) <= ramChance)
+		m_buildType = Rammer;
+	else if (m_buildType == Rammer)
+		m_buildType = Balanced;
 }

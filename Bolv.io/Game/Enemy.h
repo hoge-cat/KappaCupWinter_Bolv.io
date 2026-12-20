@@ -265,6 +265,10 @@ private:
 	/// 移動量と座標を更新する。
 	/// </summary>
 	void Move();
+	void UpdateCombatMovement(float deltaTime, float maxAimError, float aimChangeInterval);
+	bool m_firePrimary = false;
+	float m_combatSpin = 0.0f;
+	float m_heavyRetreatTime = 0.0f;
 
 	// ステータスポイント配分
 	/// <summary>
