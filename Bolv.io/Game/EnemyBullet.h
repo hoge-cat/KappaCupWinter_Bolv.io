@@ -18,6 +18,7 @@ public:
 	                      bool reverseSpin = false);
 	void GuideDrone(const Vector3& destination, bool attack);
 	Kind GetKind() const { return m_kind; }
+	float GetPayloadAngle() const { return m_payloadAngle; }
 	bool IsDrone() const;
 	const Vector3& GetDirection() const { return m_direction; }
 	void SetFlightDirection(const Vector3& direction) { m_direction = direction; }
