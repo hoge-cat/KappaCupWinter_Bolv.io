@@ -23,6 +23,10 @@ public:
 	/// 登録されている情報を消去する。
 	/// </summary>
 	void Clear();
+	bool SpawnForInspection(const Player& player, PlayerEvolution::TankClass tank, bool ram);
+	int GetEnemyCount() const { return static_cast<int>(m_enemies.size()); }
+	bool IsRandomSpawnEnabled() const { return m_randomSpawnEnabled; }
+	void SetRandomSpawnEnabled(bool enabled) { m_randomSpawnEnabled = enabled; }
 
 private:
 	/// <summary>
@@ -53,6 +57,7 @@ private:
 	float m_spawnTimer = 5.0f;
 
 	float m_spawnInterval = 5.0f;
+	bool m_randomSpawnEnabled = true;
 
 	static constexpr int MAX_ENEMIES = 5;
 };

@@ -1,4 +1,4 @@
-﻿
+
 #include "stdafx.h"
 #include "ControllerInput.h"
 #include "RetryController.h"
@@ -42,6 +42,8 @@ void RetryController::Update()
 	const bool escapePressed = (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
 	const bool pauseTriggered = (isActive && escapePressed && !m_wasEscapePressed) || ControllerInput::Pressed(XINPUT_GAMEPAD_START);
 	m_wasEscapePressed = escapePressed;
+	const bool inspectionTriggered = isActive && (WasGameInputPressed(VK_F2) ||
+	                                              ControllerInput::Pressed(XINPUT_GAMEPAD_X));
 
 	m_wasEnterPressed = enterPressed;
 	m_wasRPressed = rPressed;
@@ -186,6 +188,20 @@ void RetryController::Update()
 		return;
 	}
 
+	if (m_state == State::Inspecting)
+	{
+		if (auto* game = FindGO<Game>("game"))
+		{
+			if (inspectionTriggered || pauseTriggered || (isActive && WasGameInputPressed(VK_ESCAPE)) || ControllerInput::Pressed(XINPUT_GAMEPAD_B) ||
+			    game->InspectionWantsClose())
+			{
+				game->SetInspectionOpen(false);
+				m_state = State::Playing;
+			}
+		}
+		return;
+	}
+
 	if (m_state != State::Playing)
 	{
 		return;
@@ -196,6 +212,15 @@ void RetryController::Update()
 	const auto* boss = FindGO<DefenderBoss>("defenderBoss");
 	if (player && !player->GetHealth().IsDead() && !(boss && boss->IsDefeated()))
 		m_playSeconds += g_gameTime->GetFrameDeltaTime();
+	if (inspectionTriggered && player && !player->GetHealth().IsDead() && !(boss && boss->IsDefeated()))
+	{
+		if (auto* game = FindGO<Game>("game"))
+		{
+			game->SetInspectionOpen(true);
+			m_state = State::Inspecting;
+		}
+		return;
+	}
 	if (pauseTriggered && player && !player->GetHealth().IsDead() && !(boss && boss->IsDefeated()))
 	{
 		if (auto* game = FindGO<Game>("game"))
@@ -287,6 +312,7 @@ void RetryController::ClearCurrentScene()
 bool RetryController::AreOldObjectsDeleted() const
 {
 	const char* names[] = {"defenderBoss",
+	                       "enemyInspectionUI",
 	                       "pauseUI",
 	                       "clearResultUI",
 	                       "bulletImpact",
