@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "SprayerShotPattern.h"
 
 class Enemy;
@@ -25,6 +25,7 @@ private:
 
 private:
 	float m_remainingTime = 0.0f;
+	int m_patternStep = 0;
 
 	// Twin左右交互。
 	bool m_twinFireLeft = true;

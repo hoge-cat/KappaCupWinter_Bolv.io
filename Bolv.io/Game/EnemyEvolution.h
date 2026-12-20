@@ -1,4 +1,5 @@
-#pragma once
+﻿#pragma once
+#include "PlayerEvolution.h"
 
 /// <summary>
 /// 敵戦車の進化先を管理する。
@@ -6,16 +7,7 @@
 class EnemyEvolution
 {
 public:
-	enum TankClass
-	{
-		Basic,
-		Twin,
-		Sniper,
-		MachineGun,
-		FlankGuard,
-		Smasher,
-		Sprayer
-	};
+	using TankClass = PlayerEvolution::TankClass;
 
 	enum BuildType
 	{
@@ -49,7 +41,7 @@ public:
 	}
 
 private:
-	TankClass m_tankClass = Basic;
+	TankClass m_tankClass = PlayerEvolution::Basic;
 
 	BuildType m_buildType = Balanced;
 };

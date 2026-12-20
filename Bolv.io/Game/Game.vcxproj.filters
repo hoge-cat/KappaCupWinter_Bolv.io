@@ -327,6 +327,12 @@
     <ClCompile Include="EnemyEvolution.cpp">
       <Filter>04_敵\能力・進化</Filter>
     </ClCompile>
+    <ClCompile Include="EnemyBuildStats.cpp">
+      <Filter>04_敵\能力・進化</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyLoadout.cpp">
+      <Filter>04_敵\能力・進化</Filter>
+    </ClCompile>
     <ClCompile Include="EnemyMovement.cpp">
       <Filter>04_敵\AI</Filter>
     </ClCompile>
@@ -675,6 +681,9 @@
       <Filter>04_敵</Filter>
     </ClInclude>
     <ClInclude Include="EnemyEvolution.h">
+      <Filter>04_敵\能力・進化</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyLoadout.h">
       <Filter>04_敵\能力・進化</Filter>
     </ClInclude>
     <ClInclude Include="EnemyMovement.h">
