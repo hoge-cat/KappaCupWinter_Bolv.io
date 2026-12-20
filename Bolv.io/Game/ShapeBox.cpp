@@ -25,7 +25,9 @@ namespace
 	const ShapeParameters SHAPES[] = {{10, 10, 8, 48.0f, 1.6f, 48.0f, Vector4(0.98f, 0.81f, 0.30f, 1)},
 	                                  {30, 25, 8, 40.0f, 1.0f, 60.0f, Vector4(0.96f, 0.31f, 0.31f, 1)},
 	                                  {100, 130, 12, 52.0f, 1.0f, 60.0f, Vector4(0.32f, 0.51f, 0.94f, 1)},
-	                                  {20, 15, 6, 28.0f, 0.70f, 42.0f, Vector4(0.78f, 0.26f, 0.58f, 1)}};
+	                                  {10, 15, 6, 28.0f, 0.70f, 42.0f, Vector4(0.88f, 0.36f, 0.63f, 1)},
+	                                  {30, 30, 10, 38.0f, 0.95f, 57.0f, Vector4(0.88f, 0.36f, 0.63f, 1)},
+	                                  {3000, 3000, 24, 130.0f, 2.50f, 150.0f, Vector4(0.32f, 0.51f, 0.94f, 1)}};
 	static_assert(sizeof(SHAPES) / sizeof(SHAPES[0]) == static_cast<int>(ShapeBox::Type::Count),
 	              "Shape parameters must match Type");
 
@@ -268,7 +270,7 @@ void ShapeBox::UpdateMotion(float deltaTime)
 	if (IsCrasher())
 	{
 		constexpr float detectionRadius = 350.0f;
-		constexpr float pursuitRadius = ArenaBounds::SQUARE_ZONE_RADIUS + 170.0f;
+		constexpr float pursuitRadius = ArenaBounds::PENTAGON_NEST_RADIUS + 170.0f;
 		const auto* player = FindGO<Player>("player");
 		Vector3 travel = m_spawnPosition - m_position;
 		float speed = 85.0f;
@@ -282,7 +284,7 @@ void ShapeBox::UpdateMotion(float deltaTime)
 			    toPlayer.LengthSq() <= detectionRadius * detectionRadius)
 			{
 				travel = toPlayer;
-				speed = 190.0f;
+				speed = m_type == Type::LargeCrasher ? 135.0f : 190.0f;
 			}
 		}
 		const float distance = travel.Length();
@@ -295,7 +297,7 @@ void ShapeBox::UpdateMotion(float deltaTime)
 	}
 	else if (m_hasZoneSpawn)
 	{
-		// 四角形は押し出されたあと、出現位置の周辺へ戻る。
+		// 巣の図形は押し出されたあと、出現位置の周辺へ戻る。
 		velocity += (m_spawnPosition - m_position) * 0.22f;
 	}
 	// 図形同士が近づいたときは緩やかに押し合い、重なり続けるのを防ぐ。
@@ -475,7 +477,7 @@ void ShapeBox::TakeDamage(float damage, bool rewardPlayer, bool allowConversion)
 		BulletImpact::EmitDestruction(GetCenter(), GetCollisionRadius() / 48.0f, GetColor());
 		m_pushVelocity = Vector3::Zero;
 		// 5秒後に復活。
-		m_respawnTimer = 5.0f;
+		m_respawnTimer = m_type == Type::AlphaPentagon ? 45.0f : m_type == Type::LargeCrasher ? 18.0f : 5.0f;
 
 		// 報酬
 		Player* player = FindGO<Player>("player");
