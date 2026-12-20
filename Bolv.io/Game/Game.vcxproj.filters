@@ -1191,9 +1191,6 @@
     <None Include="Assets\shader\preProcess\RareShapeSurface.fx">
       <Filter>08_素材\シェーダー</Filter>
     </None>
-    <None Include="Assets\shader\ArenaSurface.fx">
-      <Filter>08_素材\シェーダー</Filter>
-    </None>
     <None Include="Assets\shader\preProcess\NecromancerSideSurface.fx">
       <Filter>08_素材\シェーダー</Filter>
     </None>

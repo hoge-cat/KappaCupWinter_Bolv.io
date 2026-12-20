@@ -538,7 +538,6 @@
     <None Include="Assets\shader\preProcess\SquareDroneSurface.fx" />
     <None Include="Assets\shader\preProcess\CrasherSurface.fx" />
     <None Include="Assets\shader\preProcess\RareShapeSurface.fx" />
-    <None Include="Assets\shader\ArenaSurface.fx" />
     <None Include="Assets\shader\preProcess\NecromancerSideSurface.fx" />
     <None Include="Assets\shader\debugWireFrame.fx" />
     <None Include="Assets\shader\DeferredLighting_cav_register.h" />
