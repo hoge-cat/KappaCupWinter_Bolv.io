@@ -1,42 +1,11 @@
 ﻿#include "stdafx.h"
 #include "ShapeBox.h"
-#include "ArenaBounds.h"
-#include "Bullet.h"
-#include "BulletImpact.h"
-#include "Player.h"
-#include "Enemy.h"
 
 #include <cmath>
 #include <random>
 
 namespace
 {
-	struct ShapeParameters
-	{
-		int hp;
-		int experience;
-		int bodyDamage;
-		float radius;
-		float scale;
-		float height;
-		Vector4 color;
-	};
-
-	// 通常図形の基礎値。報酬はスコアと経験値で共通。
-	const ShapeParameters SHAPES[] = {{10, 10, 8, 48.0f, 1.6f, 48.0f, Vector4(0.98f, 0.81f, 0.30f, 1)},
-	                                  {30, 25, 8, 40.0f, 1.0f, 60.0f, Vector4(0.96f, 0.31f, 0.31f, 1)},
-	                                  {100, 130, 12, 52.0f, 1.0f, 60.0f, Vector4(0.32f, 0.51f, 0.94f, 1)},
-	                                  {10, 15, 6, 18.0f, 0.45f, 60.0f, Vector4(0.88f, 0.36f, 0.63f, 1)},
-	                                  {30, 30, 10, 26.0f, 0.65f, 60.0f, Vector4(0.88f, 0.36f, 0.63f, 1)},
-	                                  {3000, 3000, 24, 130.0f, 2.50f, 150.0f, Vector4(0.32f, 0.51f, 0.94f, 1)}};
-	static_assert(sizeof(SHAPES) / sizeof(SHAPES[0]) == static_cast<int>(ShapeBox::Type::Count),
-	              "Shape parameters must match Type");
-
-	const ShapeParameters& Parameters(ShapeBox::Type type)
-	{
-		return SHAPES[static_cast<int>(type)];
-	}
-
 	// ShapeBoxの当たり判定範囲
 	// X方向。
 	// 左右が少しめり込んでいたので
@@ -54,54 +23,6 @@ namespace
 	// 56.0fで見た目と合ったので固定。
 	const float COLLISION_MAX_Z = 56.0f;
 } // namespace
-
-// Start
-void ShapeBox::SetType(Type type)
-{
-	if (static_cast<int>(type) < 0 || type >= Type::Count)
-	{
-		return;
-	}
-	m_type = type;
-	m_hp = GetMaxHP();
-	m_respawnTimer = 0.0f;
-	m_pushVelocity = Vector3::Zero;
-}
-
-int ShapeBox::GetMaxHP() const
-{
-	return Parameters(m_type).hp;
-}
-
-int ShapeBox::GetExperienceReward() const
-{
-	return Parameters(m_type).experience;
-}
-
-int ShapeBox::GetBodyDamageValue() const
-{
-	return Parameters(m_type).bodyDamage;
-}
-
-float ShapeBox::GetCollisionRadius() const
-{
-	return Parameters(m_type).radius;
-}
-
-float ShapeBox::GetRenderScale() const
-{
-	return Parameters(m_type).scale;
-}
-
-float ShapeBox::GetHeight() const
-{
-	return Parameters(m_type).height;
-}
-
-Vector4 ShapeBox::GetColor() const
-{
-	return Parameters(m_type).color;
-}
 
 // 新しいモデルは原点を中心とする正多角柱。逆回転して各辺の内側を判定する。
 bool ShapeBox::IsPolygonHit(const Vector3& start, const Vector3& end, float radius) const
@@ -270,45 +191,7 @@ void ShapeBox::UpdateMotion(float deltaTime)
 	Vector3 velocity(std::cos(m_driftAngle) * m_driftSpeed, 0, std::sin(m_driftAngle) * m_driftSpeed);
 	if (IsCrasher())
 	{
-		constexpr float detectionRadius = 650.0f;
-		const auto* player = FindGO<Player>("player");
-		const Vector3 center = GetCenter();
-		Vector3 targetOffset = Vector3::Zero;
-		std::uintptr_t targetId = 0;
-		float nearestSquared = detectionRadius * detectionRadius;
-		const auto consider = [&](const IGameObject* target, const Vector3& position)
-		{
-			const auto id = reinterpret_cast<std::uintptr_t>(target);
-			if (targetId != 0 && targetId == m_crasherTarget)
-				return;
-			Vector3 offset = position - center;
-			offset.y = 0.0f;
-			const float distanceSquared = offset.LengthSq();
-			if (id == m_crasherTarget || distanceSquared < nearestSquared)
-			{
-				targetId = id;
-				targetOffset = offset;
-				nearestSquared = distanceSquared;
-			}
-		};
-		if (player && !player->GetHealth().IsDead() && !player->IsCloaked())
-			consider(player, player->GetPosition());
-		QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
-		{
-			if (enemy && !enemy->IsDead())
-				consider(enemy, enemy->GetPosition());
-			return targetId == 0 || targetId != m_crasherTarget;
-		});
-		m_crasherTarget = targetId;
-		const Vector3 travel = targetId ? targetOffset : m_spawnPosition - m_position;
-		const float speed = targetId ? (m_type == Type::LargeCrasher ? 135.0f : 190.0f) : 85.0f;
-		const float distance = travel.Length();
-		velocity = Vector3::Zero;
-		if (distance > 0.001f)
-		{
-			velocity = travel * std::fmin(speed / distance, 1.0f / deltaTime);
-			m_rotationAngle = std::atan2(-travel.x, -travel.z);
-		}
+		velocity = GetCrasherVelocity(deltaTime);
 	}
 	else if (m_hasZoneSpawn)
 	{
@@ -457,86 +340,6 @@ bool ShapeBox::IsHit(const Vector3& start, const Vector3& end, float bulletRadiu
 	}
 
 	return true;
-}
-
-// ダメージ
-bool ShapeBox::TryConvertToDrone()
-{
-	if (!IsAlive() || m_type != Type::Square || !Bullet::TryConvertSquare(*this))
-		return false;
-
-	m_hp = 0.0f;
-	m_pushVelocity = Vector3::Zero;
-	m_respawnTimer = 5.0f;
-	return true;
-}
-
-void ShapeBox::TakeDamage(float damage, bool rewardPlayer, bool allowConversion)
-{
-	if (m_hp <= 0 || damage <= 0)
-	{
-		return;
-	}
-
-	if (allowConversion && m_hp - damage < 0.0001f && TryConvertToDrone())
-		return;
-
-	m_hp -= damage;
-	if (m_hp < 0.0001f)
-	{
-		m_hp = 0.0f;
-	}
-
-	if (m_hp <= 0)
-	{
-		BulletImpact::EmitDestruction(GetCenter(), GetCollisionRadius() / 48.0f, GetColor());
-		m_pushVelocity = Vector3::Zero;
-		// 5秒後に復活。
-		m_respawnTimer = m_type == Type::AlphaPentagon ? 45.0f : m_type == Type::LargeCrasher ? 18.0f : 5.0f;
-
-		// 報酬
-		Player* player = FindGO<Player>("player");
-
-		if (player != nullptr && rewardPlayer)
-		{
-			player->AddExperience(GetExperienceReward());
-		}
-	}
-}
-
-// Update
-void ShapeBox::Update()
-{
-	if (m_hp > 0)
-	{
-		UpdateMotion(g_gameTime->GetFrameDeltaTime());
-		return;
-	}
-
-	m_respawnTimer -= g_gameTime->GetFrameDeltaTime();
-
-	if (m_respawnTimer <= 0.0f)
-	{
-		if (m_hasZoneSpawn)
-		{
-			const auto* player = FindGO<Player>("player");
-			if (player && !player->GetHealth().IsDead())
-			{
-				const Vector3 offset = player->GetPosition() - (m_spawnPosition + GetCenter() - m_position);
-				const float clearance = GetCollisionRadius() + player->GetCollisionRadius() + 10.0f;
-				if (offset.x * offset.x + offset.z * offset.z < clearance * clearance)
-				{
-					m_respawnTimer = 0.5f;
-					return;
-				}
-			}
-			m_position = m_spawnPosition;
-		}
-		m_hp = GetMaxHP();
-		m_crasherTarget = 0;
-
-		m_respawnTimer = 0.0f;
-	}
 }
 
 // 自機などとの接触

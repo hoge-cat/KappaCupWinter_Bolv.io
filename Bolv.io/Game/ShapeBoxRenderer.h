@@ -20,7 +20,9 @@ private:
 	static const int MAX_INSTANCE = 200;
 
 	static constexpr int TYPE_COUNT = static_cast<int>(ShapeBox::Type::Count);
-	ModelRender m_modelRender[TYPE_COUNT];
+	static constexpr int RARE_TYPE_COUNT = 3;
+	static constexpr int BATCH_COUNT = TYPE_COUNT + RARE_TYPE_COUNT;
+	ModelRender m_modelRender[BATCH_COUNT];
 
-	int m_previousInstanceCount[TYPE_COUNT] = {};
+	int m_previousInstanceCount[BATCH_COUNT] = {};
 };

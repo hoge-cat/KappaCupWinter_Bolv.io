@@ -7,16 +7,19 @@ bool ShapeBoxRenderer::Start()
 	                                  "Assets/modelData/shape/ShapePentagon.tkm", "Assets/modelData/shape/ShapeTriangle.tkm",
 	                                  "Assets/modelData/shape/ShapeTriangle.tkm", "Assets/modelData/shape/ShapePentagon.tkm"};
 	// 種類ごとにまとめて描画し、図形数が増えても描画呼び出しを抑える。
-	for (int type = 0; type < TYPE_COUNT; ++type)
+	for (int batch = 0; batch < BATCH_COUNT; ++batch)
 	{
-		if (ShapeBox::IsCrasherType(static_cast<ShapeBox::Type>(type)))
-			m_modelRender[type].Init(models[type], nullptr, 0, EnModelUpAxis::enModelUpAxisY, true, MAX_INSTANCE, false,
-			                         "Assets/shader/preProcess/CrasherSurface.fx");
+		const bool rare = batch >= TYPE_COUNT;
+		const int type = rare ? batch - TYPE_COUNT : batch;
+		const char* shader = rare ? "Assets/shader/preProcess/RareShapeSurface.fx"
+		    : ShapeBox::IsCrasherType(static_cast<ShapeBox::Type>(type)) ? "Assets/shader/preProcess/CrasherSurface.fx" : nullptr;
+		if (shader)
+			m_modelRender[batch].Init(models[type], nullptr, 0, EnModelUpAxis::enModelUpAxisY, true, MAX_INSTANCE, false, shader);
 		else
-			m_modelRender[type].Init(models[type], nullptr, 0, EnModelUpAxis::enModelUpAxisY, true, MAX_INSTANCE, false);
+			m_modelRender[batch].Init(models[type], nullptr, 0, EnModelUpAxis::enModelUpAxisY, true, MAX_INSTANCE, false);
 		for (int i = 0; i < MAX_INSTANCE; ++i)
 		{
-			m_modelRender[type].RemoveInstance(i);
+			m_modelRender[batch].RemoveInstance(i);
 		}
 	}
 	return true;
@@ -24,7 +27,7 @@ bool ShapeBoxRenderer::Start()
 
 void ShapeBoxRenderer::Render(RenderContext& rc)
 {
-	int counts[TYPE_COUNT] = {};
+	int counts[BATCH_COUNT] = {};
 	QueryGOs<ShapeBox>("shapeBox",
 	                   [&](ShapeBox* shape)
 	                   {
@@ -32,24 +35,25 @@ void ShapeBoxRenderer::Render(RenderContext& rc)
 		                   {
 			                   return true;
 		                   }
-		                   const int type = static_cast<int>(shape->GetType());
-		                   if (counts[type] >= MAX_INSTANCE)
+		                   const int batch = static_cast<int>(shape->GetType()) + (shape->IsRare() ? TYPE_COUNT : 0);
+		                   if (counts[batch] >= MAX_INSTANCE)
 		                   {
 			                   return true;
 		                   }
 		                   const float scale = shape->GetRenderScale();
-		                   m_modelRender[type].UpdateInstancingData(counts[type]++, shape->GetRenderPosition(),
+		                   m_modelRender[batch].UpdateInstancingData(counts[batch]++, shape->GetRenderPosition(),
 		                                                            shape->GetRotation(), Vector3(scale, scale, scale));
 		                   return true;
 	                   });
-	for (int type = 0; type < TYPE_COUNT; ++type)
+	for (int batch = 0; batch < BATCH_COUNT; ++batch)
 	{
 		// 破壊された図形など、今フレームで使わないインスタンスを消す。
-		for (int i = counts[type]; i < m_previousInstanceCount[type]; ++i)
+		for (int i = counts[batch]; i < m_previousInstanceCount[batch]; ++i)
 		{
-			m_modelRender[type].RemoveInstance(i);
+			m_modelRender[batch].RemoveInstance(i);
 		}
-		m_previousInstanceCount[type] = counts[type];
-		m_modelRender[type].Draw(rc);
+		m_previousInstanceCount[batch] = counts[batch];
+		if (counts[batch] > 0)
+			m_modelRender[batch].Draw(rc);
 	}
 }
