@@ -4,6 +4,12 @@
 #include "Player.h"
 #include "ArenaBounds.h"
 
+namespace
+{
+	constexpr std::size_t pentagonControlEnemyLimit = 2;
+	constexpr float pentagonControlRefillDelay = 9.0f;
+}
+
 // Update
 void EnemySpawner::Update(const Player& player, bool pentagonControl)
 {
@@ -11,6 +17,12 @@ void EnemySpawner::Update(const Player& player, bool pentagonControl)
 
 	if (!m_randomSpawnEnabled || player.GetHealth().IsDead())
 	{
+		return;
+	}
+
+	if (pentagonControl && m_enemies.size() >= pentagonControlEnemyLimit)
+	{
+		m_spawnTimer = pentagonControlRefillDelay;
 		return;
 	}
 
@@ -30,7 +42,7 @@ void EnemySpawner::Update(const Player& player, bool pentagonControl)
 
 	if (Spawn(player, pentagonControl))
 	{
-		m_spawnTimer = pentagonControl ? 3.0f : m_spawnInterval;
+		m_spawnTimer = pentagonControl ? pentagonControlRefillDelay : m_spawnInterval;
 	}
 	else
 	{

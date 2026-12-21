@@ -191,7 +191,7 @@ void Game::Update()
 		{
 			StopEnemyCombat();
 			m_pentagonControl.Start();
-			m_enemySpawner.RequestRefill();
+			m_enemySpawner.StartPentagonControl();
 		}
 		else if (m_pentagonControl.IsActive())
 			m_pentagonControl.Update(*m_player, g_gameTime->GetFrameDeltaTime());

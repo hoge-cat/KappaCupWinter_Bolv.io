@@ -18,7 +18,7 @@ public:
 	/// 毎フレームの処理を更新する。
 	/// </summary>
 	void Update(const Player& player, bool pentagonControl);
-	void RequestRefill() { m_spawnTimer = 0.0f; }
+	void StartPentagonControl() { m_spawnTimer = 6.0f; }
 
 	/// <summary>
 	/// 登録されている情報を消去する。
