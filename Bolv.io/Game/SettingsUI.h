@@ -10,7 +10,7 @@ public:
 	/// <summary>
 	/// 初期化する。
 	/// </summary>
-	void Start();
+	void Start(bool showGear = true);
 	/// <summary>
 	/// 画面を開く。
 	/// </summary>
@@ -64,6 +64,7 @@ private:
 	std::array<FontRender, SLIDER_COUNT> m_values;
 	FontRender m_heading, m_mode, m_notice, m_vibration;
 	bool m_open = false;
+	bool m_showGear = true;
 	bool m_saveFailureAcknowledged = false;
 	bool m_wasMouse = false, m_wasConfirm = false, m_wasEscape = false;
 	bool m_blocked = true;

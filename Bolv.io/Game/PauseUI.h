@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <array>
+#include "SettingsUI.h"
 
 /// <summary>
 /// ポーズ画面の表示と選択を処理する。
@@ -11,6 +12,7 @@ public:
 	{
 		None,
 		Resume,
+		Settings,
 		Restart,
 		Title
 	};
@@ -39,6 +41,7 @@ public:
 	/// 受け付けた決定操作を取り出す。
 	/// </summary>
 	Action ConsumeAction();
+	bool SettingsOwnsInput();
 
 private:
 	/// <summary>
@@ -53,7 +56,9 @@ private:
 	/// 選択項目の移動を処理する。
 	/// </summary>
 	void UpdateNavigation(bool up, bool down, bool active, float deltaTime);
-	static constexpr int BUTTON_COUNT = 3;
+	static constexpr int BUTTON_COUNT = 4;
+	SettingsUI m_settings;
+	bool m_settingsJustClosed = false;
 	SpriteRender m_background;
 	SpriteRender m_panel;
 	std::array<SpriteRender, BUTTON_COUNT> m_borders;

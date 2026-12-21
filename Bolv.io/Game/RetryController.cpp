@@ -165,6 +165,8 @@ void RetryController::Update()
 	if (m_state == State::Paused)
 	{
 		auto* menu = FindGO<PauseUI>("pauseUI");
+		if (menu && menu->IsStart() && menu->SettingsOwnsInput())
+			return;
 		const auto action = menu && menu->IsStart() ? menu->ConsumeAction() : PauseUI::Action::None;
 		if (pauseTriggered || ControllerInput::Pressed(XINPUT_GAMEPAD_B) || action == PauseUI::Action::Resume)
 		{

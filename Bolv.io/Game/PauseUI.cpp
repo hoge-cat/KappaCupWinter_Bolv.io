@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "ControllerInput.h"
+#include "AudioManager.h"
 #include "PauseUI.h"
 #include "InGameUI.h"
 #include "system/system.h"
@@ -8,7 +9,7 @@
 
 namespace
 {
-	constexpr float BUTTON_Y[] = {90, -30, -150};
+	constexpr float BUTTON_Y[] = {120, 20, -80, -180};
 
 	bool Pressed(int key)
 	{
@@ -28,7 +29,7 @@ bool PauseUI::Start()
 	BolvUI::Rect(m_panel, 680, 620, 0, 0, Vector4(0.045f, 0.075f, 0.11f, 1));
 	BolvUI::Center(m_heading, L"ポーズ", 0, 235, 1.4f);
 	m_heading.SetColor(Vector4(0.30f, 0.85f, 1, 1));
-	const wchar_t* labels[] = {L"再開", L"リスタート", L"タイトルへ"};
+	const wchar_t* labels[] = {L"再開", L"設定", L"リスタート", L"タイトルへ"};
 	for (int i = 0; i < BUTTON_COUNT; ++i)
 	{
 		BolvUI::Rect(m_borders[i], 484, 86, 0, BUTTON_Y[i], Vector4(1, 1, 1, 1));
@@ -42,6 +43,7 @@ bool PauseUI::Start()
 	m_wasEnterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE) || ControllerInput::Held(XINPUT_GAMEPAD_A);
 	m_navigationBlocked = ControllerInput::MenuUp() || ControllerInput::MenuDown() || Pressed(VK_UP) || Pressed('W') || Pressed('A') || Pressed(VK_DOWN) || Pressed('S') ||
 	                      Pressed('D') || Pressed(VK_TAB);
+	m_settings.Start(false);
 	UpdateColors();
 	return true;
 }
@@ -76,6 +78,16 @@ void PauseUI::Update()
 	const bool active = GetForegroundWindow() == g_hWnd;
 	const bool mousePressed = Pressed(VK_LBUTTON);
 	const bool enterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE) || ControllerInput::Held(XINPUT_GAMEPAD_A);
+	if (m_settings.IsOpen())
+	{
+		m_settings.Update();
+		m_settingsJustClosed = !m_settings.IsOpen();
+		m_wasMousePressed = mousePressed;
+		m_wasEnterPressed = enterPressed;
+		m_navigationBlocked = true;
+		GetCursorPos(&m_lastMouse);
+		return;
+	}
 	POINT mouse;
 	int hovered = -1;
 	if (active && GetCursorPos(&mouse))
@@ -110,7 +122,14 @@ void PauseUI::Update()
 	{
 		if (clicked || confirmed)
 		{
-			m_action = static_cast<Action>(m_selected + 1);
+			const auto action = static_cast<Action>(m_selected + 1);
+			if (action == Action::Settings)
+			{
+				m_settings.Open();
+				AudioManager::PlaySelectSE();
+			}
+			else
+				m_action = action;
 		}
 	}
 	m_wasMousePressed = mousePressed;
@@ -123,6 +142,13 @@ PauseUI::Action PauseUI::ConsumeAction()
 	const Action action = m_action;
 	m_action = Action::None;
 	return action;
+}
+
+bool PauseUI::SettingsOwnsInput()
+{
+	const bool ownsInput = m_settings.IsOpen() || m_settingsJustClosed;
+	m_settingsJustClosed = false;
+	return ownsInput;
 }
 
 void PauseUI::Render(RenderContext& rc)
@@ -139,6 +165,7 @@ void PauseUI::Render(RenderContext& rc)
 	BolvUI::Center(m_hint, ControllerInput::IsCurrent() ? L"十字キー：選択　A：決定　B／メニューボタン：再開"
 	    : L"Esc：再開　WASD・上下キー：選択\nEnter／Space・左クリック：決定", 0, -265, 0.48f);
 	m_hint.Draw(rc);
+	m_settings.Render(rc);
 }
 
 void PauseUI::UpdateNavigation(bool up, bool down, bool active, float deltaTime)

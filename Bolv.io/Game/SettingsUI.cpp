@@ -82,12 +82,16 @@ namespace
 	}
 } // namespace
 
-void SettingsUI::Start()
+void SettingsUI::Start(bool showGear)
 {
-	m_gear.Init("Assets/sprite/SettingsGear.dds", 76, 76);
-	m_gear.SetPosition(Vector3(865, 455, 0));
-	m_gear.Update();
-	SetGearSelected(false);
+	m_showGear = showGear;
+	if (m_showGear)
+	{
+		m_gear.Init("Assets/sprite/SettingsGear.dds", 76, 76);
+		m_gear.SetPosition(Vector3(865, 455, 0));
+		m_gear.Update();
+		SetGearSelected(false);
+	}
 	BolvUI::Rect(m_overlay, UI_SPACE_WIDTH, UI_SPACE_HEIGHT, 0, 0, Vector4(0, 0, 0, 0.75f));
 	BolvUI::Rect(m_panel, 1080, 950, 0, 0, Vector4(0.04f, 0.07f, 0.10f, 1));
 	BolvUI::Center(m_heading, L"設定", 0, 420, 1.1f);
@@ -159,7 +163,7 @@ void SettingsUI::Close()
 	if (!GameSettings::Save() && !m_saveFailureAcknowledged)
 	{
 		BolvUI::Center(m_notice, L"保存できませんでした。この起動中は設定が有効です。", 0, NOTICE_Y, 0.43f);
-		// 警告を表示し、次の閉じる操作では保存失敗時もタイトルへ戻れる。
+		// 保存に失敗した場合も、次の閉じる操作で設定画面を終了できる。
 		m_saveFailureAcknowledged = true;
 		return;
 	}
@@ -308,7 +312,8 @@ void SettingsUI::Update()
 
 void SettingsUI::Render(RenderContext& rc)
 {
-	m_gear.Draw(rc);
+	if (m_showGear)
+		m_gear.Draw(rc);
 	if (!m_open)
 	{
 		return;
