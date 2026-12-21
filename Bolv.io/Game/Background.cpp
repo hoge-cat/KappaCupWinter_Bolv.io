@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "Background.h"
 #include "ArenaBounds.h"
+#include "Game.h"
+#include "Player.h"
 
 Background::Background()
 {
@@ -18,6 +20,9 @@ bool Background::Start()
 	                   "Assets/shader/ArenaSurface.fx");
 
 	m_modelRender.Update();
+	m_highlightedGround.Init("Assets/modelData/ground.tkm", nullptr, 0, enModelUpAxisZ, true, 1, false,
+	                         "Assets/shader/ArenaSurfaceControl.fx");
+	m_highlightedGround.Update();
 
 	// 地面の物理オブジェクト
 	m_phyStaticObject.CreateFromModel(m_modelRender.GetModel(), m_modelRender.GetModel().GetWorldMatrix());
@@ -57,7 +62,12 @@ void Background::Render(RenderContext& rc)
 {
 	m_sky.Draw(rc);
 	// 地面。
-	m_modelRender.Draw(rc);
+	const auto* game = FindGO<Game>("game");
+	const auto* player = FindGO<Player>("player");
+	const bool highlight = game && player && !player->GetHealth().IsDead() &&
+	                       game->IsPentagonControlActive() && !PentagonControl::Contains(player->GetPosition()) &&
+	                       std::fmod(game->GetPentagonControl().GetRemainingTime(), 1.0f) >= 0.5f;
+	(highlight ? m_highlightedGround : m_modelRender).Draw(rc);
 
 	// 外周の壁。
 	for (StageWall& wall : m_walls)

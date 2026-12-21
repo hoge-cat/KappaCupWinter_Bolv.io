@@ -545,6 +545,7 @@
     <None Include="Assets\modelData\tank\Trap.max" />
     <None Include="Assets\modelData\tank\Trap.tkm" />
     <None Include="Assets\shader\ArenaSurface.fx" />
+    <None Include="Assets\shader\ArenaSurfaceControl.fx" />
     <None Include="Assets\shader\preProcess\DroneSurface.fx" />
     <None Include="Assets\shader\preProcess\SquareDroneSurface.fx" />
     <None Include="Assets\shader\preProcess\CrasherSurface.fx" />

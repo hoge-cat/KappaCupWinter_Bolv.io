@@ -1225,6 +1225,9 @@
     <None Include="Assets\shader\ArenaSurface.fx">
       <Filter>08_素材\シェーダー</Filter>
     </None>
+    <None Include="Assets\shader\ArenaSurfaceControl.fx">
+      <Filter>08_素材\シェーダー</Filter>
+    </None>
     <None Include="Assets\shader\debugWireFrame.fx">
       <Filter>08_素材\シェーダー</Filter>
     </None>

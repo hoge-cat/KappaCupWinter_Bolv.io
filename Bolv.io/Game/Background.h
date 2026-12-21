@@ -29,6 +29,7 @@ private:
 
 	ArenaSky m_sky;
 	ModelRender m_modelRender;
+	ModelRender m_highlightedGround;
 	PhysicsStaticObject m_phyStaticObject;
 
 	StageWall m_walls[4];
