@@ -411,6 +411,9 @@
     <ClCompile Include="PlayerHUD.cpp">
       <Filter>06_UI\プレイ中</Filter>
     </ClCompile>
+    <ClCompile Include="ScoreGainHUD.cpp">
+      <Filter>06_UI\プレイ中</Filter>
+    </ClCompile>
     <ClCompile Include="PlayerProgress.cpp">
       <Filter>02_プレイヤー\成長・能力</Filter>
     </ClCompile>
@@ -768,6 +771,9 @@
       <Filter>02_プレイヤー\成長・能力</Filter>
     </ClInclude>
     <ClInclude Include="PlayerHUD.h">
+      <Filter>06_UI\プレイ中</Filter>
+    </ClInclude>
+    <ClInclude Include="ScoreGainHUD.h">
       <Filter>06_UI\プレイ中</Filter>
     </ClInclude>
     <ClInclude Include="PlayerProgress.h">

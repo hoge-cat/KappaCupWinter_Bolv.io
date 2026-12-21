@@ -271,6 +271,7 @@
     <ClCompile Include="PlayerGrowthEffect.cpp" />
     <ClCompile Include="PlayerHealth.cpp" />
     <ClCompile Include="PlayerHUD.cpp" />
+    <ClCompile Include="ScoreGainHUD.cpp" />
     <ClCompile Include="PlayerProgress.cpp" />
     <ClCompile Include="PlayerScore.cpp" />
     <ClCompile Include="PlayerStats.cpp" />
@@ -396,6 +397,7 @@
     <ClInclude Include="PlayerGrowthEffect.h" />
     <ClInclude Include="PlayerHealth.h" />
     <ClInclude Include="PlayerHUD.h" />
+    <ClInclude Include="ScoreGainHUD.h" />
     <ClInclude Include="PlayerProgress.h" />
     <ClInclude Include="PlayerScore.h" />
     <ClInclude Include="PlayerStats.h" />

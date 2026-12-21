@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "ScoreGainHUD.h"
+
 class Player;
 
 /// <summary>
@@ -40,8 +42,7 @@ private:
 	// HP。
 	FontRender m_hpFontRender;
 
-	// SCORE。
-	FontRender m_scoreFontRender;
+	ScoreGainHUD m_scoreGain;
 
 	// 強化ポイント。
 	FontRender m_upgradePointFontRender;
