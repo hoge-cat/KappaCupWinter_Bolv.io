@@ -8,7 +8,6 @@
 #include "ShapeBox.h"
 #include "PlayerHUD.h"
 #include "Enemy.h"
-#include "EnemyInspectionUI.h"
 #include "GameOverUI.h"
 #include "Bullet.h"
 #include "EnemyBullet.h"
@@ -42,7 +41,7 @@ bool Game::IsReady() const
 	    m_background,       m_player,         m_gameCamera,          m_worldHealthBarRenderer,
 	    m_shapeBoxRenderer, m_bulletRenderer, m_enemyBulletRenderer, m_trapRenderer,
 	    m_enemyRenderer,    m_playerHUD,      m_playerEvolutionUI,   m_playerUpgradeUI,
-	    m_gameOverUI,       m_audioManager,   m_bulletImpact,        m_enemyInspectionUI};
+	    m_gameOverUI,       m_audioManager,   m_bulletImpact};
 
 	for (const IGameObject* object : objects)
 	{
@@ -96,8 +95,6 @@ bool Game::Start()
 	m_playerUpgradeUI = NewGO<PlayerUpgradeUI>(2, "playerUpgradeUI");
 
 	m_gameOverUI = NewGO<GameOverUI>(2, "gameOverUI");
-	m_enemyInspectionUI = NewGO<EnemyInspectionUI>(200, "enemyInspectionUI");
-	m_enemyInspectionUI->SetContext(*this, *m_player, m_enemySpawner);
 
 	// AudioManager
 	// AudioManager::Start()で音声を登録し、
@@ -145,20 +142,6 @@ void Game::StartGameBGM()
 	{
 		m_audioManager->PlayGameBGM();
 	}
-}
-
-void Game::SetInspectionOpen(bool open)
-{
-	if (open)
-		m_enemyInspectionUI->Open();
-	else
-		m_enemyInspectionUI->Close();
-	SetPaused(open);
-}
-
-bool Game::InspectionWantsClose() const
-{
-	return m_enemyInspectionUI && m_enemyInspectionUI->WantsClose();
 }
 
 void Game::SetAmbientEnemySpawns(bool enabled)
@@ -226,8 +209,6 @@ void Game::StopEnemyCombat()
 void Game::ClearGameObjects()
 {
 	SetPaused(false);
-	DeleteGO(m_enemyInspectionUI);
-	m_enemyInspectionUI = nullptr;
 	DeleteGO(m_defenderBoss);
 	m_defenderBoss = nullptr;
 	DeleteGO(m_bulletImpact);

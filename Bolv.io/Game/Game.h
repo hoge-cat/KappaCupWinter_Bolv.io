@@ -22,7 +22,6 @@ class WorldHealthBarRenderer;
 class TrapRenderer;
 class AudioManager;
 class BulletImpact;
-class EnemyInspectionUI;
 class DefenderBoss;
 
 /// <summary>
@@ -68,8 +67,6 @@ public:
 	/// </summary>
 	/// <param name="paused">ポーズを開始する場合はtrue、再開する場合はfalse。</param>
 	void SetPaused(bool paused);
-	void SetInspectionOpen(bool open);
-	bool InspectionWantsClose() const;
 	void SetAmbientEnemySpawns(bool enabled);
 	/// <summary>
 	/// ゲーム中のオブジェクトを削除する。
@@ -89,7 +86,6 @@ public:
 
 private:
 	bool m_paused = false;
-	EnemyInspectionUI* m_enemyInspectionUI = nullptr;
 	DefenderBoss* m_defenderBoss = nullptr;
 	BulletImpact* m_bulletImpact = nullptr;
 	Background* m_background = nullptr;
