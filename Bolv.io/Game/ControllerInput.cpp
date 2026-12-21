@@ -127,7 +127,7 @@ namespace ControllerInput
 		if (GetForegroundWindow() != g_hWnd)
 			return false;
 		if (IsCurrent())
-			return Held(XINPUT_GAMEPAD_RIGHT_SHOULDER);
+			return state.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD || Held(XINPUT_GAMEPAD_RIGHT_SHOULDER);
 		return (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0 && (GetAsyncKeyState(VK_RBUTTON) & 0x8000) == 0;
 	}
 	bool FireHeld()
