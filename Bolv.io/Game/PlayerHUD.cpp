@@ -231,7 +231,7 @@ void PlayerHUD::Render(RenderContext& rc)
 		swprintf_s(timer, L"五角形密集地帯　残り %d 秒", static_cast<int>(std::ceil(control.GetRemainingTime())));
 		const auto status = control.GetStatus();
 		const wchar_t* label = status == PentagonControl::Status::Controlled ? L"制圧中　+100点／秒"
-		    : status == PentagonControl::Status::Contested ? L"交戦中　加点停止" : L"中央の円内に入ると制圧開始";
+		    : status == PentagonControl::Status::Contested ? L"交戦中　+100点／秒" : L"中央の円内に入ると制圧開始";
 		BolvUI::Center(m_controlTimer, timer, 0, 465, 0.69f);
 		BolvUI::Center(m_controlStatus, label, 0, 424, 0.62f);
 		m_controlPanel.Draw(rc);

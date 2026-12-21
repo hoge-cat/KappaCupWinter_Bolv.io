@@ -32,14 +32,11 @@ void PentagonControl::Update(Player& player, float deltaTime)
 		m_status = Status::Contested;
 		return false;
 	});
-	if (m_status == Status::Controlled)
+	m_controlTime += elapsed;
+	const int fullSeconds = static_cast<int>(m_controlTime);
+	if (fullSeconds > 0)
 	{
-		m_controlTime += elapsed;
-		const int fullSeconds = static_cast<int>(m_controlTime);
-		if (fullSeconds > 0)
-		{
-			player.AddExperience(fullSeconds * 100);
-			m_controlTime -= static_cast<float>(fullSeconds);
-		}
+		player.AddExperience(fullSeconds * 100);
+		m_controlTime -= static_cast<float>(fullSeconds);
 	}
 }
