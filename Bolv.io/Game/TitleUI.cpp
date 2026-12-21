@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "ControllerInput.h"
 #include "TitleUI.h"
 #include "AudioManager.h"
@@ -10,7 +10,7 @@ namespace
 	constexpr float GRID_SPACING = 64.0f;
 	constexpr float BUTTON_WIDTH = 480.0f;
 	constexpr float BUTTON_HEIGHT = 82.0f;
-	constexpr float BUTTON_Y[] = {40.0f, -75.0f, -300.0f};
+	constexpr float BUTTON_Y[] = {40.0f, -95.0f};
 
 	bool Pressed(int key)
 	{
@@ -61,8 +61,8 @@ bool TitleUI::Start()
 	m_logo.Init("Assets/sprite/BolvLogo.DDS", 880.0f, 880.0f * 793.0f / 1983.0f);
 	PlaceSprite(m_logo, 315.0f);
 	m_logo.Update();
-	const wchar_t* labels[] = {L"ゲームスタート", L"戦車図鑑", L"ゲーム終了"};
-	for (int i = 0; i < 3; ++i)
+	const wchar_t* labels[] = {L"ゲームスタート", L"ゲーム終了"};
+	for (int i = 0; i < 2; ++i)
 	{
 		m_buttonBorders[i].Init("Assets/sprite/White.dds", BUTTON_WIDTH + 4.0f, BUTTON_HEIGHT + 4.0f);
 		PlaceSprite(m_buttonBorders[i], BUTTON_Y[i]);
@@ -70,10 +70,8 @@ bool TitleUI::Start()
 		m_buttonFills[i].Init("Assets/sprite/White.dds", BUTTON_WIDTH, BUTTON_HEIGHT);
 		PlaceSprite(m_buttonFills[i], BUTTON_Y[i]);
 		m_buttonFills[i].Update();
-		CenterText(m_buttonLabels[i], labels[i], 1.0f, BUTTON_Y[i] + (i == 1 ? 12.0f : 0.0f));
+		CenterText(m_buttonLabels[i], labels[i], 1.0f, BUTTON_Y[i]);
 	}
-	CenterText(m_comingSoonFont, L"準備中", 0.55f, BUTTON_Y[1] - 22.0f);
-	m_comingSoonFont.SetColor(Vector4(0.36f, 0.44f, 0.52f, 1.0f));
 	CenterText(m_hintFont, L"WASD・上下キー・Tab：選択　Enter／Space：決定", 0.55f, -465.0f);
 	m_hintFont.SetColor(Vector4(0.22f, 0.28f, 0.34f, 1.0f));
 	GetCursorPos(&m_lastMouse);
@@ -106,13 +104,13 @@ int TitleUI::HitTest(float x, float y) const
 {
 	if (m_settings.HitGear(x, y))
 	{
-		return 3;
+		return 2;
 	}
 	if (std::fabs(x) > BUTTON_WIDTH * 0.5f)
 	{
 		return -1;
 	}
-	for (int i = 0; i < 3; ++i)
+	for (int i = 0; i < 2; ++i)
 	{
 		if (std::fabs(y - BUTTON_Y[i]) <= BUTTON_HEIGHT * 0.5f)
 		{
@@ -124,15 +122,15 @@ int TitleUI::HitTest(float x, float y) const
 
 void TitleUI::UpdateColors()
 {
-	m_settings.SetGearSelected(m_selected == 3);
-	for (int i = 0; i < 3; ++i)
+	m_settings.SetGearSelected(m_selected == 2);
+	for (int i = 0; i < 2; ++i)
 	{
 		const bool selected = i == m_selected;
 		m_buttonBorders[i].SetMulColor(selected ? Vector4(0.08f, 0.73f, 0.93f, 1.0f)
 		                                        : Vector4(0.12f, 0.20f, 0.28f, 1.0f));
 		m_buttonFills[i].SetMulColor(selected ? Vector4(0.04f, 0.20f, 0.29f, 1.0f)
 		                                      : Vector4(0.045f, 0.075f, 0.11f, 1.0f));
-		m_buttonLabels[i].SetColor(i == 1 ? Vector4(0.39f, 0.47f, 0.55f, 1.0f) : Vector4(0.90f, 0.96f, 1.0f, 1.0f));
+		m_buttonLabels[i].SetColor(Vector4(0.90f, 0.96f, 1.0f, 1.0f));
 	}
 }
 
@@ -179,9 +177,7 @@ void TitleUI::UpdateNavigation(bool up, bool down, bool active, float deltaTime)
 	if (navigate)
 	{
 		// Share the cooldown across keys and directions; never catch up in a loop.
-		const int index = m_selected == 0 ? 0 : (m_selected == 2 ? 1 : 2);
-		const int selectable[] = {0, 2, 3};
-		m_selected = selectable[(index + direction + 3) % 3];
+		m_selected = (m_selected + direction + 3) % 3;
 		m_navigationCooldown = INPUT_INTERVAL;
 		if (m_navigationRepeat <= 0.000001f)
 		{
@@ -235,14 +231,14 @@ void TitleUI::Update()
 			const float y =
 			    UI_SPACE_HEIGHT * 0.5f - mouse.y * static_cast<float>(UI_SPACE_HEIGHT) / (client.bottom - client.top);
 			hovered = HitTest(x, y);
-			if (moved && hovered != -1 && hovered != 1)
+			if (moved && hovered != -1)
 			{
 				m_selected = hovered;
 			}
 		}
 	}
 	UpdateNavigation(upPressed, downPressed, active, g_gameTime->GetFrameDeltaTime());
-	const bool clicked = active && mousePressed && !m_wasMousePressed && hovered != -1 && hovered != 1;
+	const bool clicked = active && mousePressed && !m_wasMousePressed && hovered != -1;
 	const bool confirmed = active && enterPressed && !m_wasEnterPressed;
 	if (clicked)
 	{
@@ -250,7 +246,7 @@ void TitleUI::Update()
 	}
 	if (m_action == Action::None && (clicked || confirmed))
 	{
-		if (m_selected == 3)
+		if (m_selected == 2)
 		{
 			m_settings.Open();
 			AudioManager::PlaySelectSE();
@@ -293,7 +289,7 @@ void TitleUI::Render(RenderContext& rc)
 		DrawPresentation(rc);
 		return;
 	}
-	for (int i = 0; i < 3; ++i)
+	for (int i = 0; i < 2; ++i)
 	{
 		m_buttonBorders[i].Draw(rc);
 		m_buttonFills[i].Draw(rc);
@@ -303,7 +299,6 @@ void TitleUI::Render(RenderContext& rc)
 	{
 		label.Draw(rc);
 	}
-	m_comingSoonFont.Draw(rc);
 	CenterText(m_hintFont, ControllerInput::IsCurrent() ? L"十字キー・左スティック：選択　A：決定"
 	    : L"WASD・上下キー・Tab：選択　Enter／Space：決定", 0.55f, -465.0f);
 	m_hintFont.Draw(rc);
