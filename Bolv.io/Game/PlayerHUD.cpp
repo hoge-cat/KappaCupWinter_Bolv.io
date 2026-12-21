@@ -57,6 +57,7 @@ bool PlayerHUD::Start()
 	}
 	BolvUI::Center(m_scoreHeading, L"戦闘スコア", 755, 475, 0.65f);
 	BolvUI::Center(m_mapHeading, L"マップ", 825, -302, 0.5f);
+	m_controllerGuide.Init();
 	Update();
 
 	return true;
@@ -182,6 +183,7 @@ void PlayerHUD::Render(RenderContext& rc)
 	m_mapBorder.Draw(rc);
 	m_mapBackground.Draw(rc);
 	m_mapHeading.Draw(rc);
+	m_controllerGuide.Render(rc);
 	const auto mapPosition = [](const Vector3& p)
 	{
 		return Vector3(825 + (BolvUI::Clamp01((p.x + 1500) / 3000) - 0.5f) * 168,

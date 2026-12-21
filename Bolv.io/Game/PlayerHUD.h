@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "ScoreGainHUD.h"
+#include "ControllerGuideHUD.h"
 
 class Player;
 
@@ -43,6 +44,7 @@ private:
 	FontRender m_hpFontRender;
 
 	ScoreGainHUD m_scoreGain;
+	ControllerGuideHUD m_controllerGuide;
 
 	// 強化ポイント。
 	FontRender m_upgradePointFontRender;
