@@ -31,6 +31,8 @@ private:
 	SpriteRender m_mapBorder, m_mapBackground, m_mapPlayer, m_mapBoss;
 	SpriteRender m_mapEnemies[32];
 	FontRender m_classFont, m_scoreHeading, m_mapHeading;
+	SpriteRender m_controlPanel;
+	FontRender m_controlTimer, m_controlStatus;
 
 	// Lv / EXP。
 	FontRender m_fontRender;

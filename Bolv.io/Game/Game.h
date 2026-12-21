@@ -2,6 +2,7 @@
 
 #include "ShapeSpawner.h"
 #include "EnemySpawner.h"
+#include "PentagonControl.h"
 #include "CollisionGrid.h"
 
 class Background;
@@ -82,6 +83,9 @@ public:
 	/// 通常敵の戦闘と出現を停止する。
 	/// </summary>
 	void StopEnemyCombat();
+	bool IsPentagonControlActive() const { return m_defenderBoss && m_pentagonControl.IsActive(); }
+	bool IsDefenderEncounterReady() const { return m_defenderBoss && m_pentagonControl.IsComplete(); }
+	const PentagonControl& GetPentagonControl() const { return m_pentagonControl; }
 
 private:
 	bool m_paused = false;
@@ -121,4 +125,5 @@ private:
 
 	ShapeSpawner m_shapeSpawner;
 	EnemySpawner m_enemySpawner;
+	PentagonControl m_pentagonControl;
 };

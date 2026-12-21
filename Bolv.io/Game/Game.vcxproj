@@ -254,6 +254,7 @@
     <ClCompile Include="EnemyTargeting.cpp" />
     <ClCompile Include="EnemyWeapon.cpp" />
     <ClCompile Include="Game.cpp" />
+    <ClCompile Include="PentagonControl.cpp" />
     <ClCompile Include="GameCamera.cpp" />
     <ClCompile Include="GameOverUI.cpp" />
     <ClCompile Include="GameSettings.cpp" />
@@ -378,6 +379,7 @@
     <ClInclude Include="EnemyTargeting.h" />
     <ClInclude Include="EnemyWeapon.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="PentagonControl.h" />
     <ClInclude Include="GameCamera.h" />
     <ClInclude Include="GameOverUI.h" />
     <ClInclude Include="GameSettings.h" />

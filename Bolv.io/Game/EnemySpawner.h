@@ -17,7 +17,8 @@ public:
 	/// <summary>
 	/// 毎フレームの処理を更新する。
 	/// </summary>
-	void Update(const Player& player);
+	void Update(const Player& player, bool pentagonControl);
+	void RequestRefill() { m_spawnTimer = 0.0f; }
 
 	/// <summary>
 	/// 登録されている情報を消去する。
@@ -32,7 +33,7 @@ private:
 	/// <summary>
 	/// オブジェクトを生成する。
 	/// </summary>
-	bool Spawn(const Player& player);
+	bool Spawn(const Player& player, bool pentagonControl);
 
 	/// <summary>
 	/// 撃破された敵を管理対象から外す。

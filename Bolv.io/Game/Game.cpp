@@ -184,11 +184,22 @@ void Game::SetAmbientEnemySpawns(bool enabled)
 // 更新
 void Game::Update()
 {
-	// 敵生成
-	if (m_player != nullptr && (!m_defenderBoss || !m_defenderBoss->HasEncounterStarted()))
+	if (m_defenderBoss && m_player && !m_player->GetHealth().IsDead() &&
+	    m_player->GetProgress().GetLevel() >= 45)
 	{
-		m_enemySpawner.Update(*m_player);
+		if (!m_pentagonControl.IsActive() && !m_pentagonControl.IsComplete())
+		{
+			StopEnemyCombat();
+			m_pentagonControl.Start();
+			m_enemySpawner.RequestRefill();
+		}
+		else if (m_pentagonControl.IsActive())
+			m_pentagonControl.Update(*m_player, g_gameTime->GetFrameDeltaTime());
 	}
+
+	// 敵生成
+	if (m_player && !IsDefenderEncounterReady())
+		m_enemySpawner.Update(*m_player, IsPentagonControlActive());
 
 	// 1フレームに1回だけ衝突Gridを更新
 	m_collisionGrid.Rebuild();

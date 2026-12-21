@@ -6,6 +6,7 @@
 #include <cmath>
 #include "InGameUI.h"
 #include "Enemy.h"
+#include "Game.h"
 
 bool PlayerHUD::Start()
 {
@@ -50,6 +51,7 @@ bool PlayerHUD::Start()
 	BolvUI::Rect(m_hpRegenGlow, 212, 20, 0, -395, Vector4(.35f, 1.0f, .65f, .25f));
 	BolvUI::Rect(m_hpRegenShine, 20, 6, 0, -395, Vector4(.85f, 1.0f, .90f, .8f));
 	BolvUI::Rect(m_scorePanel, 320, 100, 755, 445, Vector4(0.25f, 0.25f, 0.25f, 0.65f));
+	BolvUI::Rect(m_controlPanel, 525, 92, 0, 446, Vector4(0.05f, 0.12f, 0.18f, 0.88f));
 	BolvUI::Rect(m_mapBorder, 184, 184, 825, -410, Vector4(0.20f, 0.20f, 0.20f, 0.85f));
 	BolvUI::Rect(m_mapBackground, 176, 176, 825, -410, Vector4(0.75f, 0.75f, 0.75f, 0.65f));
 	BolvUI::Rect(m_mapPlayer, 8, 8, 825, -410, Vector4(0.10f, 0.72f, 0.93f, 1));
@@ -229,4 +231,20 @@ void PlayerHUD::Render(RenderContext& rc)
 	m_fontRender.Draw(rc);
 	m_hpFontRender.Draw(rc);
 	m_scoreFontRender.Draw(rc);
+	if (const auto* game = FindGO<Game>("game"))
+	{
+		if (!game->IsPentagonControlActive())
+			return;
+		const auto& control = game->GetPentagonControl();
+		wchar_t timer[64];
+		swprintf_s(timer, L"五角形密集地帯　残り %d 秒", static_cast<int>(std::ceil(control.GetRemainingTime())));
+		const auto status = control.GetStatus();
+		const wchar_t* label = status == PentagonControl::Status::Controlled ? L"制圧中　+100点／秒"
+		    : status == PentagonControl::Status::Contested ? L"交戦中　加点停止" : L"中央の円内に入ると制圧開始";
+		BolvUI::Center(m_controlTimer, timer, 0, 465, 0.69f);
+		BolvUI::Center(m_controlStatus, label, 0, 424, 0.62f);
+		m_controlPanel.Draw(rc);
+		m_controlTimer.Draw(rc);
+		m_controlStatus.Draw(rc);
+	}
 }

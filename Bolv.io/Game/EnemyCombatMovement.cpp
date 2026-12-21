@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Enemy.h"
+#include "Game.h"
 
 #include <cmath>
 
@@ -57,7 +58,15 @@ void Enemy::UpdateCombatMovement(float deltaTime, float maxAimError, float aimCh
 	EnemyMoveType move = travel ? EnemyMoveType::Travel : m_moveType;
 	m_firePrimary = hasTarget;
 
-	if (ambush)
+	const auto* game = FindGO<Game>("game");
+	const bool advanceToCenter = game && game->IsPentagonControlActive() && !PentagonControl::Contains(m_position) &&
+	    !retreating && !evasive;
+	if (advanceToCenter)
+	{
+		destination = Vector3::Zero;
+		move = EnemyMoveType::Travel;
+	}
+	else if (ambush)
 	{
 		destination = m_position;
 		m_firePrimary = false;

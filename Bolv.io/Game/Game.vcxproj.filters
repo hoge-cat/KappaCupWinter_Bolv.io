@@ -360,6 +360,9 @@
     <ClCompile Include="Game.cpp">
       <Filter>01_ゲーム進行</Filter>
     </ClCompile>
+    <ClCompile Include="PentagonControl.cpp">
+      <Filter>01_ゲーム進行</Filter>
+    </ClCompile>
     <ClCompile Include="GameCamera.cpp">
       <Filter>05_ワールド・戦闘\カメラ</Filter>
     </ClCompile>
@@ -714,6 +717,9 @@
       <Filter>04_敵\AI</Filter>
     </ClInclude>
     <ClInclude Include="Game.h">
+      <Filter>01_ゲーム進行</Filter>
+    </ClInclude>
+    <ClInclude Include="PentagonControl.h">
       <Filter>01_ゲーム進行</Filter>
     </ClInclude>
     <ClInclude Include="GameCamera.h">

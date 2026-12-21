@@ -3,6 +3,7 @@
 #include "Bullet.h"
 #include "BulletImpact.h"
 #include "Player.h"
+#include "Game.h"
 
 void ShapeBox::UpdateRecovery(float deltaTime)
 {
@@ -67,7 +68,8 @@ void ShapeBox::TakeDamage(float damage, bool rewardPlayer, bool allowConversion)
 		// 報酬
 		Player* player = FindGO<Player>("player");
 
-		if (player != nullptr && rewardPlayer)
+		const auto* game = FindGO<Game>("game");
+		if (player != nullptr && rewardPlayer && (!game || !game->IsDefenderEncounterReady()))
 		{
 			player->AddExperience(GetExperienceReward());
 		}
