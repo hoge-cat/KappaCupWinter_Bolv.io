@@ -7,9 +7,17 @@ public:
 	void Render(RenderContext& rc);
 
 private:
-	static constexpr int GUIDE_COUNT = 6;
-	SpriteRender m_icons[GUIDE_COUNT];
+	static constexpr int GUIDE_COUNT = 7;
+	struct Prompt
+	{
+		SpriteRender background;
+		FontRender glyph;
+		FontRender label;
+	};
+	Prompt m_controller[GUIDE_COUNT];
+	Prompt m_keyboard[GUIDE_COUNT];
+	SpriteRender m_stickStems[2], m_stickCaps[2];
 	SpriteRender m_menuLines[3];
-	FontRender m_glyphs[GUIDE_COUNT];
-	FontRender m_labels[GUIDE_COUNT];
+	SpriteRender m_directionKeys[4];
+	FontRender m_directionGlyphs[4];
 };
