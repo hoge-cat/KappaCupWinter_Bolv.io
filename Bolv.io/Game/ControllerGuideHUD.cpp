@@ -4,29 +4,49 @@
 
 void ControllerGuideHUD::Init()
 {
+	struct GuideEntry
+	{
+		const wchar_t* glyph;
+		const wchar_t* label;
+		bool round;
+		Vector4 color;
+	};
+	const GuideEntry entries[] = {
+	    {L"L", L"移動", true, Vector4(0.27f, 0.35f, 0.43f, 1)},
+	    {L"R", L"視点", true, Vector4(0.27f, 0.35f, 0.43f, 1)},
+	    {L"RT", L"射撃", false, Vector4(0.27f, 0.35f, 0.43f, 1)},
+	    {L"≡", L"ポーズ", true, Vector4(0.27f, 0.35f, 0.43f, 1)},
+	    {L"＋", L"選択", true, Vector4(0.27f, 0.35f, 0.43f, 1)},
+	    {L"A", L"決定", true, Vector4(0.15f, 0.62f, 0.26f, 1)},
+	};
 	constexpr float iconX = 771.0f;
 	constexpr float labelX = 849.0f;
-	constexpr float selectY = -212.0f;
-	constexpr float shootY = -252.0f;
-	BolvUI::Rect(m_panel, 184, 86, 825, -232, Vector4(0.05f, 0.12f, 0.18f, 0.86f));
-	m_aIcon.Init("Assets/sprite/TitleCircle.dds", 30, 30);
-	m_aIcon.SetPosition(Vector3(iconX, selectY, 0));
-	m_aIcon.SetMulColor(Vector4(0.15f, 0.62f, 0.26f, 1));
-	m_aIcon.Update();
-	BolvUI::Rect(m_rtIcon, 40, 26, iconX, shootY, Vector4(0.27f, 0.35f, 0.43f, 1));
-	BolvUI::Center(m_aGlyph, L"A", iconX, selectY, 0.47f);
-	BolvUI::Center(m_rtGlyph, L"RT", iconX, shootY, 0.43f);
-	BolvUI::Center(m_selectLabel, L"選択", labelX, selectY, 0.53f);
-	BolvUI::Center(m_shootLabel, L"射撃", labelX, shootY, 0.53f);
+	for (int i = 0; i < GUIDE_COUNT; ++i)
+	{
+		const auto& entry = entries[i];
+		const float y = -66.0f - 40.0f * i;
+		if (entry.round)
+		{
+			m_icons[i].Init("Assets/sprite/TitleCircle.dds", 30, 30);
+			m_icons[i].SetPosition(Vector3(iconX, y, 0));
+			m_icons[i].SetMulColor(entry.color);
+			m_icons[i].Update();
+		}
+		else
+		{
+			BolvUI::Rect(m_icons[i], 40, 26, iconX, y, entry.color);
+		}
+		BolvUI::Center(m_glyphs[i], entry.glyph, iconX, y, 0.45f);
+		BolvUI::Center(m_labels[i], entry.label, labelX, y, 0.53f);
+	}
 }
 
 void ControllerGuideHUD::Render(RenderContext& rc)
 {
-	m_panel.Draw(rc);
-	m_aIcon.Draw(rc);
-	m_rtIcon.Draw(rc);
-	m_aGlyph.Draw(rc);
-	m_rtGlyph.Draw(rc);
-	m_selectLabel.Draw(rc);
-	m_shootLabel.Draw(rc);
+	for (int i = 0; i < GUIDE_COUNT; ++i)
+	{
+		m_icons[i].Draw(rc);
+		m_glyphs[i].Draw(rc);
+		m_labels[i].Draw(rc);
+	}
 }

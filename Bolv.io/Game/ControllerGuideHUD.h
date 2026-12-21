@@ -7,11 +7,8 @@ public:
 	void Render(RenderContext& rc);
 
 private:
-	SpriteRender m_panel;
-	SpriteRender m_aIcon;
-	SpriteRender m_rtIcon;
-	FontRender m_aGlyph;
-	FontRender m_rtGlyph;
-	FontRender m_selectLabel;
-	FontRender m_shootLabel;
+	static constexpr int GUIDE_COUNT = 6;
+	SpriteRender m_icons[GUIDE_COUNT];
+	FontRender m_glyphs[GUIDE_COUNT];
+	FontRender m_labels[GUIDE_COUNT];
 };
