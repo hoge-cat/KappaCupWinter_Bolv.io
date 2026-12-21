@@ -36,6 +36,9 @@ private:
 	FontRender m_classFont, m_scoreHeading, m_mapHeading;
 	SpriteRender m_controlPanel;
 	FontRender m_controlTimer, m_controlStatus;
+	SpriteRender m_startGoalPanel;
+	FontRender m_startGoal;
+	float m_startGoalTime = 6.0f;
 
 	// Lv / EXP。
 	FontRender m_fontRender;

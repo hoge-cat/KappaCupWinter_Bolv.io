@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "DefenderBoss.h"
 #include "PlayerHUD.h"
 #include "Player.h"
@@ -47,6 +47,8 @@ bool PlayerHUD::Start()
 	BolvUI::Rect(m_hpRegenShine, 20, 6, 0, -395, Vector4(.85f, 1.0f, .90f, .8f));
 	BolvUI::Rect(m_scorePanel, 320, 116, 755, 437, Vector4(0.25f, 0.25f, 0.25f, 0.65f));
 	BolvUI::Rect(m_controlPanel, 525, 92, 0, 446, Vector4(0.05f, 0.12f, 0.18f, 0.88f));
+	BolvUI::Rect(m_startGoalPanel, 820, 62, 0, 446, Vector4(0.05f, 0.12f, 0.18f, 0.88f));
+	BolvUI::Center(m_startGoal, L"Lv45まで育成 > 中央制圧戦 > Defender撃破", 0, 446, 0.72f);
 	BolvUI::Rect(m_mapBorder, 184, 184, 825, -410, Vector4(0.20f, 0.20f, 0.20f, 0.85f));
 	BolvUI::Rect(m_mapBackground, 176, 176, 825, -410, Vector4(0.75f, 0.75f, 0.75f, 0.65f));
 	BolvUI::Rect(m_mapPlayer, 8, 8, 825, -410, Vector4(0.10f, 0.72f, 0.93f, 1));
@@ -106,6 +108,7 @@ void PlayerHUD::Update()
 	m_hpFontRender.SetText(hpText);
 
 	m_scoreGain.Update(m_player->GetScore(), g_gameTime->GetFrameDeltaTime());
+	m_startGoalTime -= g_gameTime->GetFrameDeltaTime();
 
 	// 強化ポイント。
 	wchar_t pointText[256];
@@ -222,7 +225,13 @@ void PlayerHUD::Render(RenderContext& rc)
 	m_fontRender.Draw(rc);
 	m_hpFontRender.Draw(rc);
 	m_scoreGain.Render(rc);
-	if (const auto* game = FindGO<Game>("game"))
+	const auto* game = FindGO<Game>("game");
+	if (m_startGoalTime > 0.0f && (!game || !game->IsPentagonControlActive()))
+	{
+		m_startGoalPanel.Draw(rc);
+		m_startGoal.Draw(rc);
+	}
+	if (game)
 	{
 		if (!game->IsPentagonControlActive())
 			return;
