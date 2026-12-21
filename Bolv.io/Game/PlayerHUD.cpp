@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "DefenderBoss.h"
 #include "PlayerHUD.h"
 #include "Player.h"
@@ -6,10 +6,13 @@
 #include <cmath>
 #include "InGameUI.h"
 #include "Enemy.h"
+#include "Game.h"
 
 bool PlayerHUD::Start()
 {
 	m_player = FindGO<Player>("player");
+	if (m_player)
+		m_scoreGain.Reset(m_player->GetScore());
 
 	// Lv / EXP。
 	m_fontRender.SetPosition(Vector3(-500.0f, 300.0f, 0.0f));
@@ -24,13 +27,6 @@ bool PlayerHUD::Start()
 	m_hpFontRender.SetScale(1.5f);
 
 	m_hpFontRender.SetColor({1.0f, 1.0f, 1.0f, 1.0f});
-
-	// SCORE。
-	m_scoreFontRender.SetPosition(Vector3(-500.0f, 200.0f, 0.0f));
-
-	m_scoreFontRender.SetScale(1.5f);
-
-	m_scoreFontRender.SetColor({1.0f, 1.0f, 1.0f, 1.0f});
 
 	// 強化ポイント。
 	m_upgradePointFontRender.SetPosition(Vector3(-500.0f, 150.0f, 0.0f));
@@ -49,7 +45,10 @@ bool PlayerHUD::Start()
 	// 高速回復中の淡い縁光と、HPの充填範囲だけを流れる光。
 	BolvUI::Rect(m_hpRegenGlow, 212, 20, 0, -395, Vector4(.35f, 1.0f, .65f, .25f));
 	BolvUI::Rect(m_hpRegenShine, 20, 6, 0, -395, Vector4(.85f, 1.0f, .90f, .8f));
-	BolvUI::Rect(m_scorePanel, 320, 100, 755, 445, Vector4(0.25f, 0.25f, 0.25f, 0.65f));
+	BolvUI::Rect(m_scorePanel, 320, 116, 755, 437, Vector4(0.25f, 0.25f, 0.25f, 0.65f));
+	BolvUI::Rect(m_controlPanel, 525, 92, 0, 446, Vector4(0.05f, 0.12f, 0.18f, 0.88f));
+	BolvUI::Rect(m_startGoalPanel, 820, 62, 0, 446, Vector4(0.05f, 0.12f, 0.18f, 0.88f));
+	BolvUI::Center(m_startGoal, L"Lv45まで育成 > 中央制圧戦 > Defender撃破", 0, 446, 0.72f);
 	BolvUI::Rect(m_mapBorder, 184, 184, 825, -410, Vector4(0.20f, 0.20f, 0.20f, 0.85f));
 	BolvUI::Rect(m_mapBackground, 176, 176, 825, -410, Vector4(0.75f, 0.75f, 0.75f, 0.65f));
 	BolvUI::Rect(m_mapPlayer, 8, 8, 825, -410, Vector4(0.10f, 0.72f, 0.93f, 1));
@@ -60,6 +59,7 @@ bool PlayerHUD::Start()
 	}
 	BolvUI::Center(m_scoreHeading, L"戦闘スコア", 755, 475, 0.65f);
 	BolvUI::Center(m_mapHeading, L"マップ", 825, -302, 0.5f);
+	m_controllerGuide.Init();
 	Update();
 
 	return true;
@@ -107,12 +107,8 @@ void PlayerHUD::Update()
 
 	m_hpFontRender.SetText(hpText);
 
-	// SCORE。
-	wchar_t scoreText[256];
-
-	swprintf_s(scoreText, 256, L"あなた：%d", m_player->GetScore());
-
-	m_scoreFontRender.SetText(scoreText);
+	m_scoreGain.Update(m_player->GetScore(), g_gameTime->GetFrameDeltaTime());
+	m_startGoalTime -= g_gameTime->GetFrameDeltaTime();
 
 	// 強化ポイント。
 	wchar_t pointText[256];
@@ -122,7 +118,6 @@ void PlayerHUD::Update()
 	m_upgradePointFontRender.SetText(pointText);
 	BolvUI::Center(m_fontRender, levelText, 0, -475, 0.58f);
 	BolvUI::Center(m_hpFontRender, hpText, 0, -371, 0.50f);
-	BolvUI::Center(m_scoreFontRender, scoreText, 755, 433, 0.80f);
 	const auto tankClass = m_player->GetEvolution().GetCurrentClass();
 	BolvUI::Center(m_classFont, BolvUI::TankName(tankClass), 0, -435, 0.80f);
 }
@@ -191,6 +186,7 @@ void PlayerHUD::Render(RenderContext& rc)
 	m_mapBorder.Draw(rc);
 	m_mapBackground.Draw(rc);
 	m_mapHeading.Draw(rc);
+	m_controllerGuide.Render(rc);
 	const auto mapPosition = [](const Vector3& p)
 	{
 		return Vector3(825 + (BolvUI::Clamp01((p.x + 1500) / 3000) - 0.5f) * 168,
@@ -228,5 +224,27 @@ void PlayerHUD::Render(RenderContext& rc)
 	m_mapPlayer.Draw(rc);
 	m_fontRender.Draw(rc);
 	m_hpFontRender.Draw(rc);
-	m_scoreFontRender.Draw(rc);
+	m_scoreGain.Render(rc);
+	const auto* game = FindGO<Game>("game");
+	if (m_startGoalTime > 0.0f && (!game || !game->IsPentagonControlActive()))
+	{
+		m_startGoalPanel.Draw(rc);
+		m_startGoal.Draw(rc);
+	}
+	if (game)
+	{
+		if (!game->IsPentagonControlActive())
+			return;
+		const auto& control = game->GetPentagonControl();
+		wchar_t timer[64];
+		swprintf_s(timer, L"五角形密集地帯　残り %d 秒", static_cast<int>(std::ceil(control.GetRemainingTime())));
+		const auto status = control.GetStatus();
+		const wchar_t* label = status == PentagonControl::Status::Controlled ? L"制圧中　+100点／秒"
+		    : status == PentagonControl::Status::Contested ? L"交戦中　+100点／秒" : L"中央の円内に入ると制圧開始";
+		BolvUI::Center(m_controlTimer, timer, 0, 465, 0.69f);
+		BolvUI::Center(m_controlStatus, label, 0, 424, 0.62f);
+		m_controlPanel.Draw(rc);
+		m_controlTimer.Draw(rc);
+		m_controlStatus.Draw(rc);
+	}
 }

@@ -192,7 +192,7 @@ void DefenderBoss::Update()
 	switch (m_state)
 	{
 	case State::Waiting:
-		if (player->GetProgress().GetLevel() >= 45)
+		if (game->IsDefenderEncounterReady())
 		{
 			BeginWarning(*player);
 		}
@@ -524,7 +524,8 @@ void DefenderBoss::TakeDamage(float damage)
 	AudioManager::PlayBossBreakSE();
 	if (auto* player = FindGO<Player>("player"))
 	{
-		player->AddExperience(30000);
+		constexpr int defeatBonus = 30000;
+		player->AddExperience(defeatBonus);
 	}
 	// 敵側の停止と破棄はGameにまとめ、ボスから通常敵の所有関係を操作しない。
 	if (auto* game = FindGO<Game>("game"))

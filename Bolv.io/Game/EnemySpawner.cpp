@@ -4,13 +4,25 @@
 #include "Player.h"
 #include "ArenaBounds.h"
 
+namespace
+{
+	constexpr std::size_t pentagonControlEnemyLimit = 2;
+	constexpr float pentagonControlRefillDelay = 9.0f;
+}
+
 // Update
-void EnemySpawner::Update(const Player& player)
+void EnemySpawner::Update(const Player& player, bool pentagonControl)
 {
 	RemoveDeadEnemies();
 
 	if (!m_randomSpawnEnabled || player.GetHealth().IsDead())
 	{
+		return;
+	}
+
+	if (pentagonControl && m_enemies.size() >= pentagonControlEnemyLimit)
+	{
+		m_spawnTimer = pentagonControlRefillDelay;
 		return;
 	}
 
@@ -28,9 +40,9 @@ void EnemySpawner::Update(const Player& player)
 		return;
 	}
 
-	if (Spawn(player))
+	if (Spawn(player, pentagonControl))
 	{
-		m_spawnTimer = m_spawnInterval;
+		m_spawnTimer = pentagonControl ? pentagonControlRefillDelay : m_spawnInterval;
 	}
 	else
 	{
@@ -158,20 +170,29 @@ EnemyEvolution::BuildType EnemySpawner::GenerateBuildType()
 }
 
 // Spawn
-bool EnemySpawner::Spawn(const Player& player)
+bool EnemySpawner::Spawn(const Player& player, bool pentagonControl)
 {
 	std::uniform_real_distribution<float> coordinate(-1300.0f, 1300.0f);
+	std::uniform_real_distribution<float> bearing(0.0f, 6.28318531f);
+	std::uniform_real_distribution<float> approach(ArenaBounds::PENTAGON_NEST_RADIUS + 170.0f,
+	                                               ArenaBounds::PENTAGON_NEST_RADIUS + 280.0f);
 
 	for (int attempt = 0; attempt < 100; ++attempt)
 	{
-		const Vector3 position(coordinate(m_random), 0.0f, coordinate(m_random));
+		Vector3 position(coordinate(m_random), 0.0f, coordinate(m_random));
+		if (pentagonControl)
+		{
+			const float angle = bearing(m_random);
+			position = Vector3(std::sin(angle), 0.0f, std::cos(angle)) * approach(m_random);
+		}
 
 		const Vector3 difference = position - player.GetPosition();
 
 		const float distanceSquared = difference.x * difference.x + difference.z * difference.z;
 
 		// プレイヤーから500以上離す。
-		if (distanceSquared < 500.0f * 500.0f)
+		const float minimumDistance = pentagonControl ? 360.0f : 500.0f;
+		if (distanceSquared < minimumDistance * minimumDistance)
 		{
 			continue;
 		}
@@ -187,7 +208,7 @@ bool EnemySpawner::Spawn(const Player& player)
 		enemy->SetPosition(position);
 
 		// Enemy Level
-		const int enemyLevel = GenerateEnemyLevel(player.GetProgress().GetLevel());
+		const int enemyLevel = pentagonControl ? 45 : GenerateEnemyLevel(player.GetProgress().GetLevel());
 
 		// Build
 		const EnemyEvolution::BuildType buildType = GenerateBuildType();

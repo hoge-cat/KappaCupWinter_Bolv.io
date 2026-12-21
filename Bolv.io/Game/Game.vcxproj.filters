@@ -360,6 +360,9 @@
     <ClCompile Include="Game.cpp">
       <Filter>01_ゲーム進行</Filter>
     </ClCompile>
+    <ClCompile Include="PentagonControl.cpp">
+      <Filter>01_ゲーム進行</Filter>
+    </ClCompile>
     <ClCompile Include="GameCamera.cpp">
       <Filter>05_ワールド・戦闘\カメラ</Filter>
     </ClCompile>
@@ -406,6 +409,12 @@
       <Filter>02_プレイヤー\成長・能力</Filter>
     </ClCompile>
     <ClCompile Include="PlayerHUD.cpp">
+      <Filter>06_UI\プレイ中</Filter>
+    </ClCompile>
+    <ClCompile Include="ScoreGainHUD.cpp">
+      <Filter>06_UI\プレイ中</Filter>
+    </ClCompile>
+    <ClCompile Include="ControllerGuideHUD.cpp">
       <Filter>06_UI\プレイ中</Filter>
     </ClCompile>
     <ClCompile Include="PlayerProgress.cpp">
@@ -716,6 +725,9 @@
     <ClInclude Include="Game.h">
       <Filter>01_ゲーム進行</Filter>
     </ClInclude>
+    <ClInclude Include="PentagonControl.h">
+      <Filter>01_ゲーム進行</Filter>
+    </ClInclude>
     <ClInclude Include="GameCamera.h">
       <Filter>05_ワールド・戦闘\カメラ</Filter>
     </ClInclude>
@@ -762,6 +774,12 @@
       <Filter>02_プレイヤー\成長・能力</Filter>
     </ClInclude>
     <ClInclude Include="PlayerHUD.h">
+      <Filter>06_UI\プレイ中</Filter>
+    </ClInclude>
+    <ClInclude Include="ScoreGainHUD.h">
+      <Filter>06_UI\プレイ中</Filter>
+    </ClInclude>
+    <ClInclude Include="ControllerGuideHUD.h">
       <Filter>06_UI\プレイ中</Filter>
     </ClInclude>
     <ClInclude Include="PlayerProgress.h">
@@ -1217,6 +1235,9 @@
       <Filter>08_素材\シェーダー</Filter>
     </None>
     <None Include="Assets\shader\ArenaSurface.fx">
+      <Filter>08_素材\シェーダー</Filter>
+    </None>
+    <None Include="Assets\shader\ArenaSurfaceControl.fx">
       <Filter>08_素材\シェーダー</Filter>
     </None>
     <None Include="Assets\shader\debugWireFrame.fx">

@@ -52,7 +52,7 @@ void ClearResultUI::SetResult(int score, int level, float playSeconds,
 	m_score = score;
 	m_level = level;
 	m_playSeconds = static_cast<int>(std::fmax(0.0f, playSeconds));
-	constexpr int bonusPerSecond = 25;
+	constexpr int bonusPerSecond = 100;
 	constexpr int bonusWindowSeconds = 600;
 	m_timeBonus = bonusPerSecond * (bonusWindowSeconds - (std::min)(m_playSeconds, bonusWindowSeconds));
 	m_history = history;

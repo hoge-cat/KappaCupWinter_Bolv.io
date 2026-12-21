@@ -2,6 +2,7 @@
 
 #include "ShapeSpawner.h"
 #include "EnemySpawner.h"
+#include "PentagonControl.h"
 #include "CollisionGrid.h"
 
 class Background;
@@ -21,7 +22,6 @@ class WorldHealthBarRenderer;
 class TrapRenderer;
 class AudioManager;
 class BulletImpact;
-class EnemyInspectionUI;
 class DefenderBoss;
 
 /// <summary>
@@ -67,8 +67,6 @@ public:
 	/// </summary>
 	/// <param name="paused">ポーズを開始する場合はtrue、再開する場合はfalse。</param>
 	void SetPaused(bool paused);
-	void SetInspectionOpen(bool open);
-	bool InspectionWantsClose() const;
 	void SetAmbientEnemySpawns(bool enabled);
 	/// <summary>
 	/// ゲーム中のオブジェクトを削除する。
@@ -82,10 +80,12 @@ public:
 	/// 通常敵の戦闘と出現を停止する。
 	/// </summary>
 	void StopEnemyCombat();
+	bool IsPentagonControlActive() const { return m_defenderBoss && m_pentagonControl.IsActive(); }
+	bool IsDefenderEncounterReady() const { return m_defenderBoss && m_pentagonControl.IsComplete(); }
+	const PentagonControl& GetPentagonControl() const { return m_pentagonControl; }
 
 private:
 	bool m_paused = false;
-	EnemyInspectionUI* m_enemyInspectionUI = nullptr;
 	DefenderBoss* m_defenderBoss = nullptr;
 	BulletImpact* m_bulletImpact = nullptr;
 	Background* m_background = nullptr;
@@ -121,4 +121,5 @@ private:
 
 	ShapeSpawner m_shapeSpawner;
 	EnemySpawner m_enemySpawner;
+	PentagonControl m_pentagonControl;
 };

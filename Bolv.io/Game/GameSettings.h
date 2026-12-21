@@ -39,10 +39,11 @@ public:
 	/// </summary>
 	/// <param name="fullscreen">フルスクリーンにする場合はtrue。</param>
 	static bool SetFullscreen(bool fullscreen);
-	static int GetStickDeadZone(bool rightStick);
-	static void SetStickDeadZone(bool rightStick, int percent);
-	static bool GetAutoFire();
-	static void SetAutoFire(bool enabled);
+	enum : int { MIN_SENSITIVITY = 50, MAX_SENSITIVITY = 200 };
+	static int GetStickSensitivity();
+	static void SetStickSensitivity(int percent);
+	static int GetMouseSensitivity();
+	static void SetMouseSensitivity(int percent);
 	static bool GetControllerVibration();
 	static void SetControllerVibration(bool enabled);
 };

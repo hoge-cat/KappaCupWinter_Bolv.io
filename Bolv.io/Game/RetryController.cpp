@@ -17,7 +17,6 @@ void RetryController::Start()
 {
 	CreateTitleScene();
 	m_state = State::Title;
-	m_wasF3Pressed = (GetAsyncKeyState(VK_F3) & 0x8000) != 0;
 	m_wasEscapePressed = (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
 }
 
@@ -25,8 +24,6 @@ void RetryController::Start()
 void RetryController::Update()
 {
 	const bool isActive = GetForegroundWindow() == g_hWnd;
-
-	const bool enterPressed = isActive && (GetAsyncKeyState(VK_RETURN) & 0x8000) != 0;
 
 	const bool rPressed = isActive && (GetAsyncKeyState('R') & 0x8000) != 0;
 
@@ -36,16 +33,9 @@ void RetryController::Update()
 
 	const bool tTriggered = tPressed && !m_wasTPressed;
 
-	const bool f3Pressed = (GetAsyncKeyState(VK_F3) & 0x8000) != 0;
-	const bool clearTriggered = isActive && f3Pressed && !m_wasF3Pressed;
-	m_wasF3Pressed = f3Pressed;
 	const bool escapePressed = (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
 	const bool pauseTriggered = (isActive && escapePressed && !m_wasEscapePressed) || ControllerInput::Pressed(XINPUT_GAMEPAD_START);
 	m_wasEscapePressed = escapePressed;
-	const bool inspectionTriggered = isActive && (WasGameInputPressed(VK_F2) ||
-	                                              ControllerInput::Pressed(XINPUT_GAMEPAD_X));
-
-	m_wasEnterPressed = enterPressed;
 	m_wasRPressed = rPressed;
 	m_wasTPressed = tPressed;
 
@@ -165,6 +155,8 @@ void RetryController::Update()
 	if (m_state == State::Paused)
 	{
 		auto* menu = FindGO<PauseUI>("pauseUI");
+		if (menu && menu->IsStart() && menu->SettingsOwnsInput())
+			return;
 		const auto action = menu && menu->IsStart() ? menu->ConsumeAction() : PauseUI::Action::None;
 		if (pauseTriggered || ControllerInput::Pressed(XINPUT_GAMEPAD_B) || action == PauseUI::Action::Resume)
 		{
@@ -188,20 +180,6 @@ void RetryController::Update()
 		return;
 	}
 
-	if (m_state == State::Inspecting)
-	{
-		if (auto* game = FindGO<Game>("game"))
-		{
-			if (inspectionTriggered || pauseTriggered || (isActive && WasGameInputPressed(VK_ESCAPE)) || ControllerInput::Pressed(XINPUT_GAMEPAD_B) ||
-			    game->InspectionWantsClose())
-			{
-				game->SetInspectionOpen(false);
-				m_state = State::Playing;
-			}
-		}
-		return;
-	}
-
 	if (m_state != State::Playing)
 	{
 		return;
@@ -212,15 +190,6 @@ void RetryController::Update()
 	const auto* boss = FindGO<DefenderBoss>("defenderBoss");
 	if (player && !player->GetHealth().IsDead() && !(boss && boss->IsDefeated()))
 		m_playSeconds += g_gameTime->GetFrameDeltaTime();
-	if (inspectionTriggered && player && !player->GetHealth().IsDead() && !(boss && boss->IsDefeated()))
-	{
-		if (auto* game = FindGO<Game>("game"))
-		{
-			game->SetInspectionOpen(true);
-			m_state = State::Inspecting;
-		}
-		return;
-	}
 	if (pauseTriggered && player && !player->GetHealth().IsDead() && !(boss && boss->IsDefeated()))
 	{
 		if (auto* game = FindGO<Game>("game"))
@@ -233,7 +202,7 @@ void RetryController::Update()
 		return;
 	}
 
-	if ((clearTriggered || (boss && boss->IsClearReady())) && player != nullptr && !player->GetHealth().IsDead())
+	if (boss && boss->IsClearReady() && player != nullptr && !player->GetHealth().IsDead())
 	{
 		// Snapshot before deleting gameplay; a clear never damages or kills the player.
 		m_clearScore = player->GetScore();
@@ -312,7 +281,6 @@ void RetryController::ClearCurrentScene()
 bool RetryController::AreOldObjectsDeleted() const
 {
 	const char* names[] = {"defenderBoss",
-	                       "enemyInspectionUI",
 	                       "pauseUI",
 	                       "clearResultUI",
 	                       "bulletImpact",

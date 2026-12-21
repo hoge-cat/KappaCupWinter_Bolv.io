@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <array>
 #include "SettingsUI.h"
 
@@ -115,11 +115,10 @@ private:
 	SpriteRender m_background;
 	std::array<SpriteRender, 36> m_verticalGrid;
 	std::array<SpriteRender, 24> m_horizontalGrid;
-	std::array<SpriteRender, 3> m_buttonBorders;
-	std::array<SpriteRender, 3> m_buttonFills;
-	std::array<FontRender, 3> m_buttonLabels;
+	std::array<SpriteRender, 2> m_buttonBorders;
+	std::array<SpriteRender, 2> m_buttonFills;
+	std::array<FontRender, 2> m_buttonLabels;
 	SpriteRender m_logo;
-	FontRender m_comingSoonFont;
 	FontRender m_hintFont;
 	int m_selected = 0;
 	Action m_action = Action::None;

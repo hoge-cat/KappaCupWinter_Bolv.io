@@ -89,6 +89,10 @@ SPSOut PSMainCore(SPSIn psIn, int isShadowReciever)
 		float innerRing = 1.0f - smoothstep(2.0f, 4.0f + aa, abs(radial - 485.0f));
 		float ringDashes = step(0.5f, frac(atan2(position.y, position.x) * 7.639437f));
 		color = lerp(color, float3(0.18f, 0.36f, 0.45f), saturate(outerRing * 0.45f + innerRing * ringDashes * 0.38f));
+#ifdef HIGHLIGHT_CONTROL_RING
+		float controlRing = 1.0f - smoothstep(7.0f, 10.0f + aa, abs(radial - 535.0f));
+		color = lerp(color, float3(1.0f, 0.77f, 0.22f), controlRing);
+#endif
 
 		float edge = max(abs(position.x), abs(position.y));
 		float apron = smoothstep(1395.0f - aa, 1402.0f + aa, edge);
