@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "ControllerInput.h"
 #include "GameCamera.h"
+#include "GameSettings.h"
 #include "RangerSettings.h"
 #include "Player.h"
 #include "system/system.h"
@@ -54,8 +55,8 @@ void GameCamera::Update()
 		const auto aim = ControllerInput::Aim();
 		if (aim.Active())
 		{
-			const float deltaTime = g_gameTime->GetFrameDeltaTime();
-			ApplyRotation(aim.x * CONTROLLER_YAW_SPEED * deltaTime, aim.y * CONTROLLER_PITCH_SPEED * deltaTime);
+			const float turnScale = g_gameTime->GetFrameDeltaTime() * (GameSettings::GetStickSensitivity() / 100.0f);
+			ApplyRotation(aim.x * CONTROLLER_YAW_SPEED * turnScale, aim.y * CONTROLLER_PITCH_SPEED * turnScale);
 		}
 	}
 
@@ -270,7 +271,7 @@ void GameCamera::UpdateMouseRotation()
 		ControllerInput::UseMouseAndKeyboard();
 	}
 
-	const float sensitivity = 0.15f;
+	const float sensitivity = 0.15f * (GameSettings::GetMouseSensitivity() / 100.0f);
 	ApplyRotation(dx * sensitivity, -dy * sensitivity);
 	SetCursorPos(center.x, center.y);
 }

@@ -10,9 +10,48 @@
 
 namespace
 {
-	constexpr float ROW_Y[] = {330, 249, 168, 87, 6, -75, -156, -237, -335};
+	constexpr float ROW_Y[] = {330, 249, 168, 87, 6, -75, -156, -254};
+	constexpr int SLIDER_ROWS[] = {0, 1, 2, 4, 5};
+	constexpr int VIBRATION_ROW = 6;
+	constexpr float NOTICE_Y = -315.0f;
 	constexpr float SLIDER_LEFT = -50, SLIDER_WIDTH = 400;
 	constexpr float OPTION_VALUE_X = 235.0f;
+
+	struct SliderRange
+	{
+		int minimum, maximum;
+	};
+
+	SliderRange GetSliderRange(int slider)
+	{
+		return slider < 3 ? SliderRange{0, 100}
+		                  : SliderRange{GameSettings::MIN_SENSITIVITY, GameSettings::MAX_SENSITIVITY};
+	}
+
+	int GetSliderValue(int slider)
+	{
+		if (slider < 3)
+			return GameSettings::GetVolume(slider);
+		return slider == 3 ? GameSettings::GetStickSensitivity() : GameSettings::GetMouseSensitivity();
+	}
+
+	void SetSliderValue(int slider, int value)
+	{
+		if (slider < 3)
+			GameSettings::SetVolume(slider, value);
+		else if (slider == 3)
+			GameSettings::SetStickSensitivity(value);
+		else
+			GameSettings::SetMouseSensitivity(value);
+	}
+
+	int FindSlider(int row)
+	{
+		for (int i = 0; i < static_cast<int>(_countof(SLIDER_ROWS)); ++i)
+			if (SLIDER_ROWS[i] == row)
+				return i;
+		return -1;
+	}
 
 	bool Pressed(int key)
 	{
@@ -52,20 +91,21 @@ void SettingsUI::Start()
 	BolvUI::Rect(m_overlay, UI_SPACE_WIDTH, UI_SPACE_HEIGHT, 0, 0, Vector4(0, 0, 0, 0.75f));
 	BolvUI::Rect(m_panel, 1080, 950, 0, 0, Vector4(0.04f, 0.07f, 0.10f, 1));
 	BolvUI::Center(m_heading, L"設定", 0, 420, 1.1f);
-	const wchar_t* labels[] = {L"マスターボリューム", L"SE音量", L"BGM音量", L"画面モード", L"射撃方式", L"左スティック デッドゾーン",
-	                           L"右スティック デッドゾーン", L"振動", L"閉じる"};
+	const wchar_t* labels[] = {L"マスターボリューム", L"SE音量", L"BGM音量", L"画面モード",
+	                           L"スティック感度", L"マウス感度", L"振動", L"閉じる"};
 	for (int i = 0; i < ROW_COUNT; ++i)
 	{
 		BolvUI::Rect(m_rows[i], 960, i == CLOSE_ROW ? 62 : 66, 0, ROW_Y[i], Vector4(1, 1, 1, 1));
 		BolvUI::Center(m_labels[i], labels[i], i == CLOSE_ROW ? 0 : -235, ROW_Y[i], 0.68f);
 	}
-	for (int i = 0; i < 3; ++i)
+	for (int i = 0; i < SLIDER_COUNT; ++i)
 	{
-		BolvUI::Rect(m_tracks[i], SLIDER_WIDTH, 12, 150, ROW_Y[i], Vector4(0.16f, 0.24f, 0.31f, 1));
-		BolvUI::Rect(m_fills[i], SLIDER_WIDTH, 12, 150, ROW_Y[i], Vector4(0.08f, 0.73f, 0.93f, 1));
-		BolvUI::Rect(m_knobs[i], 20, 32, 150, ROW_Y[i], Vector4(0.85f, 0.96f, 1, 1));
+		const float y = ROW_Y[SLIDER_ROWS[i]];
+		BolvUI::Rect(m_tracks[i], SLIDER_WIDTH, 12, 150, y, Vector4(0.16f, 0.24f, 0.31f, 1));
+		BolvUI::Rect(m_fills[i], SLIDER_WIDTH, 12, 150, y, Vector4(0.08f, 0.73f, 0.93f, 1));
+		BolvUI::Rect(m_knobs[i], 20, 32, 150, y, Vector4(0.85f, 0.96f, 1, 1));
 	}
-	BolvUI::Center(m_notice, L"", 0, -284, 0.43f);
+	BolvUI::Center(m_notice, L"", 0, NOTICE_Y, 0.43f);
 	Refresh();
 }
 
@@ -93,7 +133,7 @@ void SettingsUI::Open()
 	m_wasConfirm = Pressed(VK_RETURN) || Pressed(VK_SPACE) || ControllerInput::Held(XINPUT_GAMEPAD_A);
 	m_wasEscape = Pressed(VK_ESCAPE) || ControllerInput::Held(XINPUT_GAMEPAD_B);
 	GetCursorPos(&m_lastMouse);
-	BolvUI::Center(m_notice, L"", 0, -284, 0.43f);
+	BolvUI::Center(m_notice, L"", 0, NOTICE_Y, 0.43f);
 	Refresh();
 }
 
@@ -118,7 +158,7 @@ void SettingsUI::Close()
 	m_drag = -1;
 	if (!GameSettings::Save() && !m_saveFailureAcknowledged)
 	{
-		BolvUI::Center(m_notice, L"保存できませんでした。この起動中は設定が有効です。", 0, -284, 0.43f);
+		BolvUI::Center(m_notice, L"保存できませんでした。この起動中は設定が有効です。", 0, NOTICE_Y, 0.43f);
 		// 警告を表示し、次の閉じる操作では保存失敗時もタイトルへ戻れる。
 		m_saveFailureAcknowledged = true;
 		return;
@@ -133,28 +173,23 @@ void SettingsUI::Refresh()
 	{
 		m_rows[i].SetMulColor(i == m_selected ? Vector4(0.06f, 0.22f, 0.30f, 1) : Vector4(0.05f, 0.09f, 0.13f, 1));
 	}
-	for (int i = 0; i < 3; ++i)
+	for (int i = 0; i < SLIDER_COUNT; ++i)
 	{
-		const int percent = GameSettings::GetVolume(i);
-		const float fraction = percent / 100.0f;
+		const int percent = GetSliderValue(i);
+		const auto range = GetSliderRange(i);
+		const float fraction = static_cast<float>(percent - range.minimum) / (range.maximum - range.minimum);
+		const float y = ROW_Y[SLIDER_ROWS[i]];
 		m_fills[i].SetScale(Vector3(fraction, 1, 1));
-		m_fills[i].SetPosition(Vector3(SLIDER_LEFT + SLIDER_WIDTH * fraction * 0.5f, ROW_Y[i], 0));
+		m_fills[i].SetPosition(Vector3(SLIDER_LEFT + SLIDER_WIDTH * fraction * 0.5f, y, 0));
 		m_fills[i].Update();
-		m_knobs[i].SetPosition(Vector3(SLIDER_LEFT + SLIDER_WIDTH * fraction, ROW_Y[i], 0));
+		m_knobs[i].SetPosition(Vector3(SLIDER_LEFT + SLIDER_WIDTH * fraction, y, 0));
 		m_knobs[i].Update();
 		wchar_t value[16];
 		swprintf_s(value, L"%d％", percent);
-		BolvUI::Center(m_values[i], value, 430, ROW_Y[i], 0.65f);
+		BolvUI::Center(m_values[i], value, 430, y, 0.65f);
 	}
 	BolvUI::Center(m_mode, GameSettings::GetFullscreen() ? L"フルスクリーン" : L"ウィンドウ", OPTION_VALUE_X, ROW_Y[3], 0.62f);
-	BolvUI::Center(m_controllerValues[0], GameSettings::GetAutoFire() ? L"右スティックで自動射撃" : L"RTで射撃", OPTION_VALUE_X, ROW_Y[4], 0.62f);
-	for (int stick = 0; stick < 2; ++stick)
-	{
-		wchar_t value[16];
-		swprintf_s(value, L"%d％", GameSettings::GetStickDeadZone(stick == 1));
-		BolvUI::Center(m_controllerValues[stick + 1], value, OPTION_VALUE_X, ROW_Y[5 + stick], 0.62f);
-	}
-	BolvUI::Center(m_controllerValues[3], GameSettings::GetControllerVibration() ? L"オン" : L"オフ", OPTION_VALUE_X, ROW_Y[7], 0.62f);
+	BolvUI::Center(m_vibration, GameSettings::GetControllerVibration() ? L"オン" : L"オフ", OPTION_VALUE_X, ROW_Y[VIBRATION_ROW], 0.62f);
 }
 
 void SettingsUI::Update()
@@ -209,14 +244,16 @@ void SettingsUI::Update()
 		if (clicked && hovered >= 0)
 		{
 			m_selected = hovered;
-			if (hovered < 3 && x >= SLIDER_LEFT - 12 && x <= SLIDER_LEFT + SLIDER_WIDTH + 12)
+			if (x >= SLIDER_LEFT - 12 && x <= SLIDER_LEFT + SLIDER_WIDTH + 12)
 			{
-				m_drag = hovered;
+				m_drag = FindSlider(hovered);
 			}
 		}
 		if (m_drag >= 0 && mouse && validMouse)
 		{
-			GameSettings::SetVolume(m_drag, static_cast<int>(std::round((x - SLIDER_LEFT) / SLIDER_WIDTH * 100)));
+			const auto range = GetSliderRange(m_drag);
+			const float fraction = BolvUI::Clamp01((x - SLIDER_LEFT) / SLIDER_WIDTH);
+			SetSliderValue(m_drag, range.minimum + static_cast<int>(std::round(fraction * (range.maximum - range.minimum))));
 		}
 		if (!mouse && m_drag >= 0)
 		{
@@ -238,15 +275,10 @@ void SettingsUI::Update()
 			}
 			if (Repeat(left == right ? 0 : (left ? -1 : 1), m_lastAdjustment, m_adjustmentTimer, deltaTime))
 			{
-				if (m_selected < 3)
+				const int slider = FindSlider(m_selected);
+				if (slider >= 0)
 				{
-					GameSettings::SetVolume(m_selected, GameSettings::GetVolume(m_selected) + (left ? -5 : 5));
-					AudioManager::PlaySelectSE();
-				}
-				else if (m_selected == 5 || m_selected == 6)
-				{
-					const bool rightStick = m_selected == 6;
-					GameSettings::SetStickDeadZone(rightStick, GameSettings::GetStickDeadZone(rightStick) + (left ? -1 : 1));
+					SetSliderValue(slider, GetSliderValue(slider) + (left ? -5 : 5));
 					AudioManager::PlaySelectSE();
 				}
 			}
@@ -255,21 +287,17 @@ void SettingsUI::Update()
 		{
 			if (!GameSettings::SetFullscreen(!GameSettings::GetFullscreen()))
 			{
-				BolvUI::Center(m_notice, L"画面モードを変更できませんでした。", 0, -284, 0.43f);
+				BolvUI::Center(m_notice, L"画面モードを変更できませんでした。", 0, NOTICE_Y, 0.43f);
 			}
 			else
 			{
 				AudioManager::PlaySelectSE();
 			}
 		}
-		if (accepted || (clicked && hovered == m_selected))
+		if (m_selected == VIBRATION_ROW && (accepted || (clicked && hovered == VIBRATION_ROW)))
 		{
-			if (m_selected == 4)
-				GameSettings::SetAutoFire(!GameSettings::GetAutoFire());
-			else if (m_selected == 7)
-				GameSettings::SetControllerVibration(!GameSettings::GetControllerVibration());
-			if (m_selected == 4 || m_selected == 7)
-				AudioManager::PlaySelectSE();
+			GameSettings::SetControllerVibration(!GameSettings::GetControllerVibration());
+			AudioManager::PlaySelectSE();
 		}
 		Refresh();
 	}
@@ -292,7 +320,7 @@ void SettingsUI::Render(RenderContext& rc)
 	{
 		row.Draw(rc);
 	}
-	for (int i = 0; i < 3; ++i)
+	for (int i = 0; i < SLIDER_COUNT; ++i)
 	{
 		m_tracks[i].Draw(rc);
 		m_fills[i].Draw(rc);
@@ -307,7 +335,6 @@ void SettingsUI::Render(RenderContext& rc)
 		value.Draw(rc);
 	}
 	m_mode.Draw(rc);
-	for (auto& value : m_controllerValues)
-		value.Draw(rc);
+	m_vibration.Draw(rc);
 	m_notice.Draw(rc);
 }

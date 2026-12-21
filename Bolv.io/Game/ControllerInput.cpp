@@ -19,12 +19,12 @@ namespace ControllerInput
 		ULONGLONG vibrationEnd = 0;
 		ULONGLONG nextConnectionCheck = 0;
 
-		Stick ReadStick(SHORT rawX, SHORT rawY, int deadZonePercent)
+		Stick ReadStick(SHORT rawX, SHORT rawY)
 		{
 			const float x = rawX / 32768.0f;
 			const float y = rawY / 32768.0f;
 			const float length = std::sqrt(x * x + y * y);
-			const float deadZone = deadZonePercent / 100.0f;
+			constexpr float deadZone = 0.18f;
 			if (length <= deadZone)
 				return {};
 			const float magnitude = (std::fmin(length, 1.0f) - deadZone) / (1.0f - deadZone);
@@ -94,8 +94,8 @@ namespace ControllerInput
 			return;
 
 		const auto& pad = next.Gamepad;
-		const Stick nextMove = ReadStick(pad.sThumbLX, pad.sThumbLY, GameSettings::GetStickDeadZone(false));
-		const Stick nextAim = ReadStick(pad.sThumbRX, pad.sThumbRY, GameSettings::GetStickDeadZone(true));
+		const Stick nextMove = ReadStick(pad.sThumbLX, pad.sThumbLY);
+		const Stick nextAim = ReadStick(pad.sThumbRX, pad.sThumbRY);
 		const bool padActive = pad.wButtons || nextMove.Active() || nextAim.Active() ||
 		                       pad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD ||
 		                       pad.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
@@ -130,10 +130,9 @@ namespace ControllerInput
 			return Held(XINPUT_GAMEPAD_RIGHT_SHOULDER);
 		return (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0 && (GetAsyncKeyState(VK_RBUTTON) & 0x8000) == 0;
 	}
-	bool FireHeld(bool autoSpin)
+	bool FireHeld()
 	{
-		return IsCurrent() && (state.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD ||
-		                       (GameSettings::GetAutoFire() && (aim.Active() || autoSpin)));
+		return IsCurrent() && state.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
 	}
 	Stick Move() { return move; }
 	Stick Aim() { return aim; }
