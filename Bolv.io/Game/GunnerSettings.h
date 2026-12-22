@@ -28,8 +28,7 @@ namespace GunnerSettings
 	constexpr float BULLET_SIZE = 0.5f;
 	constexpr float SPREAD_DEGREES = 1.25f;
 	// Wiki掲載値: https://diepio.fandom.com/wiki/Gunner
-	// Damage 3.5+1.5/pt, penetration 1+0.75/pt, speed 1.1x Tank.
-	constexpr float BULLET_DAMAGE_MULTIPLIER = 0.5f;
+	// Penetration 1+0.75/pt, speed 1.1x Tank.
 	constexpr float AUTO_GUNNER_MAIN_DAMAGE_MULTIPLIER = 0.225f;
 	constexpr float AUTO_GUNNER_TURRET_DAMAGE_MULTIPLIER = 0.30f;
 	constexpr float AUTO_GUNNER_ACQUIRE_RANGE = 650.0f;
