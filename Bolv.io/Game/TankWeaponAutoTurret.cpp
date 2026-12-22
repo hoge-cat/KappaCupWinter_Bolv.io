@@ -59,7 +59,7 @@ void TankWeapon::UpdateAutoTurret(Player& player, const Vector3& position, const
 	if (boss && boss->IsFighting())
 		consider(boss->GetPosition() + Vector3::AxisY * 48.0f, boss);
 
-	if (targetDirection.LengthSq() == 0.0f)
+	if (tankClass == PlayerEvolution::AutoTrapper || targetDirection.LengthSq() == 0.0f)
 	{
 		QueryGOs<ShapeBox>("shapeBox", [&](ShapeBox* shape)
 		{
@@ -106,7 +106,7 @@ void TankWeapon::UpdateAutoTurret(Player& player, const Vector3& position, const
 	bullet->Init(shotPosition, targetDirection, damage, speed * 1.2f,
 	             static_cast<float>(penetration), collisionDamage, levelScale * BULLET_SIZE);
 	const float reload = TankStatsFormula::GetReloadInterval(stats.GetLevel(PlayerStats::Reload), maxLevel);
-	m_autoTurretReload = (autoGunner || autoSmasher) && m_autoTurretReload > -reload ? reload + m_autoTurretReload : reload;
+	m_autoTurretReload = m_autoTurretReload > -reload ? reload + m_autoTurretReload : reload;
 	if (autoSmasher)
 		player.NotifyShotFired(shotPosition, targetDirection, BULLET_SIZE);
 	if (auto* audio = FindGO<AudioManager>("audioManager"))
