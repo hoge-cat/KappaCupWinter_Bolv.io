@@ -264,7 +264,8 @@ void PlayerHUD::UpdateObjective(float deltaTime)
 	else if (m_objective == Objective::LevelUp && game && game->IsPentagonControlActive())
 		next = Objective::Capture;
 
-	if (next != m_objective)
+	const bool newMessage = next != m_objective || m_objectiveTime < 0.0f;
+	if (newMessage)
 	{
 		m_objective = next;
 		m_objectiveTime = 0.0f;
@@ -273,7 +274,7 @@ void PlayerHUD::UpdateObjective(float deltaTime)
 	{
 		m_objectiveTime += deltaTime;
 	}
-	if (m_objectiveTime >= objectiveEndSeconds)
+	if (m_objectiveTime >= objectiveEndSeconds || (!newMessage && m_objectiveTime <= objectiveHoldSeconds))
 		return;
 
 	const wchar_t* labels[] = {
@@ -287,5 +288,8 @@ void PlayerHUD::UpdateObjective(float deltaTime)
 	const float y = startY + (570.0f - startY) * slide * slide;
 	m_objectivePanel.SetPosition(Vector3(0, y, 0));
 	m_objectivePanel.Update();
-	BolvUI::Center(m_objectiveText, labels[static_cast<int>(m_objective)], 0, y, 0.61f);
+	if (newMessage)
+		BolvUI::Center(m_objectiveText, labels[static_cast<int>(m_objective)], 0, y, 0.61f);
+	else
+		m_objectiveText.SetPosition(Vector3(0, y, 0));
 }
