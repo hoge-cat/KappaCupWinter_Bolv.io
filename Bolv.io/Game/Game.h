@@ -67,7 +67,6 @@ public:
 	/// </summary>
 	/// <param name="paused">ポーズを開始する場合はtrue、再開する場合はfalse。</param>
 	void SetPaused(bool paused);
-	void SetAmbientEnemySpawns(bool enabled);
 	/// <summary>
 	/// ゲーム中のオブジェクトを削除する。
 	/// </summary>

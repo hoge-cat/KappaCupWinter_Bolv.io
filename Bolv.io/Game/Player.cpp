@@ -97,21 +97,6 @@ void Player::ResetInputAfterPause()
 	m_tankWeapon.ResetInputAfterPause();
 }
 
-void Player::RaiseInspectionLevel(int targetLevel)
-{
-	if (m_health.IsDead())
-		return;
-	targetLevel = (std::min)(targetLevel, 45);
-	const int experience = PlayerProgress::GetTotalExperienceForLevel(targetLevel) -
-	    PlayerProgress::GetTotalExperienceForLevel(m_progress.GetLevel()) - m_progress.GetCurrentExperience();
-	if (experience > 0)
-	{
-		m_progress.AddExperience(experience);
-		m_evolution.Update(m_progress.GetLevel());
-		m_health.SetMaxHP(m_stats.GetMaxHealthValue(m_progress.GetLevel()));
-	}
-}
-
 bool Player::Start()
 {
 	m_charaCon.Init(20.0f, 100.0f, m_position);

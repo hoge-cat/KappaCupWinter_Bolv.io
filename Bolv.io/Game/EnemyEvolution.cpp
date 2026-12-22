@@ -55,9 +55,3 @@ int EnemyEvolution::RammerChance(TankClass tank)
 	default: return 0;
 	}
 }
-
-void EnemyEvolution::ConfigureForInspection(TankClass tank, bool ram)
-{
-	m_tankClass = tank;
-	m_buildType = PlayerEvolution::HasRamOnlyUpgrades(tank) || (ram && SupportsRammer(tank)) ? Rammer : Balanced;
-}

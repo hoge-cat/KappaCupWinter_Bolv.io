@@ -384,9 +384,6 @@
     <ClCompile Include="MuzzleSmoke.cpp">
       <Filter>07_演出・音声\エフェクト</Filter>
     </ClCompile>
-    <ClCompile Include="EnemyInspectionUI.cpp">
-      <Filter>06_UI\ポーズ・設定</Filter>
-    </ClCompile>
     <ClCompile Include="PauseUI.cpp">
       <Filter>06_UI\ポーズ・設定</Filter>
     </ClCompile>
@@ -748,9 +745,6 @@
     </ClInclude>
     <ClInclude Include="MuzzleSmoke.h">
       <Filter>07_演出・音声\エフェクト</Filter>
-    </ClInclude>
-    <ClInclude Include="EnemyInspectionUI.h">
-      <Filter>06_UI\ポーズ・設定</Filter>
     </ClInclude>
     <ClInclude Include="PauseUI.h">
       <Filter>06_UI\ポーズ・設定</Filter>

@@ -263,7 +263,6 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MuzzleSmoke.cpp" />
     <ClCompile Include="PauseUI.cpp" />
-    <ClCompile Include="EnemyInspectionUI.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerContact.cpp" />
     <ClCompile Include="PlayerEvolution.cpp" />
@@ -390,7 +389,6 @@
     <ClInclude Include="LoadingScreen.h" />
     <ClInclude Include="MuzzleSmoke.h" />
     <ClInclude Include="PauseUI.h" />
-    <ClInclude Include="EnemyInspectionUI.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerContact.h" />
     <ClInclude Include="PlayerEvolution.h" />
