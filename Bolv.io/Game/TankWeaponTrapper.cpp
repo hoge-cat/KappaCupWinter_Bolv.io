@@ -74,14 +74,14 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 	// 通常弾と同様、命中時まで小数を保持する。
 	float damage = mega ? GetMegaTrapperDamage(bulletDamageLevel)
 	                    : TankStatsFormula::GetTrapperDamage(bulletDamageLevel);
-	if (basic || tankClass == PlayerEvolution::Overtrapper)
+	if (basic || tri || tankClass == PlayerEvolution::Overtrapper)
 		damage = TankStatsFormula::GetBulletDamage(bulletDamageLevel) * 2.0f;
 
 	// Trap Penetration
 	// 本家:
 	// 3 + 2.25 × Bullet Penetration
 	// Bolv.ioは100倍内部スケール。
-	const int penetration = basic ? TankStatsFormula::GetBulletPenetration(bulletPenetrationLevel) * 2
+	const int penetration = (basic || tri) ? TankStatsFormula::GetBulletPenetration(bulletPenetrationLevel) * 2
 	    : rearTrap
 	    ? GunnerSettings::REAR_TRAP_PENETRATION_BASE + GunnerSettings::REAR_TRAP_PENETRATION_PER_POINT * bulletPenetrationLevel
 	    : mega ? static_cast<int>(std::lround(450.0f + 337.5f * bulletPenetrationLevel))
