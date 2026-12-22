@@ -42,5 +42,5 @@ void TankWeapon::FireGunner(const Vector3& playerPosition, const Vector3& aimDir
 
 TankWeapon::ProjectileModifiers TankWeapon::GetGunnerProjectileModifiers()
 {
-	return {GunnerSettings::BULLET_DAMAGE_MULTIPLIER, GunnerSettings::BULLET_PENETRATION_MULTIPLIER, GunnerSettings::BULLET_SPEED_MULTIPLIER};
+	return {0.225f, GunnerSettings::BULLET_PENETRATION_MULTIPLIER, GunnerSettings::BULLET_SPEED_MULTIPLIER};
 }

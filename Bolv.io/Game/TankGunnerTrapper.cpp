@@ -1,10 +1,9 @@
 #include "stdafx.h"
 #include "TankWeapon.h"
-#include "GunnerSettings.h"
 
 TankWeapon::ProjectileModifiers TankWeapon::GetGunnerTrapperProjectileModifiers()
 {
-	return {GunnerSettings::BULLET_DAMAGE_MULTIPLIER, 1.0f, 1.0f};
+	return {0.5f, 1.0f, 1.0f};
 }
 
 float TankWeapon::GetGunnerTrapperRearInterval(int reloadLevel)
