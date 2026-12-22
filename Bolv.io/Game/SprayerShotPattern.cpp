@@ -61,9 +61,9 @@ float SprayerShotPattern::GetDamageMultiplier(bool smallShot)
 
 float SprayerShotPattern::GetReloadInterval(bool smallShot, int reloadLevel)
 {
-	// 大弾は8〜4tick、小弾は15〜8tick。大小を別々に進める。
+	// 大弾はマシンガン、小弾は通常のTankと同じ間隔。大小を別々に進める。
 	return smallShot ? TankStatsFormula::GetReloadInterval(reloadLevel)
-	                 : TankStatsFormula::GetMachineGunReloadInterval(reloadLevel);
+	                 : TankStatsFormula::GetPlayerMachineGunReloadInterval(reloadLevel);
 }
 
 float SprayerShotPattern::GetMuzzleDistanceMultiplier(bool smallShot)

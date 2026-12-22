@@ -303,6 +303,12 @@ float TankStatsFormula::GetMachineGunReloadInterval(int reloadLevel)
 	return ticks[ClampStatLevel(reloadLevel, 7)] * 0.04f;
 }
 
+float TankStatsFormula::GetPlayerMachineGunReloadInterval(int reloadLevel)
+{
+	constexpr float baseInterval = 60.0f / 180.0f;
+	return baseInterval * GetMachineGunReloadInterval(reloadLevel) / GetMachineGunReloadInterval(0);
+}
+
 float TankStatsFormula::GetMachineGunBulletDamageMultiplier()
 {
 	return 0.7f;
