@@ -119,6 +119,7 @@ void TankWeapon::UpdatePeripheralTurrets(const Player& player, const Vector3& po
 	constexpr float range = 900.0f;
 	constexpr float trackingRange = 1100.0f;
 	const bool auto5 = count == 5;
+	const Vector3& mountForward = player.IsAutoSpinEnabled() ? player.GetAimDirection() : Vector3::AxisZ;
 	const float scale = player.GetLevelScale();
 	const Vector3 center = position + Vector3::AxisY * ((30.0f + TrapperSettings::AUTO3_TURRET_HEIGHT) * scale);
 	struct Turret
@@ -145,7 +146,7 @@ void TankWeapon::UpdatePeripheralTurrets(const Player& player, const Vector3& po
 	{
 		auto& turret = turrets[i];
 		turret.distanceSquared = range * range;
-		turret.outward = TrapperSettings::GetPeripheralTurretDirection(Vector3::AxisZ, i, count);
+		turret.outward = TrapperSettings::GetPeripheralTurretDirection(mountForward, i, count);
 		turret.pivot = center + turret.outward * (TrapperSettings::AUTO3_TURRET_OFFSET * scale);
 		const float alignment = turret.outward.x * planarAim.x + turret.outward.z * planarAim.z;
 		turret.manual = auto5 && manual && alignment > 0.0f;

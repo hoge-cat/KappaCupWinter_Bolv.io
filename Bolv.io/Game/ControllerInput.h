@@ -19,7 +19,7 @@ namespace ControllerInput
 	bool MenuDown();
 	bool MenuLeft();
 	bool MenuRight();
-	bool FireHeld();
+	bool FireHeld(bool autoSpin = false);
 	bool SecondaryHeld();
 	Stick Move();
 	Stick Aim();

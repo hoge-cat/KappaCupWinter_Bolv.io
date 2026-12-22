@@ -2,6 +2,7 @@
 #include "ControllerInput.h"
 #include "system/system.h"
 #include "Player.h"
+#include "PlayerEvolutionUI.h"
 #include "DefenderBoss.h"
 #include "TwinEvolution.h"
 
@@ -92,6 +93,7 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 
 void Player::ResetInputAfterPause()
 {
+	m_autoSpinKeyHeld = (GetAsyncKeyState('C') & 0x8000) != 0;
 #ifdef _DEBUG
 	m_debugLevelUpKeyPressed = (GetAsyncKeyState(VK_F2) & 0x8000) != 0;
 #endif
@@ -198,23 +200,42 @@ void Player::Update()
 
 	m_tankVisual.SetTankClass(m_evolution.GetCurrentClass());
 
-	// 照準方向
-	Vector3 aimDirection = g_camera3D->GetForward();
-
-	aimDirection.y = 0.0f;
-
-	const float aimLengthSquared = aimDirection.x * aimDirection.x + aimDirection.z * aimDirection.z;
-
-	if (aimLengthSquared > 0.0001f)
+	const bool active = GetForegroundWindow() == g_hWnd;
+	const bool controller = ControllerInput::IsCurrent();
+	const bool canSpin = active && (controller ? !PlayerEvolutionUI::ControllerHasFocus()
+	                                          : (GetAsyncKeyState(VK_RBUTTON) & 0x8000) == 0);
+	const bool spinKeyHeld = (GetAsyncKeyState('C') & 0x8000) != 0;
+	const bool spinPressed = controller ? ControllerInput::Pressed(XINPUT_GAMEPAD_RIGHT_THUMB)
+	                                    : spinKeyHeld && !m_autoSpinKeyHeld;
+	m_autoSpinKeyHeld = spinKeyHeld;
+	if (canSpin && spinPressed)
 	{
-		aimDirection.Normalize();
+		m_autoSpin = !m_autoSpin;
+	}
 
-		m_aimDirection = aimDirection;
+	if (m_autoSpin)
+	{
+		if (canSpin)
+		{
+			constexpr float AUTO_SPIN_DEGREES_PER_SECOND = 90.0f;
+			Quaternion rotation;
+			rotation.SetRotationDeg(Vector3::AxisY, AUTO_SPIN_DEGREES_PER_SECOND * deltaTime);
+			rotation.Apply(m_aimDirection);
+			m_aimDirection.y = 0.0f;
+			m_aimDirection.Normalize();
+		}
 	}
 	else
 	{
-		aimDirection = m_aimDirection;
+		Vector3 cameraAim = g_camera3D->GetForward();
+		cameraAim.y = 0.0f;
+		if (cameraAim.LengthSq() > 0.0001f)
+		{
+			cameraAim.Normalize();
+			m_aimDirection = cameraAim;
+		}
 	}
+	const Vector3& aimDirection = m_aimDirection;
 
 	// 見た目
 	m_tankVisual.Update(m_position, aimDirection);
@@ -230,7 +251,8 @@ void Player::Update()
 	// 射撃
 	m_tankWeapon.Update(m_position, aimDirection);
 	if (PlayerEvolution::GetPeripheralTurretCount(m_evolution.GetCurrentClass()) > 0)
-		m_tankVisual.UpdatePeripheralTurrets(m_position, Vector3::AxisZ, &m_tankWeapon.GetPeripheralTurretDirections());
+		m_tankVisual.UpdatePeripheralTurrets(m_position, m_autoSpin ? aimDirection : Vector3::AxisZ,
+		                                    &m_tankWeapon.GetPeripheralTurretDirections());
 	if (m_evolution.GetCurrentClass() == PlayerEvolution::AutoSmasher ||
 	    m_evolution.GetCurrentClass() == PlayerEvolution::AutoTrapper ||
 	    m_evolution.GetCurrentClass() == PlayerEvolution::AutoGunner)
