@@ -282,7 +282,9 @@ void PlayerHUD::UpdateObjective(float deltaTime)
 	    L"ボスを倒そう！",
 	};
 	const float slide = BolvUI::Clamp01((m_objectiveTime - objectiveHoldSeconds) / objectiveSlideSeconds);
-	const float y = 510.0f + 60.0f * slide * slide;
+	// Defenderの名前とHPバーより下に出し、スライドが重なる間も文字を手前に描く。
+	const float startY = m_objective == Objective::DefeatBoss ? 409.0f : 510.0f;
+	const float y = startY + (570.0f - startY) * slide * slide;
 	m_objectivePanel.SetPosition(Vector3(0, y, 0));
 	m_objectivePanel.Update();
 	BolvUI::Center(m_objectiveText, labels[static_cast<int>(m_objective)], 0, y, 0.61f);
