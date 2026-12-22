@@ -84,7 +84,7 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 	const int penetration = (basic || tri) ? TankStatsFormula::GetBulletPenetration(bulletPenetrationLevel) * 2
 	    : rearTrap
 	    ? GunnerSettings::REAR_TRAP_PENETRATION_BASE + GunnerSettings::REAR_TRAP_PENETRATION_PER_POINT * bulletPenetrationLevel
-	    : mega ? static_cast<int>(std::lround(450.0f + 337.5f * bulletPenetrationLevel))
+	    : mega ? GetMegaTrapperPenetration(bulletPenetrationLevel)
 	           : 300 + 225 * bulletPenetrationLevel;
 
 	// Projectile同士のDamage
