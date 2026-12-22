@@ -31,5 +31,5 @@ void TankWeapon::FireSkimmer(const Vector3& playerPosition, const Vector3& aimDi
 
 TankWeapon::ProjectileModifiers TankWeapon::GetSkimmerProjectileModifiers()
 {
-	return {1.5f, 2.0f, 0.7f};
+	return {3.0f, 2.0f, 0.7f};
 }
