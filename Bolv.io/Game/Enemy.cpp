@@ -24,12 +24,6 @@ void Enemy::Configure(int level, EnemyEvolution::BuildType buildType)
 	InitializeStatsAndMovement(spawnLevel);
 }
 
-void Enemy::ConfigureForInspection(PlayerEvolution::TankClass tank, bool ram)
-{
-	m_evolution.ConfigureForInspection(tank, ram);
-	InitializeStatsAndMovement(45);
-}
-
 void Enemy::InitializeStatsAndMovement(int level)
 {
 	m_level = level;

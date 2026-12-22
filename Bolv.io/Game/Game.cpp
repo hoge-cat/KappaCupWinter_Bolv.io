@@ -145,26 +145,6 @@ void Game::StartGameBGM()
 	}
 }
 
-void Game::SetAmbientEnemySpawns(bool enabled)
-{
-	m_enemySpawner.SetRandomSpawnEnabled(enabled);
-	if (enabled && !m_defenderBoss)
-	{
-		m_defenderBoss = NewGO<DefenderBoss>(1, "defenderBoss");
-	}
-	else if (!enabled && m_defenderBoss)
-	{
-		DeleteGO(m_defenderBoss);
-		m_defenderBoss = nullptr;
-		QueryGOs<EnemyBullet>("enemyBullet", [](EnemyBullet* bullet)
-		{
-			if (bullet && bullet->IsBossProjectile())
-				bullet->DestroyProjectile();
-			return true;
-		});
-	}
-}
-
 // 更新
 void Game::Update()
 {

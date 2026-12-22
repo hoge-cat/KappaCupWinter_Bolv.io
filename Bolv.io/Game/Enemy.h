@@ -37,7 +37,6 @@ public:
 	/// 生成時のレベルと能力配分を設定する。
 	/// </summary>
 	void Configure(int level, EnemyEvolution::BuildType buildType);
-	void ConfigureForInspection(PlayerEvolution::TankClass tank, bool ram);
 
 	/// <summary>敵が持っている累計スコアを取得する。</summary>
 	int GetScore() const

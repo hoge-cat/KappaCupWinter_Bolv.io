@@ -41,7 +41,7 @@ private:
 	FontRender m_controlTimer, m_controlStatus;
 	SpriteRender m_objectivePanel;
 	FontRender m_objectiveText;
-	float m_objectiveTime = 0.0f;
+	float m_objectiveTime = -1.0f;
 
 	// Lv / EXP。
 	FontRender m_fontRender;
