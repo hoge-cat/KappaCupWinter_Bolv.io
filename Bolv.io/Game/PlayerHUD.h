@@ -25,6 +25,9 @@ public:
 	void Render(RenderContext& rc);
 
 private:
+	void UpdateObjective(float deltaTime);
+	enum class Objective { LevelUp, Capture, DefeatBoss };
+	Objective m_objective = Objective::LevelUp;
 	Player* m_player = nullptr;
 	SpriteRender m_xpOutline, m_xpTrack, m_xpFill;
 	SpriteRender m_hpTrack, m_hpFill;
@@ -36,9 +39,9 @@ private:
 	FontRender m_classFont, m_scoreHeading, m_mapHeading;
 	SpriteRender m_controlPanel;
 	FontRender m_controlTimer, m_controlStatus;
-	SpriteRender m_startGoalPanel;
-	FontRender m_startGoal;
-	float m_startGoalTime = 6.0f;
+	SpriteRender m_objectivePanel;
+	FontRender m_objectiveText;
+	float m_objectiveTime = 0.0f;
 
 	// Lv / EXP。
 	FontRender m_fontRender;
