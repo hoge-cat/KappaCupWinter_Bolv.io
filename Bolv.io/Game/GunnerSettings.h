@@ -17,11 +17,12 @@ namespace GunnerSettings
 	constexpr Barrel TRAPPER_BARRELS[] = {{-6.0f, 0.54f, 1.0f}, {6.0f, 0.54f, 1.0f}};
 	constexpr int TRAPPER_BARREL_COUNT = sizeof(TRAPPER_BARRELS) / sizeof(TRAPPER_BARRELS[0]);
 	constexpr float TRAPPER_BULLET_SIZE = 0.45f;
+	// 前方2門の1周期あたりの反動をGunnerの4門の約2倍にする。
+	constexpr float TRAPPER_SHOT_RECOIL_MULTIPLIER = 2.22f;
 	constexpr float REAR_LAUNCHER_WIDTH = 1.45f;
 	constexpr float REAR_LAUNCHER_LENGTH = 1.07f;
 	constexpr int REAR_TRAP_PENETRATION_BASE = 360;
 	constexpr int REAR_TRAP_PENETRATION_PER_POINT = 270;
-	constexpr int REAR_RELOAD_TICKS[] = {45, 42, 38, 35, 32, 29, 27, 24};
 
 	constexpr int BARREL_COUNT = sizeof(BARRELS) / sizeof(BARRELS[0]);
 	constexpr float BULLET_SIZE = 0.5f;
