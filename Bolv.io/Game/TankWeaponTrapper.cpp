@@ -74,7 +74,7 @@ void TankWeapon::FireTrapper(const Vector3& playerPosition, const Vector3& aimDi
 	// 通常弾と同様、命中時まで小数を保持する。
 	float damage = mega ? GetMegaTrapperDamage(bulletDamageLevel)
 	                    : TankStatsFormula::GetTrapperDamage(bulletDamageLevel);
-	if (basic || tri || tankClass == PlayerEvolution::Overtrapper)
+	if (basic || tri || rearTrap || tankClass == PlayerEvolution::Overtrapper)
 		damage = TankStatsFormula::GetBulletDamage(bulletDamageLevel) * 2.0f;
 
 	// Trap Penetration
