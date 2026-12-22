@@ -28,10 +28,3 @@ TankWeapon::ProjectileModifiers TankWeapon::GetMachineGunProjectileModifiers()
 {
 	return {TankStatsFormula::GetMachineGunBulletDamageMultiplier(), 1.0f, 1.0f};
 }
-
-float TankWeapon::GetMachineGunReloadInterval(int reloadLevel)
-{
-	constexpr float baseInterval = 60.0f / 180.0f;
-	return baseInterval * TankStatsFormula::GetMachineGunReloadInterval(reloadLevel) /
-	       TankStatsFormula::GetMachineGunReloadInterval(0);
-}

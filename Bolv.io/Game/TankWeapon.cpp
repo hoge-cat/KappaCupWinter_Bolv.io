@@ -341,7 +341,7 @@ void TankWeapon::Update(const Vector3& playerPosition, const Vector3& aimDirecti
 		}
 		else if (tankClass == PlayerEvolution::MachineGun)
 		{
-			reloadInterval = GetMachineGunReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
+			reloadInterval = TankStatsFormula::GetPlayerMachineGunReloadInterval(player->GetStats().GetLevel(PlayerStats::Reload));
 		}
 
 		else if (tankClass == PlayerEvolution::Destroyer || tankClass == PlayerEvolution::Hybrid ||
