@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Enemy.h"
+#include "EnemyBullet.h"
 #include "PlayerProgress.h"
 #include "BulletImpact.h"
 #include "Player.h"
@@ -265,6 +266,12 @@ void Enemy::TakeDamage(float damage, bool rewardPlayer)
 	{
 		return;
 	}
+	QueryGOs<EnemyBullet>("enemyBullet", [&](EnemyBullet* projectile)
+	{
+		if (projectile && projectile->GetOwner() == this && projectile->IsDrone())
+			projectile->DestroyProjectile();
+		return true;
+	});
 	BulletImpact::EmitDestruction(m_position + Vector3(0, 30 * GetLevelScale(), 0), GetLevelScale(),
 	                              Vector4(0.95f, 0.30f, 0.34f, 1));
 

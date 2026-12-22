@@ -21,8 +21,8 @@ void EnemyBullet::ConfigureSpecial(Kind kind, float radius, float lifetime, floa
 	m_radius = radius;
 	m_remainingTime = lifetime;
 	m_launchSpeed = m_speed;
-	if (kind == Kind::FactoryDrone)
-		m_factoryVelocity = m_direction * (m_speed * 0.28f);
+	if (IsDrone())
+		m_droneVelocity = m_direction * (m_speed * (kind == Kind::BattleshipDrone ? 1.0f : 0.28f));
 	m_destination = m_position + m_direction * 80.0f;
 	m_payloadInterval = interval;
 	m_payloadCooldown = kind == Kind::Rocket ? 0.30f : interval;
@@ -63,7 +63,7 @@ void EnemyBullet::UpdateSpecial(float deltaTime)
 		if (m_speed < 6.0f)
 			m_speed = 0.0f;
 	}
-	if (m_kind == Kind::FactoryDrone)
+	if (IsDrone())
 	{
 		const float limit = ArenaBounds::HALF_SIZE - m_radius - 2.0f;
 		const Vector3 target(std::fmax(-limit, std::fmin(limit, m_destination.x)), m_position.y,
@@ -71,7 +71,7 @@ void EnemyBullet::UpdateSpecial(float deltaTime)
 		Vector3 separation = Vector3::Zero;
 		QueryGOs<EnemyBullet>("enemyBullet", [&](EnemyBullet* other)
 		{
-			if (other && other != this && !other->IsDead() && other->m_kind == Kind::FactoryDrone && other->m_owner == m_owner)
+			if (other && other != this && !other->IsDead() && other->m_kind == m_kind && other->m_owner == m_owner)
 			{
 				separation += TrapperSettings::GetDroneSeparation(m_position - other->m_position,
 				    (m_radius + other->m_radius) * 1.25f, std::less<const EnemyBullet*>{}(this, other) ? -1.0f : 1.0f);
@@ -79,15 +79,7 @@ void EnemyBullet::UpdateSpecial(float deltaTime)
 			return true;
 		});
 		TrapperSettings::UpdateDroneSteering(target - m_position, separation, m_launchSpeed, deltaTime,
-		                                    m_factoryVelocity, m_direction);
-	}
-	else if (IsDrone())
-	{
-		Vector3 offset = m_destination - m_position;
-		const float distance = offset.Length();
-		if (distance > 0.001f)
-			m_direction = offset * (1.0f / distance);
-		m_speed = deltaTime > 0.0f ? std::fmin(m_launchSpeed, distance / deltaTime) : 0.0f;
+		                                    m_droneVelocity, m_direction);
 	}
 	if (m_payloadInterval <= 0.0f || (m_kind == Kind::FactoryDrone && !m_attack))
 		return;
