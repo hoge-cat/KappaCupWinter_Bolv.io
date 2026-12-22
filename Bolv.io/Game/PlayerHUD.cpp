@@ -8,6 +8,13 @@
 #include "Enemy.h"
 #include "Game.h"
 
+namespace
+{
+	constexpr float objectiveHoldSeconds = 5.0f;
+	constexpr float objectiveSlideSeconds = 0.45f;
+	constexpr float objectiveEndSeconds = objectiveHoldSeconds + objectiveSlideSeconds;
+}
+
 bool PlayerHUD::Start()
 {
 	m_player = FindGO<Player>("player");
@@ -47,8 +54,7 @@ bool PlayerHUD::Start()
 	BolvUI::Rect(m_hpRegenShine, 20, 6, 0, -395, Vector4(.85f, 1.0f, .90f, .8f));
 	BolvUI::Rect(m_scorePanel, 320, 116, 755, 437, Vector4(0.25f, 0.25f, 0.25f, 0.65f));
 	BolvUI::Rect(m_controlPanel, 525, 92, 0, 446, Vector4(0.05f, 0.12f, 0.18f, 0.88f));
-	BolvUI::Rect(m_startGoalPanel, 820, 62, 0, 446, Vector4(0.05f, 0.12f, 0.18f, 0.88f));
-	BolvUI::Center(m_startGoal, L"Lv45まで育成 > 中央制圧戦 > Defender撃破", 0, 446, 0.72f);
+	BolvUI::Rect(m_objectivePanel, 880, 38, 0, 510, Vector4(0.05f, 0.12f, 0.18f, 0.88f));
 	BolvUI::Rect(m_mapBorder, 184, 184, 825, -410, Vector4(0.20f, 0.20f, 0.20f, 0.85f));
 	BolvUI::Rect(m_mapBackground, 176, 176, 825, -410, Vector4(0.75f, 0.75f, 0.75f, 0.65f));
 	BolvUI::Rect(m_mapPlayer, 8, 8, 825, -410, Vector4(0.10f, 0.72f, 0.93f, 1));
@@ -108,7 +114,7 @@ void PlayerHUD::Update()
 	m_hpFontRender.SetText(hpText);
 
 	m_scoreGain.Update(m_player->GetScore(), g_gameTime->GetFrameDeltaTime());
-	m_startGoalTime -= g_gameTime->GetFrameDeltaTime();
+	UpdateObjective(g_gameTime->GetFrameDeltaTime());
 
 	// 強化ポイント。
 	wchar_t pointText[256];
@@ -225,13 +231,12 @@ void PlayerHUD::Render(RenderContext& rc)
 	m_fontRender.Draw(rc);
 	m_hpFontRender.Draw(rc);
 	m_scoreGain.Render(rc);
-	const auto* game = FindGO<Game>("game");
-	if (m_startGoalTime > 0.0f && (!game || !game->IsPentagonControlActive()))
+	if (m_objectiveTime < objectiveEndSeconds)
 	{
-		m_startGoalPanel.Draw(rc);
-		m_startGoal.Draw(rc);
+		m_objectivePanel.Draw(rc);
+		m_objectiveText.Draw(rc);
 	}
-	if (game)
+	if (const auto* game = FindGO<Game>("game"))
 	{
 		if (!game->IsPentagonControlActive())
 			return;
@@ -247,4 +252,38 @@ void PlayerHUD::Render(RenderContext& rc)
 		m_controlTimer.Draw(rc);
 		m_controlStatus.Draw(rc);
 	}
+}
+
+void PlayerHUD::UpdateObjective(float deltaTime)
+{
+	auto next = m_objective;
+	const auto* game = FindGO<Game>("game");
+	const auto* boss = FindGO<DefenderBoss>("defenderBoss");
+	if (boss && boss->IsFighting())
+		next = Objective::DefeatBoss;
+	else if (m_objective == Objective::LevelUp && game && game->IsPentagonControlActive())
+		next = Objective::Capture;
+
+	if (next != m_objective)
+	{
+		m_objective = next;
+		m_objectiveTime = 0.0f;
+	}
+	else
+	{
+		m_objectiveTime += deltaTime;
+	}
+	if (m_objectiveTime >= objectiveEndSeconds)
+		return;
+
+	const wchar_t* labels[] = {
+	    L"図形や敵戦車を破壊してLv45を目指そう！",
+	    L"ステージ中央の五角形密集地帯を制圧してスコアを稼ごう！",
+	    L"ボスを倒そう！",
+	};
+	const float slide = BolvUI::Clamp01((m_objectiveTime - objectiveHoldSeconds) / objectiveSlideSeconds);
+	const float y = 510.0f + 60.0f * slide * slide;
+	m_objectivePanel.SetPosition(Vector3(0, y, 0));
+	m_objectivePanel.Update();
+	BolvUI::Center(m_objectiveText, labels[static_cast<int>(m_objective)], 0, y, 0.61f);
 }
