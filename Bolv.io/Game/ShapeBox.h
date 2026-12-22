@@ -12,12 +12,20 @@ public:
 		Square,
 		Triangle,
 		Pentagon,
+		Crasher,
 		Count
 	};
 	/// <summary>
 	/// 図形の種類を設定する。
 	/// </summary>
 	void SetType(Type type);
+	bool IsCrasher() const { return m_type == Type::Crasher; }
+	void SetSquareZoneSpawn(const Vector3& position)
+	{
+		m_hasZoneSpawn = true;
+		m_spawnPosition = position;
+		SetPosition(position);
+	}
 
 	/// <summary>
 	/// 図形の種類を取得する。
@@ -198,6 +206,8 @@ private:
 	Vector3 m_pushVelocity = Vector3::Zero;
 
 	Vector3 m_position = Vector3::Zero;
+	Vector3 m_spawnPosition = Vector3::Zero;
+	bool m_hasZoneSpawn = false;
 
 	// 弾の倍率による小数ダメージを、表示値への丸めと分離して保持する。
 	double m_hp = MAX_HP;

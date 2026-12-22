@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "ShapeSpawner.h"
+#include "ArenaBounds.h"
 #include "ShapeBox.h"
 #include <random>
 
@@ -11,6 +12,23 @@ void ShapeSpawner::CreateShapes()
 	std::uniform_real_distribution<float> coordinate(-1400.0f, 1400.0f);
 
 	std::vector<Vector3> positions;
+	const auto spawnRing = [&](ShapeBox::Type type, int count, float radius, float phase)
+	{
+		for (int i = 0; i < count; ++i)
+		{
+			const float angle = phase + 6.2831853f * i / count;
+			const Vector3 position(std::cos(angle) * radius, 0.0f, std::sin(angle) * radius - 21.0f);
+			if (auto* shape = NewGO<ShapeBox>(0, "shapeBox"))
+			{
+				shape->SetType(type);
+				shape->SetSquareZoneSpawn(position);
+				m_shapes.push_back(shape);
+			}
+		}
+	};
+	spawnRing(ShapeBox::Type::Square, 5, 235.0f, 0.0f);
+	spawnRing(ShapeBox::Type::Square, 7, 380.0f, 0.25f);
+	spawnRing(ShapeBox::Type::Crasher, 4, ArenaBounds::SQUARE_ZONE_RADIUS - 25.0f, 0.785398f);
 
 	for (int i = 0; i < 30; ++i)
 	{
@@ -19,8 +37,9 @@ void ShapeSpawner::CreateShapes()
 		{
 			const Vector3 position(coordinate(random), 0.0f, coordinate(random));
 
-			// 自機の開始位置の周囲を空ける。
-			if (position.x * position.x + position.z * position.z < 200.0f * 200.0f)
+			// 通常図形の初期配置は集合地帯の外に置く。
+			constexpr float outerSpawnRadius = ArenaBounds::SQUARE_ZONE_RADIUS + 100.0f;
+			if (position.x * position.x + position.z * position.z < outerSpawnRadius * outerSpawnRadius)
 			{
 				continue;
 			}

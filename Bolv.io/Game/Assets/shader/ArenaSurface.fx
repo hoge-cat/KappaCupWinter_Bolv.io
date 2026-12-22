@@ -82,6 +82,9 @@ SPSOut PSMainCore(SPSIn psIn, int isShadowReciever)
 		color = lerp(color, float3(0.35f, 0.44f, 0.50f), seams * 0.45f);
 
 		float radial = length(position);
+		// The square concentration area uses the existing center ring as its boundary.
+		float squareZone = 1.0f - smoothstep(528.0f, 535.0f + aa, radial);
+		color = lerp(color, float3(0.52f, 0.48f, 0.31f), squareZone * 0.24f);
 		float outerRing = 1.0f - smoothstep(3.0f, 5.0f + aa, abs(radial - 535.0f));
 		float innerRing = 1.0f - smoothstep(2.0f, 4.0f + aa, abs(radial - 485.0f));
 		float ringDashes = step(0.5f, frac(atan2(position.y, position.x) * 7.639437f));

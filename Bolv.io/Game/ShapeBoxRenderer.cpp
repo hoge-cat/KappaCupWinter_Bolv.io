@@ -4,11 +4,15 @@
 bool ShapeBoxRenderer::Start()
 {
 	const char* models[TYPE_COUNT] = {"Assets/modelData/shape/ShapeBox.tkm", "Assets/modelData/shape/ShapeTriangle.tkm",
-	                                  "Assets/modelData/shape/ShapePentagon.tkm"};
+	                                  "Assets/modelData/shape/ShapePentagon.tkm", "Assets/modelData/shape/ShapeTriangle.tkm"};
 	// 種類ごとにまとめて描画し、図形数が増えても描画呼び出しを抑える。
 	for (int type = 0; type < TYPE_COUNT; ++type)
 	{
-		m_modelRender[type].Init(models[type], nullptr, 0, EnModelUpAxis::enModelUpAxisY, true, MAX_INSTANCE, false);
+		if (type == static_cast<int>(ShapeBox::Type::Crasher))
+			m_modelRender[type].Init(models[type], nullptr, 0, EnModelUpAxis::enModelUpAxisY, true, MAX_INSTANCE, false,
+			                         "Assets/shader/preProcess/CrasherSurface.fx");
+		else
+			m_modelRender[type].Init(models[type], nullptr, 0, EnModelUpAxis::enModelUpAxisY, true, MAX_INSTANCE, false);
 		for (int i = 0; i < MAX_INSTANCE; ++i)
 		{
 			m_modelRender[type].RemoveInstance(i);
