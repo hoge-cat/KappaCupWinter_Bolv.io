@@ -33,7 +33,7 @@ namespace ControllerInput
 
 		bool KeyboardOrMouseButtonHeld()
 		{
-			const int keys[] = {'W', 'A', 'S', 'D', 'R', 'T', 'E', VK_LBUTTON, VK_RBUTTON, VK_RETURN, VK_SPACE,
+			const int keys[] = {'W', 'A', 'S', 'D', 'R', 'T', 'E', 'C', VK_LBUTTON, VK_RBUTTON, VK_RETURN, VK_SPACE,
 			                    VK_ESCAPE, VK_SHIFT, VK_TAB, VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT};
 			for (int key : keys)
 				if ((GetAsyncKeyState(key) & 0x8000) != 0)
@@ -130,10 +130,10 @@ namespace ControllerInput
 			return Held(XINPUT_GAMEPAD_RIGHT_SHOULDER);
 		return (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0 && (GetAsyncKeyState(VK_RBUTTON) & 0x8000) == 0;
 	}
-	bool FireHeld()
+	bool FireHeld(bool autoSpin)
 	{
 		return IsCurrent() && (state.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD ||
-		                       (GameSettings::GetAutoFire() && aim.Active()));
+		                       (GameSettings::GetAutoFire() && (aim.Active() || autoSpin)));
 	}
 	Stick Move() { return move; }
 	Stick Aim() { return aim; }

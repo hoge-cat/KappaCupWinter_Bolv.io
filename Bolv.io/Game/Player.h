@@ -64,6 +64,7 @@ public:
 	{
 		return m_aimDirection;
 	}
+	bool IsAutoSpinEnabled() const { return m_autoSpin; }
 
 	/// <summary>
 	/// レベルに応じた拡大率を取得する。
@@ -371,5 +372,7 @@ private:
 	}
 	float m_cloakTime = 0;
 	float m_cloakOpacity = 1.0f;
+	bool m_autoSpin = false;
+	bool m_autoSpinKeyHeld = false;
 	Vector3 m_aimDirection = Vector3(0.0f, 0.0f, 1.0f);
 };
