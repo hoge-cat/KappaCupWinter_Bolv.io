@@ -112,7 +112,7 @@ public:
 	/// </summary>
 	Vector3 GetVelocity() const
 	{
-		return m_kind == Kind::FactoryDrone ? m_factoryVelocity : m_direction * m_speed;
+		return IsDrone() ? m_droneVelocity : m_direction * m_speed;
 	}
 
 	/// <summary>
@@ -199,7 +199,7 @@ private:
 	bool TryConvertShape(ShapeBox& shape, float damage);
 	Kind m_kind = Kind::Shot;
 	Vector3 m_factoryAim = Vector3::AxisZ;
-	Vector3 m_factoryVelocity = Vector3::Zero;
+	Vector3 m_droneVelocity = Vector3::Zero;
 	Vector3 m_destination = Vector3::Zero;
 	bool m_attack = false;
 	float m_launchSpeed = 0.0f;

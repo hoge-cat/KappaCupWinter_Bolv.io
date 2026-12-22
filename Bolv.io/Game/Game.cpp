@@ -88,7 +88,8 @@ bool Game::Start()
 	m_enemyRenderer = NewGO<EnemyRenderer>(0, "enemyRenderer");
 
 	// UI
-	m_playerHUD = NewGO<PlayerHUD>(1, "playerHUD");
+	// ボスのHUDより後に描画し、目標メッセージを手前に表示する。
+	m_playerHUD = NewGO<PlayerHUD>(2, "playerHUD");
 
 	m_playerEvolutionUI = NewGO<PlayerEvolutionUI>(1, "playerEvolutionUI");
 

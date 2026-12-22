@@ -49,13 +49,16 @@ void GameCamera::Update()
 		return;
 	}
 
-	UpdateMouseRotation();
-	if (ControllerInput::IsCurrent())
+	const bool predator = m_player->GetEvolution().GetCurrentClass() == PlayerEvolution::Predator;
+	UpdateMouseRotation(predator && m_scopeHeld && ControllerInput::SecondaryHeld());
+	const bool scoped = predator && ControllerInput::SecondaryHeld();
+	const float deltaTime = g_gameTime->GetFrameDeltaTime();
+	if (ControllerInput::IsCurrent() && !(scoped && m_scopeHeld))
 	{
 		const auto aim = ControllerInput::Aim();
 		if (aim.Active())
 		{
-			const float turnScale = g_gameTime->GetFrameDeltaTime() * (GameSettings::GetStickSensitivity() / 100.0f);
+			const float turnScale = deltaTime * (GameSettings::GetStickSensitivity() / 100.0f);
 			ApplyRotation(aim.x * CONTROLLER_YAW_SPEED * turnScale, aim.y * CONTROLLER_PITCH_SPEED * turnScale);
 		}
 	}
@@ -68,8 +71,6 @@ void GameCamera::Update()
 
 	target.y += 50.0f;
 
-	const bool predator = m_player->GetEvolution().GetCurrentClass() == PlayerEvolution::Predator;
-	const bool scoped = predator && ControllerInput::SecondaryHeld();
 	if (scoped)
 	{
 		if (!m_scopeHeld)
@@ -79,12 +80,18 @@ void GameCamera::Update()
 				direction = m_player->GetAimDirection();
 			direction.Normalize();
 			m_scopeTarget = target + direction * 340.0f;
+			m_scopeEntryOffset = m_scopeOffset;
+			m_scopeEntryTime = 0.0f;
 		}
-		m_scopeOffset = m_scopeTarget - target;
+		constexpr float entryDuration = 0.25f;
+		m_scopeEntryTime = std::fmin(entryDuration, m_scopeEntryTime + deltaTime);
+		const float t = m_scopeEntryTime / entryDuration;
+		const float blend = t * t * (3.0f - 2.0f * t);
+		m_scopeOffset = m_scopeEntryOffset * (1.0f - blend) + (m_scopeTarget - target) * blend;
 	}
 	else
 	{
-		m_scopeOffset *= std::exp(-10.0f * g_gameTime->GetFrameDeltaTime());
+		m_scopeOffset *= std::exp(-10.0f * deltaTime);
 	}
 	m_scopeHeld = scoped;
 	target += m_scopeOffset;
@@ -163,7 +170,7 @@ void GameCamera::UpdateLevelDistance()
 }
 
 // マウスによるカメラ回転
-void GameCamera::UpdateMouseRotation()
+void GameCamera::UpdateMouseRotation(bool rotationLocked)
 {
 	// ゲームが最前面ではない場合
 	if (GetForegroundWindow() != g_hWnd)
@@ -272,7 +279,8 @@ void GameCamera::UpdateMouseRotation()
 	}
 
 	const float sensitivity = 0.15f * (GameSettings::GetMouseSensitivity() / 100.0f);
-	ApplyRotation(dx * sensitivity, -dy * sensitivity);
+	if (!rotationLocked)
+		ApplyRotation(dx * sensitivity, -dy * sensitivity);
 	SetCursorPos(center.x, center.y);
 }
 
