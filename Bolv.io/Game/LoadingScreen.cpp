@@ -38,8 +38,8 @@ bool LoadingScreen::Start()
 	CenterLoadingText(m_loadingFont, L"読み込み中", 1.0f, -65.0f);
 	m_loadingFont.SetColor(Vector4(0.90f, 0.96f, 1.0f, 1.0f));
 	CenterLoadingText(m_hintFont, ControllerInput::IsCurrent()
-	    ? L"左スティック：移動　右スティック：照準　RT：射撃　RB：セカンダリ　メニューボタン：ポーズ"
-	    : L"WASD：移動　マウス：照準　左クリック：射撃　Shift：セカンダリ　右クリック長押し：カーソル操作", 0.6f,
+	    ? L"左スティック：移動　右スティック：照準　RT：射撃　RB：セカンダリ　右スティック押し込み：自動回転　メニュー：ポーズ"
+	    : L"WASD：移動　マウス：照準　左クリック：射撃　Shift：セカンダリ　C：自動回転　右クリック長押し：カーソル操作", 0.6f,
 	                  -405.0f);
 	m_hintFont.SetColor(Vector4(0.48f, 0.62f, 0.73f, 1.0f));
 
