@@ -130,7 +130,13 @@ void Enemy::Update()
 	m_targeting.Update(*this, m_player, deltaTime);
 
 	// 移動
+	const Vector3 previousPosition = m_position;
 	Move();
+	const Vector3 travel = m_position - previousPosition;
+	if (PlayerEvolution::CanCloak(GetTankClass()) && travel.x * travel.x + travel.z * travel.z <= 4.0f * deltaTime * deltaTime)
+		m_cloakTime += deltaTime;
+	else
+		Reveal();
 
 	// Contact
 	// Player
@@ -145,13 +151,13 @@ void Enemy::Update()
 	}
 
 	// Smasherは射撃しない
-	if (m_evolution.GetTankClass() == PlayerEvolution::Smasher)
+	if (PlayerEvolution::HasRamOnlyUpgrades(GetTankClass()))
 	{
 		return;
 	}
 
 	// Chase型は射撃しない
-	if (m_moveType == EnemyMoveType::Chase)
+	if (m_moveType == EnemyMoveType::Chase && GetTankClass() == PlayerEvolution::Basic)
 	{
 		return;
 	}
@@ -236,7 +242,13 @@ void Enemy::Move()
 	                                       m_targeting.IsTargetProjectile() || m_targeting.IsDodging()
 	                                   ? EnemyMoveType::Travel
 	                                   : m_moveType;
-	m_movement.Update(m_position, m_direction, m_targeting.GetMovementPosition(), moveType,
+	const auto targetOffset = m_targeting.GetTargetPosition() - m_position;
+	const float targetDistanceSquared = targetOffset.x * targetOffset.x + targetOffset.z * targetOffset.z;
+	const bool ambush = PlayerEvolution::CanCloak(tankClass) &&
+	    !m_targeting.IsRetreating() && !m_targeting.IsDodging() &&
+	    (!m_targeting.HasTarget() || (tankClass == PlayerEvolution::Landmine && targetDistanceSquared > 320.0f * 320.0f));
+	const Vector3 movementTarget = ambush ? m_position : m_targeting.GetMovementPosition();
+	m_movement.Update(m_position, m_direction, movementTarget, moveType,
 	                  g_gameTime->GetFrameDeltaTime(), movementSpeedMultiplier, maxAimErrorDeg, aimChangeInterval,
 	                  m_targeting.GetTargetPosition());
 }
@@ -260,6 +272,8 @@ void Enemy::TakeDamage(float damage, bool rewardPlayer)
 		return;
 	}
 
+	if (damage > 0.0f)
+		Reveal();
 	m_health.TakeDamage(damage);
 	if (!m_health.IsDead())
 	{

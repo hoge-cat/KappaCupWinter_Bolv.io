@@ -59,6 +59,12 @@ public:
 	/// ダメージを受けてHPを減らす。
 	/// </summary>
 	void TakeDamage(float damage, bool rewardPlayer = true);
+	bool TryConvertShape(class ShapeBox& shape, float damage) { return m_weapon.TryConvertShape(*this, shape, damage); }
+	const Vector3& GetTargetPosition() const { return m_targeting.GetTargetPosition(); }
+	bool HasWeaponTarget() const { return m_targeting.HasTarget() && !m_targeting.IsTargetProjectile(); }
+	bool IsCloaked() const { return m_cloakTime >= (GetTankClass() == PlayerEvolution::Stalker ? 1.0f : 2.0f); }
+	void Reveal() { m_cloakTime = 0.0f; }
+	const std::array<Vector3, 5>& GetTurretDirections() const { return m_weapon.GetTurretDirections(); }
 
 	/// <summary>
 	/// 現在HPの表示値を取得する。
@@ -296,6 +302,7 @@ private:
 
 	// ターゲット選択
 	EnemyTargeting m_targeting;
+	float m_cloakTime = 0.0f;
 
 	EnemyWeapon m_weapon;
 

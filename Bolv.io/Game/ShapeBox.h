@@ -172,6 +172,8 @@ public:
 	/// </summary>
 	void TakeDamage(float damage, bool giveReward = true, bool allowConversion = false);
 	bool TryConvertToDrone();
+	bool CanRecruitAsDrone(float damage) const;
+	void ConsumeForDrone();
 
 private:
 	// Diep.io Square

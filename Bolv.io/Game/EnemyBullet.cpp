@@ -108,6 +108,7 @@ void EnemyBullet::Update()
 	}
 
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
+	m_shapeContactCooldown -= deltaTime;
 
 	// Life Time
 	m_remainingTime -= deltaTime;
@@ -125,6 +126,7 @@ void EnemyBullet::Update()
 	{
 		m_speed *= std::exp(-0.9f * deltaTime);
 	}
+	UpdateSpecial(deltaTime);
 
 	const Vector3 previousPosition = m_position;
 
@@ -306,12 +308,16 @@ void EnemyBullet::Update()
 		{
 			return true;
 		}
+		if (IsDrone() && m_shapeContactCooldown > 0.0f)
+			return true;
 
 		// Hit
 		if (!shape->IsHit(previousPosition, nextPosition, m_radius))
 		{
 			return true;
 		}
+		if (IsDrone())
+			m_shapeContactCooldown = 0.12f;
 
 		// Shape Body Damage
 		const int shapeBodyDamage = shape->GetBodyDamage();
@@ -333,6 +339,8 @@ void EnemyBullet::Update()
 		BulletImpact::AtHit(previousPosition, nextPosition, m_levelScale, true,
 		                    [&](const Vector3& end) { return shape->IsHit(previousPosition, end, m_radius); });
 		shape->AddImpulse(nextPosition - previousPosition, 38.0f);
+		if (m_kind == Kind::SquareDrone && TryConvertShape(*shape, actualDamage))
+			return false;
 		shape->TakeDamage(actualDamage, false);
 		if (!shape->IsAlive())
 			GiveOwnerScore(shape->GetExperienceReward());

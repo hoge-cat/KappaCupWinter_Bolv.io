@@ -25,6 +25,7 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 {
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
 	m_sprayerPattern.Advance(deltaTime);
+	UpdateSpecialWeapons(enemy, position, direction, deltaTime, hasTarget);
 	const EnemyEvolution::TankClass tankClass = enemy.GetTankClass();
 	if (tankClass != PlayerEvolution::Sprayer)
 	{
@@ -38,7 +39,7 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 	}
 
 	// 巡回中もリロードは進めるが、対象のない空撃ちはしない。
-	if (!hasTarget)
+	if (!hasTarget || !EnemyLoadout::HasPrimaryGun(tankClass))
 	{
 		m_remainingTime = std::fmax(0.0f, m_remainingTime);
 		return;
@@ -81,15 +82,29 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 		    tankClass == PlayerEvolution::TripleTwin || tankClass == PlayerEvolution::TwinFlank;
 		const bool sequential = tankClass == PlayerEvolution::Triplet || tankClass == PlayerEvolution::Gunner ||
 		    tankClass == PlayerEvolution::Hunter || tankClass == PlayerEvolution::Predator ||
-		    tankClass == PlayerEvolution::Streamliner;
+		    tankClass == PlayerEvolution::Streamliner || tankClass == PlayerEvolution::AutoGunner ||
+		    tankClass == PlayerEvolution::GunnerTrapper;
 		for (int i = 0; i < pattern->count; ++i)
 		{
 			if ((sequential && i != m_patternStep) || (alternatePairs && i % 2 != m_patternStep))
 				continue;
 			const auto& barrel = pattern->barrels[i];
-			const float damage = tankClass == PlayerEvolution::SpreadShot ? (i == 0 ? 1.0f : 0.60f) : pattern->damage;
-			Fire(enemy, position, aimDirection, barrel.sideOffset, barrel.angle, damage, barrel.bulletSize,
-			     (50.0f * barrel.length + 6.0f * barrel.bulletSize) / 56.0f);
+			const bool propulsion = PlayerEvolution::UsesRearPropulsion(tankClass);
+			const float damage = tankClass == PlayerEvolution::SpreadShot ? (i == 0 ? 1.0f : 0.60f)
+			    : propulsion && i != 0 ? 0.20f : pattern->damage;
+			auto* shot = Fire(enemy, position, aimDirection, barrel.sideOffset, barrel.angle, damage, barrel.bulletSize,
+			                  (50.0f * barrel.length + 6.0f * barrel.bulletSize) / 56.0f);
+			if (!shot)
+				continue;
+			if (propulsion)
+				enemy.AddKnockback(shot->GetDirection() * -1.0f, i == 0 ? 7.5f : i < 3 ? 52.0f : 39.0f);
+			if (tankClass == PlayerEvolution::Skimmer || tankClass == PlayerEvolution::Rocketeer)
+			{
+				const bool rocket = tankClass == PlayerEvolution::Rocketeer;
+				const float interval = (rocket ? 0.36f : 1.0f / 3.0f) * enemy.GetReloadInterval() / 0.6f;
+				shot->ConfigureSpecial(rocket ? EnemyBullet::Kind::Rocket : EnemyBullet::Kind::SkimmerShell,
+				                       shot->GetCollisionRadius(), 2.90f, interval);
+			}
 		}
 		if (sequential || alternatePairs)
 			m_patternStep = (m_patternStep + 1) % (sequential ? pattern->count : 2);
@@ -188,7 +203,7 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 }
 
 // Fire
-void EnemyWeapon::Fire(Enemy& enemy, const Vector3& position, const Vector3& originalDirection, float sideOffset,
+EnemyBullet* EnemyWeapon::Fire(Enemy& enemy, const Vector3& position, const Vector3& originalDirection, float sideOffset,
                        float spreadAngleDeg, float damageMultiplier, float bulletScaleMultiplier,
                        float muzzleDistanceMultiplier)
 {
@@ -198,7 +213,7 @@ void EnemyWeapon::Fire(Enemy& enemy, const Vector3& position, const Vector3& ori
 
 	if (direction.x * direction.x + direction.z * direction.z <= 0.0001f)
 	{
-		return;
+		return nullptr;
 	}
 
 	direction.Normalize();
@@ -296,9 +311,11 @@ void EnemyWeapon::Fire(Enemy& enemy, const Vector3& position, const Vector3& ori
 
 	if (bullet == nullptr)
 	{
-		return;
+		return nullptr;
 	}
 
 	bullet->Init(firePosition, direction, damage, speed, penetration, collisionDamage,
 	             levelScale * bulletScaleMultiplier, &enemy);
+	enemy.Reveal();
+	return bullet;
 }

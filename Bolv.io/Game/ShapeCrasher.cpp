@@ -31,7 +31,7 @@ Vector3 ShapeBox::GetCrasherVelocity(float deltaTime)
 		consider(player, player->GetPosition());
 	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
 	{
-		if (enemy && !enemy->IsDead())
+		if (enemy && !enemy->IsDead() && !enemy->IsCloaked())
 			consider(enemy, enemy->GetPosition());
 		return targetId == 0 || targetId != m_crasherTarget;
 	});
