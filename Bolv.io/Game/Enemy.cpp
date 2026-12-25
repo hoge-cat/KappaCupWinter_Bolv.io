@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "Enemy.h"
 #include "PlayerProgress.h"
 #include "BulletImpact.h"
@@ -108,140 +108,6 @@ int Enemy::CalculateUpgradePointCount() const
 	return points;
 }
 
-// UpgradePriority
-void Enemy::UpgradePriority(EnemyStats::StatType type, int maxLevel, int& remainingPoints)
-{
-	while (remainingPoints > 0)
-	{
-		if (!m_stats.Upgrade(type, maxLevel))
-		{
-			break;
-		}
-
-		--remainingPoints;
-	}
-}
-
-// BuildStats
-void Enemy::BuildStats()
-{
-	int points = CalculateUpgradePointCount();
-
-	const EnemyEvolution::BuildType buildType = m_evolution.GetBuildType();
-
-	// Rammer / Smasher
-	if (buildType == EnemyEvolution::Rammer)
-	{
-		const bool isSmasher = m_evolution.GetTankClass() == EnemyEvolution::Smasher;
-
-		const int maxLevel = isSmasher ? 10 : 7;
-
-		UpgradePriority(EnemyStats::MaxHealth, maxLevel, points);
-
-		UpgradePriority(EnemyStats::BodyDamage, maxLevel, points);
-
-		UpgradePriority(EnemyStats::MovementSpeed, maxLevel, points);
-
-		UpgradePriority(EnemyStats::HealthRegen, maxLevel, points);
-
-		return;
-	}
-
-	// Sniper
-	if (buildType == EnemyEvolution::SniperShooter)
-	{
-		UpgradePriority(EnemyStats::BulletDamage, 7, points);
-
-		UpgradePriority(EnemyStats::BulletPenetration, 7, points);
-
-		UpgradePriority(EnemyStats::BulletSpeed, 7, points);
-
-		UpgradePriority(EnemyStats::Reload, 7, points);
-
-		UpgradePriority(EnemyStats::MovementSpeed, 7, points);
-
-		UpgradePriority(EnemyStats::MaxHealth, 7, points);
-
-		return;
-	}
-
-	// Rapid / Machine Gun / Sprayer
-	if (buildType == EnemyEvolution::RapidShooter)
-	{
-		UpgradePriority(EnemyStats::Reload, 7, points);
-
-		UpgradePriority(EnemyStats::BulletDamage, 7, points);
-
-		UpgradePriority(EnemyStats::BulletPenetration, 7, points);
-
-		UpgradePriority(EnemyStats::BulletSpeed, 7, points);
-
-		UpgradePriority(EnemyStats::MovementSpeed, 7, points);
-
-		UpgradePriority(EnemyStats::MaxHealth, 7, points);
-
-		return;
-	}
-
-	// Twin
-	if (buildType == EnemyEvolution::TwinShooter)
-	{
-		UpgradePriority(EnemyStats::Reload, 7, points);
-
-		UpgradePriority(EnemyStats::BulletDamage, 7, points);
-
-		UpgradePriority(EnemyStats::BulletPenetration, 7, points);
-
-		UpgradePriority(EnemyStats::BulletSpeed, 7, points);
-
-		UpgradePriority(EnemyStats::MovementSpeed, 7, points);
-
-		UpgradePriority(EnemyStats::MaxHealth, 7, points);
-
-		return;
-	}
-
-	// Flank Guard
-	if (buildType == EnemyEvolution::FlankShooter)
-	{
-		UpgradePriority(EnemyStats::MovementSpeed, 7, points);
-
-		UpgradePriority(EnemyStats::Reload, 7, points);
-
-		UpgradePriority(EnemyStats::BulletDamage, 7, points);
-
-		UpgradePriority(EnemyStats::BulletPenetration, 7, points);
-
-		UpgradePriority(EnemyStats::MaxHealth, 7, points);
-
-		UpgradePriority(EnemyStats::HealthRegen, 7, points);
-
-		return;
-	}
-
-	// Balanced
-	const EnemyStats::StatType balancedOrder[] = {
-	    EnemyStats::BulletDamage,      EnemyStats::MaxHealth,   EnemyStats::Reload,      EnemyStats::MovementSpeed,
-	    EnemyStats::BulletPenetration, EnemyStats::HealthRegen, EnemyStats::BulletSpeed, EnemyStats::BodyDamage};
-
-	const int orderCount = sizeof(balancedOrder) / sizeof(balancedOrder[0]);
-
-	int index = 0;
-
-	while (points > 0)
-	{
-		const EnemyStats::StatType type = balancedOrder[index % orderCount];
-
-		if (m_stats.Upgrade(type, 7))
-		{
-			--points;
-		}
-
-		++index;
-	}
-}
-
-// GetLevelScale
 float Enemy::GetLevelScale() const
 {
 	return std::pow(1.01f, static_cast<float>(m_level - 1));
@@ -279,7 +145,7 @@ void Enemy::Update()
 	}
 
 	// Smasherは射撃しない
-	if (m_evolution.GetTankClass() == EnemyEvolution::Smasher)
+	if (m_evolution.GetTankClass() == PlayerEvolution::Smasher)
 	{
 		return;
 	}
@@ -315,7 +181,7 @@ void Enemy::Move()
 	const EnemyEvolution::TankClass tankClass = m_evolution.GetTankClass();
 
 	// Sniper
-	if (tankClass == EnemyEvolution::Sniper)
+	if (tankClass == PlayerEvolution::Sniper)
 	{
 		maxAimErrorDeg *= 0.55f;
 
@@ -323,7 +189,7 @@ void Enemy::Move()
 	}
 
 	// Machine Gun
-	else if (tankClass == EnemyEvolution::MachineGun)
+	else if (tankClass == PlayerEvolution::MachineGun)
 	{
 		maxAimErrorDeg *= 1.20f;
 
@@ -331,7 +197,7 @@ void Enemy::Move()
 	}
 
 	// Flank Guard
-	else if (tankClass == EnemyEvolution::FlankGuard)
+	else if (tankClass == PlayerEvolution::FlankGuard)
 	{
 		maxAimErrorDeg *= 1.15f;
 
@@ -339,7 +205,7 @@ void Enemy::Move()
 	}
 
 	// Sprayer
-	else if (tankClass == EnemyEvolution::Sprayer)
+	else if (tankClass == PlayerEvolution::Sprayer)
 	{
 		maxAimErrorDeg *= 1.25f;
 
@@ -347,7 +213,7 @@ void Enemy::Move()
 	}
 
 	// Twin
-	else if (tankClass == EnemyEvolution::Twin)
+	else if (tankClass == PlayerEvolution::Twin)
 	{
 		maxAimErrorDeg *= 1.05f;
 
@@ -355,7 +221,7 @@ void Enemy::Move()
 	}
 
 	// Smasher
-	else if (tankClass == EnemyEvolution::Smasher)
+	else if (tankClass == PlayerEvolution::Smasher)
 	{
 		maxAimErrorDeg = 0.0f;
 
