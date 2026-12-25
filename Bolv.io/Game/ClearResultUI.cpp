@@ -150,8 +150,9 @@ bool ClearResultUI::Start()
 	m_wasEnterPressed = Pressed(VK_RETURN) || Pressed(VK_SPACE) || ControllerInput::Held(XINPUT_GAMEPAD_A);
 	m_wasRPressed = Pressed('R');
 	m_wasTPressed = Pressed('T') || ControllerInput::Held(XINPUT_GAMEPAD_B);
-	m_navigationBlocked = Pressed(VK_UP) || Pressed('W') || Pressed('A') || ControllerInput::MenuDown() || Pressed(VK_DOWN) || Pressed('S') ||
-	                      Pressed('D') || Pressed(VK_TAB);
+	m_navigationBlocked = ControllerInput::MenuUp() || ControllerInput::MenuDown() ||
+	                      Pressed(VK_UP) || Pressed('W') || Pressed('A') ||
+	                      Pressed(VK_DOWN) || Pressed('S') || Pressed('D') || Pressed(VK_TAB);
 	UpdateColors();
 	AudioManager::PlayClearResultSE();
 	return true;
@@ -224,7 +225,7 @@ void ClearResultUI::Update()
 		}
 	}
 	UpdateNavigation(ControllerInput::MenuUp() || Pressed(VK_UP) || Pressed('W') || Pressed('A'),
-	                 Pressed(VK_DOWN) || Pressed('S') || Pressed('D') || Pressed(VK_TAB), active,
+	                 ControllerInput::MenuDown() || Pressed(VK_DOWN) || Pressed('S') || Pressed('D') || Pressed(VK_TAB), active,
 	                 g_gameTime->GetFrameDeltaTime());
 	const bool clicked = active && mousePressed && !m_wasMousePressed && hovered != -1;
 	const bool confirmed = active && enterPressed && !m_wasEnterPressed;
@@ -360,7 +361,7 @@ void ClearResultUI::UpdateNavigation(bool up, bool down, bool active, float delt
 	{
 		m_navigationDirection = direction;
 		m_navigationRepeat = FIRST_REPEAT_DELAY;
-		navigate = m_navigationCooldown <= 0.000001f;
+		navigate = true;
 	}
 	else
 	{

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "EnemyTargeting.h"
 #include "Enemy.h"
 #include "Player.h"
@@ -227,7 +227,7 @@ void EnemyTargeting::SelectTarget(Enemy& owner, Player* player)
 	                         ? selectedPosition - position
 	                         : owner.GetDirection();
 	const bool canIntercept =
-	    owner.GetMoveType() != EnemyMoveType::Chase && owner.GetTankClass() != EnemyEvolution::Smasher;
+	    owner.GetMoveType() != EnemyMoveType::Chase && owner.GetTankClass() != PlayerEvolution::Smasher;
 	QueryGOs<Bullet>("bullet",
 	                 [&](Bullet* bullet)
 	                 {
