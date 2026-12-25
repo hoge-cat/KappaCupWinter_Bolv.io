@@ -242,6 +242,10 @@
     <ClCompile Include="EnemyContact.cpp" />
     <ClCompile Include="EnemyEvolution.cpp" />
     <ClCompile Include="EnemyBuildStats.cpp" />
+    <ClCompile Include="EnemyDroneWeapon.cpp" />
+    <ClCompile Include="EnemyProjectileBehavior.cpp" />
+    <ClCompile Include="EnemySpecialVisual.cpp" />
+    <ClCompile Include="EnemySpecialWeapons.cpp" />
     <ClCompile Include="EnemyLoadout.cpp" />
     <ClCompile Include="EnemyMovement.cpp" />
     <ClCompile Include="EnemyRenderer.cpp" />
@@ -540,6 +544,7 @@
     <None Include="Assets\shader\preProcess\DroneSurface.fx" />
     <None Include="Assets\shader\preProcess\SquareDroneSurface.fx" />
     <None Include="Assets\shader\preProcess\CrasherSurface.fx" />
+    <None Include="Assets\shader\preProcess\EnemyDroneSurface.fx" />
     <None Include="Assets\shader\preProcess\RareShapeSurface.fx" />
     <None Include="Assets\shader\preProcess\NecromancerSideSurface.fx" />
     <None Include="Assets\shader\debugWireFrame.fx" />

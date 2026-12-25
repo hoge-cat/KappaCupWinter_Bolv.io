@@ -119,7 +119,7 @@ bool EnemyTargeting::RefreshTarget(Enemy& owner, Player* player)
 		break;
 	case TargetEnemy:
 		valid = RefreshObject<Enemy>("enemy", m_targetObject, m_targetPosition,
-		                             [&](Enemy* enemy) { return enemy != &owner && !enemy->IsDead(); });
+		                             [&](Enemy* enemy) { return enemy != &owner && !enemy->IsDead() && !enemy->IsCloaked(); });
 		break;
 	case TargetShape:
 		valid = RefreshObject<ShapeBox>("shapeBox", m_targetObject, m_targetPosition,
@@ -216,7 +216,7 @@ void EnemyTargeting::SelectTarget(Enemy& owner, Player* player)
 	QueryGOs<Enemy>("enemy",
 	                [&](Enemy* enemy)
 	                {
-		                if (!enemy || enemy == &owner || enemy->IsDead())
+		                if (!enemy || enemy == &owner || enemy->IsDead() || enemy->IsCloaked())
 			                return true;
 		                consider(TargetEnemy, enemy, enemy->GetPosition(), 1.0f);
 		                threat(enemy->GetPosition());

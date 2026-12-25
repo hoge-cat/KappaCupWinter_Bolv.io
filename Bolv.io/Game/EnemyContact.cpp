@@ -277,9 +277,13 @@ void EnemyContact::UpdateShapeContact(Enemy& enemy, const Vector3& enemyCenter)
 		                   {
 			                   shape->AddImpulse(shape->GetCenter() - enemyCenter, 45.0f);
 			                   // Enemy → Shape
-			                   shape->TakeDamage(enemy.GetBodyDamageVsShape(), false);
-			                   if (!shape->IsAlive())
-				                   enemy.AddScore(shape->GetExperienceReward());
+			                   const int damage = enemy.GetBodyDamageVsShape();
+			                   if (!enemy.TryConvertShape(*shape, damage))
+			                   {
+				                   shape->TakeDamage(damage, false);
+				                   if (!shape->IsAlive())
+					                   enemy.AddScore(shape->GetExperienceReward());
+			                   }
 
 			                   // Shape → Enemy
 			                   enemy.TakeDamage(shape->IsCrasher() ? shape->GetBodyDamage() : SHAPE_BODY_DAMAGE, false);
