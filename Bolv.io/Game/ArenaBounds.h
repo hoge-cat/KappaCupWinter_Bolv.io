@@ -6,6 +6,7 @@ namespace ArenaBounds
 {
 	constexpr float HALF_SIZE = 1500.0f;
 	constexpr float PENTAGON_NEST_RADIUS = 535.0f;
+	constexpr float CRASHER_PATROL_RADIUS = PENTAGON_NEST_RADIUS - 45.0f;
 	constexpr float PLAYER_SPAWN_Z = -1050.0f;
 	constexpr float WALL_THICKNESS = 50.0f;
 	constexpr float WALL_HEIGHT = 100.0f;
