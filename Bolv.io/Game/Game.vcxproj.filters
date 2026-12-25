@@ -417,6 +417,15 @@
     <ClCompile Include="ShapeBoxRenderer.cpp">
       <Filter>05_ワールド・戦闘\図形</Filter>
     </ClCompile>
+    <ClCompile Include="ShapeCrasher.cpp">
+      <Filter>05_ワールド・戦闘\図形</Filter>
+    </ClCompile>
+    <ClCompile Include="ShapeLifecycle.cpp">
+      <Filter>05_ワールド・戦闘\図形</Filter>
+    </ClCompile>
+    <ClCompile Include="ShapeVariants.cpp">
+      <Filter>05_ワールド・戦闘\図形</Filter>
+    </ClCompile>
     <ClCompile Include="ShapeSpawner.cpp">
       <Filter>05_ワールド・戦闘\図形</Filter>
     </ClCompile>
@@ -1174,6 +1183,15 @@
       <Filter>08_素材\シェーダー</Filter>
     </None>
     <None Include="Assets\shader\preProcess\SquareDroneSurface.fx">
+      <Filter>08_素材\シェーダー</Filter>
+    </None>
+    <None Include="Assets\shader\preProcess\CrasherSurface.fx">
+      <Filter>08_素材\シェーダー</Filter>
+    </None>
+    <None Include="Assets\shader\preProcess\RareShapeSurface.fx">
+      <Filter>08_素材\シェーダー</Filter>
+    </None>
+    <None Include="Assets\shader\ArenaSurface.fx">
       <Filter>08_素材\シェーダー</Filter>
     </None>
     <None Include="Assets\shader\preProcess\NecromancerSideSurface.fx">
