@@ -4,6 +4,7 @@
 #include "Bullet.h"
 #include "BulletImpact.h"
 #include "Player.h"
+#include "Enemy.h"
 
 #include <cmath>
 #include <random>
@@ -25,8 +26,8 @@ namespace
 	const ShapeParameters SHAPES[] = {{10, 10, 8, 48.0f, 1.6f, 48.0f, Vector4(0.98f, 0.81f, 0.30f, 1)},
 	                                  {30, 25, 8, 40.0f, 1.0f, 60.0f, Vector4(0.96f, 0.31f, 0.31f, 1)},
 	                                  {100, 130, 12, 52.0f, 1.0f, 60.0f, Vector4(0.32f, 0.51f, 0.94f, 1)},
-	                                  {10, 15, 6, 28.0f, 0.70f, 42.0f, Vector4(0.88f, 0.36f, 0.63f, 1)},
-	                                  {30, 30, 10, 38.0f, 0.95f, 57.0f, Vector4(0.88f, 0.36f, 0.63f, 1)},
+	                                  {10, 15, 6, 18.0f, 0.45f, 60.0f, Vector4(0.88f, 0.36f, 0.63f, 1)},
+	                                  {30, 30, 10, 26.0f, 0.65f, 60.0f, Vector4(0.88f, 0.36f, 0.63f, 1)},
 	                                  {3000, 3000, 24, 130.0f, 2.50f, 150.0f, Vector4(0.32f, 0.51f, 0.94f, 1)}};
 	static_assert(sizeof(SHAPES) / sizeof(SHAPES[0]) == static_cast<int>(ShapeBox::Type::Count),
 	              "Shape parameters must match Type");
@@ -269,24 +270,38 @@ void ShapeBox::UpdateMotion(float deltaTime)
 	Vector3 velocity(std::cos(m_driftAngle) * m_driftSpeed, 0, std::sin(m_driftAngle) * m_driftSpeed);
 	if (IsCrasher())
 	{
-		constexpr float detectionRadius = 350.0f;
-		constexpr float pursuitRadius = ArenaBounds::PENTAGON_NEST_RADIUS + 170.0f;
+		constexpr float detectionRadius = 650.0f;
 		const auto* player = FindGO<Player>("player");
-		Vector3 travel = m_spawnPosition - m_position;
-		float speed = 85.0f;
-		if (player && !player->GetHealth().IsDead() && !player->IsCloaked())
+		const Vector3 center = GetCenter();
+		Vector3 targetOffset = Vector3::Zero;
+		std::uintptr_t targetId = 0;
+		float nearestSquared = detectionRadius * detectionRadius;
+		const auto consider = [&](const IGameObject* target, const Vector3& position)
 		{
-			Vector3 target = player->GetPosition();
-			target.y = 0.0f;
-			Vector3 toPlayer = target - GetCenter();
-			toPlayer.y = 0.0f;
-			if (target.LengthSq() <= pursuitRadius * pursuitRadius &&
-			    toPlayer.LengthSq() <= detectionRadius * detectionRadius)
+			const auto id = reinterpret_cast<std::uintptr_t>(target);
+			if (targetId != 0 && targetId == m_crasherTarget)
+				return;
+			Vector3 offset = position - center;
+			offset.y = 0.0f;
+			const float distanceSquared = offset.LengthSq();
+			if (id == m_crasherTarget || distanceSquared < nearestSquared)
 			{
-				travel = toPlayer;
-				speed = m_type == Type::LargeCrasher ? 135.0f : 190.0f;
+				targetId = id;
+				targetOffset = offset;
+				nearestSquared = distanceSquared;
 			}
-		}
+		};
+		if (player && !player->GetHealth().IsDead() && !player->IsCloaked())
+			consider(player, player->GetPosition());
+		QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
+		{
+			if (enemy && !enemy->IsDead())
+				consider(enemy, enemy->GetPosition());
+			return targetId == 0 || targetId != m_crasherTarget;
+		});
+		m_crasherTarget = targetId;
+		const Vector3 travel = targetId ? targetOffset : m_spawnPosition - m_position;
+		const float speed = targetId ? (m_type == Type::LargeCrasher ? 135.0f : 190.0f) : 85.0f;
 		const float distance = travel.Length();
 		velocity = Vector3::Zero;
 		if (distance > 0.001f)
@@ -518,6 +533,7 @@ void ShapeBox::Update()
 			m_position = m_spawnPosition;
 		}
 		m_hp = GetMaxHP();
+		m_crasherTarget = 0;
 
 		m_respawnTimer = 0.0f;
 	}

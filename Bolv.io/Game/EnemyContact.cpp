@@ -282,7 +282,7 @@ void EnemyContact::UpdateShapeContact(Enemy& enemy, const Vector3& enemyCenter)
 				                   enemy.AddScore(shape->GetExperienceReward());
 
 			                   // Shape → Enemy
-			                   enemy.TakeDamage(SHAPE_BODY_DAMAGE, false);
+			                   enemy.TakeDamage(shape->IsCrasher() ? shape->GetBodyDamage() : SHAPE_BODY_DAMAGE, false);
 
 			                   m_damageTimer = CONTACT_DAMAGE_INTERVAL;
 		                   }
