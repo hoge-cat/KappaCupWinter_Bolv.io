@@ -29,9 +29,8 @@ void ShapeSpawner::CreateShapes()
 	spawnRing(ShapeBox::Type::AlphaPentagon, 1, 0.0f, 0.0f);
 	spawnRing(ShapeBox::Type::Pentagon, 5, 235.0f, 0.0f);
 	spawnRing(ShapeBox::Type::Pentagon, 7, 380.0f, 0.25f);
-	constexpr float crasherRadius = ArenaBounds::PENTAGON_NEST_RADIUS - 45.0f;
-	spawnRing(ShapeBox::Type::Crasher, 2, crasherRadius, 0.785398f);
-	spawnRing(ShapeBox::Type::LargeCrasher, 1, crasherRadius, 2.356194f);
+	spawnRing(ShapeBox::Type::Crasher, 4, ArenaBounds::CRASHER_PATROL_RADIUS, 0.0f);
+	spawnRing(ShapeBox::Type::LargeCrasher, 2, ArenaBounds::CRASHER_PATROL_RADIUS, 0.785398f);
 
 	for (int i = 0; i < 30; ++i)
 	{

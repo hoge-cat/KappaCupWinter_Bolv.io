@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "ShapeBox.h"
+#include "ArenaBounds.h"
 #include "Player.h"
 #include "Enemy.h"
 
@@ -35,8 +36,16 @@ Vector3 ShapeBox::GetCrasherVelocity(float deltaTime)
 		return targetId == 0 || targetId != m_crasherTarget;
 	});
 	m_crasherTarget = targetId;
-	const Vector3 travel = targetId ? targetOffset : m_spawnPosition - m_position;
-	const float speed = targetId ? (m_type == Type::LargeCrasher ? 135.0f : 190.0f) : 85.0f;
+	constexpr float patrolSpeed = 85.0f;
+	Vector3 travel = targetOffset;
+	const float speed = targetId ? (m_type == Type::LargeCrasher ? 135.0f : 190.0f) : patrolSpeed;
+	if (!targetId)
+	{
+		constexpr float radius = ArenaBounds::CRASHER_PATROL_RADIUS;
+		// 追跡が終わった位置から外周へ戻り、そのまま同じ方向へ巡回する。
+		const float angle = std::atan2(center.z, center.x) + patrolSpeed * deltaTime / radius;
+		travel = Vector3(radius * std::cos(angle) - center.x, 0.0f, radius * std::sin(angle) - center.z);
+	}
 	const float distance = travel.Length();
 	Vector3 velocity = Vector3::Zero;
 	if (distance > 0.001f)
