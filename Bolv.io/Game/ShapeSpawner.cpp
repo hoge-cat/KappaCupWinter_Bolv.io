@@ -21,14 +21,17 @@ void ShapeSpawner::CreateShapes()
 			if (auto* shape = NewGO<ShapeBox>(0, "shapeBox"))
 			{
 				shape->SetType(type);
-				shape->SetSquareZoneSpawn(position);
+				shape->SetNestSpawn(position);
 				m_shapes.push_back(shape);
 			}
 		}
 	};
-	spawnRing(ShapeBox::Type::Square, 5, 235.0f, 0.0f);
-	spawnRing(ShapeBox::Type::Square, 7, 380.0f, 0.25f);
-	spawnRing(ShapeBox::Type::Crasher, 4, ArenaBounds::SQUARE_ZONE_RADIUS - 25.0f, 0.785398f);
+	spawnRing(ShapeBox::Type::AlphaPentagon, 1, 0.0f, 0.0f);
+	spawnRing(ShapeBox::Type::Pentagon, 5, 235.0f, 0.0f);
+	spawnRing(ShapeBox::Type::Pentagon, 7, 380.0f, 0.25f);
+	constexpr float crasherRadius = ArenaBounds::PENTAGON_NEST_RADIUS - 45.0f;
+	spawnRing(ShapeBox::Type::Crasher, 2, crasherRadius, 0.785398f);
+	spawnRing(ShapeBox::Type::LargeCrasher, 1, crasherRadius, 2.356194f);
 
 	for (int i = 0; i < 30; ++i)
 	{
@@ -38,8 +41,13 @@ void ShapeSpawner::CreateShapes()
 			const Vector3 position(coordinate(random), 0.0f, coordinate(random));
 
 			// 通常図形の初期配置は集合地帯の外に置く。
-			constexpr float outerSpawnRadius = ArenaBounds::SQUARE_ZONE_RADIUS + 100.0f;
+			constexpr float outerSpawnRadius = ArenaBounds::PENTAGON_NEST_RADIUS + 100.0f;
 			if (position.x * position.x + position.z * position.z < outerSpawnRadius * outerSpawnRadius)
+			{
+				continue;
+			}
+			const float spawnZ = position.z + 21.0f - ArenaBounds::PLAYER_SPAWN_Z;
+			if (position.x * position.x + spawnZ * spawnZ < 150.0f * 150.0f)
 			{
 				continue;
 			}
