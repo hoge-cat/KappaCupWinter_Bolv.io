@@ -33,8 +33,6 @@ void EnemyRenderer::InitSpecialModels()
 		for (int i = 0; i < SPECIAL_CAPACITY; ++i)
 			m_specialBarrels[batch].RemoveInstance(i);
 	}
-	m_squareBodies.Init("Assets/modelData/shape/ShapeBox.tkm", nullptr, 0, enModelUpAxisY, true, MAX_INSTANCE, false,
-	                    "Assets/shader/preProcess/EnemyDroneSurface.fx");
 	m_landmineShell.Init("Assets/modelData/tank/TankSmasherShell.tkm", nullptr, 0, enModelUpAxisZ, true, MAX_INSTANCE, false);
 	for (int i = 0; i < MAX_INSTANCE; ++i)
 		ClearSpecialBody(i);
@@ -42,7 +40,6 @@ void EnemyRenderer::InitSpecialModels()
 
 void EnemyRenderer::ClearSpecialBody(int slot)
 {
-	m_squareBodies.RemoveInstance(slot);
 	m_landmineShell.RemoveInstance(slot);
 }
 
@@ -62,8 +59,6 @@ void EnemyRenderer::AppendSpecialModels(const Enemy& enemy, int slot, const Vect
 		rotation.SetRotationDeg(Vector3::AxisY, m_landmineRotationDeg);
 		m_landmineShell.UpdateInstancingData(slot, center, rotation, Vector3::One * scale);
 	}
-	if (tank == Class::Necromancer || tank == Class::Factory)
-		m_squareBodies.UpdateInstancingData(slot, center + forward * (21.0f * scale), Facing(forward), Vector3::One * scale);
 
 	switch (tank)
 	{
@@ -144,6 +139,5 @@ void EnemyRenderer::DrawSpecialModels(RenderContext& rc)
 		if (m_specialCounts[batch] > 0)
 			m_specialBarrels[batch].Draw(rc);
 	}
-	m_squareBodies.Draw(rc);
 	m_landmineShell.Draw(rc);
 }

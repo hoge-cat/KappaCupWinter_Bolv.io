@@ -63,9 +63,9 @@ namespace
 // Start
 bool EnemyRenderer::Start()
 {
-	// 赤い敵本体
-	m_bodyRender.Init("Assets/modelData/tank/EnemyBody.tkm", nullptr, 0, EnModelUpAxis::enModelUpAxisZ, true,
-	                  MAX_INSTANCE, false);
+	// プレイヤーと同じ球体を敵の色で描画する。
+	m_bodyRender.Init("Assets/modelData/tank/TankBody.tkm", nullptr, 0, EnModelUpAxis::enModelUpAxisZ, true,
+	                  MAX_INSTANCE, false, "Assets/shader/preProcess/EnemyDroneSurface.fx");
 
 	// 通常砲身1
 	m_barrelRender1.Init("Assets/modelData/tank/TankBarrel.tkm", nullptr, 0, EnModelUpAxis::enModelUpAxisZ, true,
@@ -204,10 +204,7 @@ void EnemyRenderer::Render(RenderContext& rc)
 
 		    // 本体
 		    const auto type = enemy->GetTankClass();
-		    if (type == PlayerEvolution::Necromancer || type == PlayerEvolution::Factory)
-			    m_bodyRender.RemoveInstance(instanceNo);
-		    else
-			    m_bodyRender.UpdateInstancingData(instanceNo, modelPosition, bodyRotation, bodyScale);
+		    m_bodyRender.UpdateInstancingData(instanceNo, modelPosition, bodyRotation, bodyScale);
 		    AppendSpecialModels(*enemy, instanceNo, modelPosition, direction, levelScale);
 
 		    // クラス
