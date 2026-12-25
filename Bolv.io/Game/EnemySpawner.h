@@ -54,5 +54,5 @@ private:
 
 	float m_spawnInterval = 5.0f;
 
-	static constexpr int MAX_ENEMIES = 3;
+	static constexpr int MAX_ENEMIES = 5;
 };

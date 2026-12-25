@@ -39,7 +39,6 @@ private:
 	void ClearSpecialBody(int slot);
 	static constexpr int SPECIAL_CAPACITY = 64;
 	ModelRender m_specialBarrels[3];
-	ModelRender m_squareBodies;
 	ModelRender m_landmineShell;
 	int m_specialCounts[3] = {};
 	int m_previousSpecialCounts[3] = {};
