@@ -2,6 +2,7 @@
 #include "EnemyWeapon.h"
 #include "EnemyLoadout.h"
 #include "TankStatsFormula.h"
+#include "TwinEvolution.h"
 
 #include "Enemy.h"
 #include "EnemyBullet.h"
@@ -21,7 +22,7 @@ namespace
 } // namespace
 
 // Update
-void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& direction, bool hasTarget)
+void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& direction, bool hasTarget, bool firePrimary)
 {
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
 	m_sprayerPattern.Advance(deltaTime);
@@ -39,7 +40,7 @@ void EnemyWeapon::Update(Enemy& enemy, const Vector3& position, const Vector3& d
 	}
 
 	// 巡回中もリロードは進めるが、対象のない空撃ちはしない。
-	if (!hasTarget || !EnemyLoadout::HasPrimaryGun(tankClass))
+	if (!firePrimary || !EnemyLoadout::HasPrimaryGun(tankClass))
 	{
 		m_remainingTime = std::fmax(0.0f, m_remainingTime);
 		return;
@@ -316,6 +317,23 @@ EnemyBullet* EnemyWeapon::Fire(Enemy& enemy, const Vector3& position, const Vect
 
 	bullet->Init(firePosition, direction, damage, speed, penetration, collisionDamage,
 	             levelScale * bulletScaleMultiplier, &enemy);
+	// プレイヤーと同じ射撃反動を、実際に発射した方向へ適用する。
+	float recoil = 0.0f;
+	switch (tankClass)
+	{
+	case PlayerEvolution::Destroyer: case PlayerEvolution::Hybrid:
+		recoil = 30.0f * 0.65f * 15.0f;
+		break;
+	case PlayerEvolution::Annihilator:
+		recoil = 30.0f * 0.65f * 15.0f * TankStatsFormula::ANNIHILATOR_RECOIL_MULTIPLIER;
+		break;
+	case PlayerEvolution::PentaShot: case PlayerEvolution::Triplet: case PlayerEvolution::SpreadShot:
+		recoil = 30.0f * TwinEvolution::Find(tankClass)->recoil * bulletScaleMultiplier * bulletScaleMultiplier;
+		break;
+	default: break;
+	}
+	if (recoil > 0.0f)
+		enemy.AddKnockback(direction * -1.0f, recoil);
 	enemy.Reveal();
 	return bullet;
 }

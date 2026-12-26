@@ -163,15 +163,12 @@ void Enemy::Update()
 	}
 
 	// 射撃
-	m_weapon.Update(*this, m_position, m_direction, m_targeting.HasTarget());
+	m_weapon.Update(*this, m_position, m_direction, m_targeting.HasTarget(), m_firePrimary);
 }
 
 // Move
 void Enemy::Move()
 {
-	// Movement Speed
-	const float movementSpeedMultiplier = m_stats.GetMovementSpeedMultiplier(m_level);
-
 	// 基本照準精度
 	// Lvが高いほど正確。
 	float maxAimErrorDeg = 10.0f - static_cast<float>(m_level - 1) * (8.0f / 44.0f);
@@ -234,23 +231,7 @@ void Enemy::Move()
 		aimChangeInterval = 1.0f;
 	}
 
-	// Movement更新
-	// 重要：
-	// Player固定ではなく、
-	// EnemyTargetingが選んだ相手へ向かう。
-	const EnemyMoveType moveType = !m_targeting.HasTarget() || m_targeting.IsRetreating() ||
-	                                       m_targeting.IsTargetProjectile() || m_targeting.IsDodging()
-	                                   ? EnemyMoveType::Travel
-	                                   : m_moveType;
-	const auto targetOffset = m_targeting.GetTargetPosition() - m_position;
-	const float targetDistanceSquared = targetOffset.x * targetOffset.x + targetOffset.z * targetOffset.z;
-	const bool ambush = PlayerEvolution::CanCloak(tankClass) &&
-	    !m_targeting.IsRetreating() && !m_targeting.IsDodging() &&
-	    (!m_targeting.HasTarget() || (tankClass == PlayerEvolution::Landmine && targetDistanceSquared > 320.0f * 320.0f));
-	const Vector3 movementTarget = ambush ? m_position : m_targeting.GetMovementPosition();
-	m_movement.Update(m_position, m_direction, movementTarget, moveType,
-	                  g_gameTime->GetFrameDeltaTime(), movementSpeedMultiplier, maxAimErrorDeg, aimChangeInterval,
-	                  m_targeting.GetTargetPosition());
+	UpdateCombatMovement(g_gameTime->GetFrameDeltaTime(), maxAimErrorDeg, aimChangeInterval);
 }
 
 // Render
