@@ -7,7 +7,11 @@ void TankVisual::UpdateAnnihilator(const Vector3& modelPosition, const Quaternio
 {
 		if (!m_annihilatorBody.GetModel().IsInited())
 		{
-			m_annihilatorBody.Init("Assets/modelData/tank/TankAnnihilatorBody.tkm");
+			if (m_enemyColor)
+				m_annihilatorBody.Init("Assets/modelData/tank/TankAnnihilatorBody.tkm", nullptr, 0, enModelUpAxisZ,
+				                       false, 1, true, "Assets/shader/preProcess/EnemyDroneSurface.fx");
+			else
+				m_annihilatorBody.Init("Assets/modelData/tank/TankAnnihilatorBody.tkm");
 			m_annihilatorBarrel.Init("Assets/modelData/tank/TankAnnihilatorBarrel.tkm");
 		}
 		m_annihilatorBody.SetPosition(modelPosition);

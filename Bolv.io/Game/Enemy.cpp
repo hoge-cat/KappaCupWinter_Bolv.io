@@ -132,10 +132,16 @@ void Enemy::Update()
 	const Vector3 previousPosition = m_position;
 	Move();
 	const Vector3 travel = m_position - previousPosition;
+	const float cloakDuration = GetTankClass() == PlayerEvolution::Stalker ? 1.0f : 2.0f;
 	if (PlayerEvolution::CanCloak(GetTankClass()) && travel.x * travel.x + travel.z * travel.z <= 4.0f * deltaTime * deltaTime)
-		m_cloakTime += deltaTime;
+		m_cloakTime = std::fmin(cloakDuration, m_cloakTime + deltaTime);
 	else
 		Reveal();
+	const float targetOpacity = 1.0f - m_cloakTime / cloakDuration;
+	if (m_cloakOpacity > targetOpacity)
+		m_cloakOpacity = std::fmax(targetOpacity, m_cloakOpacity - deltaTime / cloakDuration);
+	else
+		m_cloakOpacity = std::fmin(targetOpacity, m_cloakOpacity + deltaTime / 0.35f);
 
 	// Contact
 	// Player

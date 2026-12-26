@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "PlayerEvolution.h"
 #include <array>
@@ -13,7 +13,7 @@ public:
 	/// <summary>
 	/// 初期状態を設定する。
 	/// </summary>
-	void Init();
+	void Init(bool enemyColor = false);
 	/// <summary>
 	/// 発射した砲身の反動を開始する。
 	/// </summary>
@@ -277,6 +277,7 @@ private:
 
 	// Body
 	ModelRender m_bodyRender;
+	bool m_enemyColor = false;
 	ModelRender m_annihilatorBody;
 	RecoilBarrelRender m_annihilatorBarrel;
 	RecoilBarrelRender m_rocketeerBarrel;

@@ -51,7 +51,10 @@ void TankVisual::RenderStalkerFade(float opacity)
 	if (!m_stalkerFadeBody.IsInited())
 	{
 		data.m_tkmFilePath = "Assets/modelData/tank/TankBody.tkm";
+		if (m_enemyColor)
+			data.m_fxFilePath = "Assets/shader/EnemyStalkerFade.fx";
 		m_stalkerFadeBody.Init(data);
+		data.m_fxFilePath = "Assets/shader/StalkerFade.fx";
 	}
 	m_stalkerFadeParameters.x = opacity;
 	m_stalkerFadeBody.UpdateWorldMatrix(m_stalkerBodyPosition, m_stalkerBodyRotation, Vector3::One * m_levelScale);

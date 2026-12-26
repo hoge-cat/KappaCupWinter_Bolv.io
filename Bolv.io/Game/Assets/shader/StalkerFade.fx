@@ -38,7 +38,10 @@ PSInput VSMain(VSInput input)
 
 float4 PSMain(PSInput input) : SV_TARGET
 {
-	const float4 albedo = albedoTexture.Sample(modelSampler, input.uv);
+	float4 albedo = albedoTexture.Sample(modelSampler, input.uv);
+#ifdef CLOAK_ALBEDO_OVERRIDE
+	albedo.rgb = CLOAK_ALBEDO_OVERRIDE;
+#endif
 	clip(albedo.a - 0.2f);
 	const float3 light = normalize(float3(-0.35f, 1.0f, 0.25f));
 	const float diffuse = saturate(dot(normalize(input.normal), light));
