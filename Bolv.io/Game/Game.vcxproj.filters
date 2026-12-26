@@ -340,6 +340,9 @@
     <ClCompile Include="EnemyMovement.cpp">
       <Filter>04_敵\AI</Filter>
     </ClCompile>
+    <ClCompile Include="EnemyCombatMovement.cpp">
+      <Filter>04_敵\AI</Filter>
+    </ClCompile>
     <ClCompile Include="EnemyRenderer.cpp">
       <Filter>04_敵</Filter>
     </ClCompile>

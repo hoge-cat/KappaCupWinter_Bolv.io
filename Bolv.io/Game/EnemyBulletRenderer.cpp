@@ -27,7 +27,7 @@ bool EnemyBulletRenderer::Start()
 	for (int batch = 0; batch < BATCH_COUNT; ++batch)
 	{
 		const int capacity = batch == 0 ? MAX_INSTANCE : AUXILIARY_CAPACITY;
-		if (batch >= 2)
+		if (batch != 0)
 			m_models[batch].Init(models[batch], nullptr, 0, enModelUpAxisY, true, capacity, false,
 			                     "Assets/shader/preProcess/EnemyDroneSurface.fx");
 		else
