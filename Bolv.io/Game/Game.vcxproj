@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -263,6 +263,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MuzzleSmoke.cpp" />
     <ClCompile Include="PauseUI.cpp" />
+    <ClCompile Include="EnemyInspectionUI.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerContact.cpp" />
     <ClCompile Include="PlayerEvolution.cpp" />
@@ -386,6 +387,7 @@
     <ClInclude Include="LoadingScreen.h" />
     <ClInclude Include="MuzzleSmoke.h" />
     <ClInclude Include="PauseUI.h" />
+    <ClInclude Include="EnemyInspectionUI.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerContact.h" />
     <ClInclude Include="PlayerEvolution.h" />

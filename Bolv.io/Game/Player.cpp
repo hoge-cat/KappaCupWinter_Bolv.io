@@ -94,22 +94,23 @@ void Player::NotifyShotFired(const Vector3& muzzlePosition, const Vector3& direc
 void Player::ResetInputAfterPause()
 {
 	m_autoSpinKeyHeld = (GetAsyncKeyState('C') & 0x8000) != 0;
-#ifdef _DEBUG
-	m_debugLevelUpKeyPressed = (GetAsyncKeyState(VK_F2) & 0x8000) != 0;
-#endif
 	m_tankWeapon.ResetInputAfterPause();
 }
 
-#ifdef _DEBUG
-void Player::DebugLevelUp()
+void Player::RaiseInspectionLevel(int targetLevel)
 {
-	if (m_health.IsDead() || m_progress.GetLevel() >= 45)
+	if (m_health.IsDead())
 		return;
-	const int experience = m_progress.GetRequiredExperience() - m_progress.GetCurrentExperience();
+	targetLevel = (std::min)(targetLevel, 45);
+	const int experience = PlayerProgress::GetTotalExperienceForLevel(targetLevel) -
+	    PlayerProgress::GetTotalExperienceForLevel(m_progress.GetLevel()) - m_progress.GetCurrentExperience();
 	if (experience > 0)
+	{
 		m_progress.AddExperience(experience);
+		m_evolution.Update(m_progress.GetLevel());
+		m_health.SetMaxHP(m_stats.GetMaxHealthValue(m_progress.GetLevel()));
+	}
 }
-#endif
 
 bool Player::Start()
 {
@@ -146,14 +147,6 @@ void Player::Update()
 		return;
 
 	const float deltaTime = g_gameTime->GetFrameDeltaTime();
-
-	// F2 デバッグレベルアップ
-#ifdef _DEBUG
-	const bool debugLevelUpKey = GetForegroundWindow() == g_hWnd && (GetAsyncKeyState(VK_F2) & 0x8000) != 0;
-	if ((debugLevelUpKey && !m_debugLevelUpKeyPressed) || ControllerInput::Pressed(XINPUT_GAMEPAD_X))
-		DebugLevelUp();
-	m_debugLevelUpKeyPressed = debugLevelUpKey;
-#endif
 
 	// Diep.io風
 	// レベルによる最大HP増加

@@ -22,6 +22,7 @@ void InitGame(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, in
 /// ウィンドウメッセージをゲームへ渡す。
 /// </summary>
 bool DispatchWindowMessage();
+bool WasGameInputPressed(unsigned int key);
 /// <summary>
 /// ウィンドウとフルスクリーンを切り替える。
 /// </summary>
