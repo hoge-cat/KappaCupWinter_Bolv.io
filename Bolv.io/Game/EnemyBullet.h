@@ -21,6 +21,8 @@ public:
 	float GetPayloadAngle() const { return m_payloadAngle; }
 	bool IsDrone() const;
 	const Vector3& GetDirection() const { return m_direction; }
+	const Vector3& GetFactoryFacing() const { return m_attack ? m_factoryAim : m_direction; }
+	void SetFactoryAim(const Vector3& aim) { m_factoryAim = aim; }
 	void SetFlightDirection(const Vector3& direction) { m_direction = direction; }
 
 	// ボス弾も既存の相殺・被弾処理を使い、寿命・移動・図形との接触を切り替える。
@@ -110,7 +112,7 @@ public:
 	/// </summary>
 	Vector3 GetVelocity() const
 	{
-		return m_direction * m_speed;
+		return m_kind == Kind::FactoryDrone ? m_factoryVelocity : m_direction * m_speed;
 	}
 
 	/// <summary>
@@ -196,6 +198,8 @@ private:
 	void UpdateSpecial(float deltaTime);
 	bool TryConvertShape(ShapeBox& shape, float damage);
 	Kind m_kind = Kind::Shot;
+	Vector3 m_factoryAim = Vector3::AxisZ;
+	Vector3 m_factoryVelocity = Vector3::Zero;
 	Vector3 m_destination = Vector3::Zero;
 	bool m_attack = false;
 	float m_launchSpeed = 0.0f;

@@ -270,6 +270,16 @@ EnemyBullet* EnemyWeapon::Fire(Enemy& enemy, const Vector3& position, const Vect
 		// プレイヤーと同じ砲身寸法で砲口位置をそろえる。
 		muzzleDistance = 56.0f * SprayerShotPattern::GetMuzzleDistanceMultiplier(false);
 	}
+	if (tankClass == PlayerEvolution::Skimmer)
+	{
+		muzzleDistance = 50.0f * TankStatsFormula::SKIMMER_INNER_LENGTH + 6.0f * bulletScaleMultiplier;
+		muzzleDistanceMultiplier = 1.0f;
+	}
+	else if (tankClass == PlayerEvolution::Rocketeer)
+	{
+		muzzleDistance = TankStatsFormula::ROCKETEER_MUZZLE + 6.0f * bulletScaleMultiplier;
+		muzzleDistanceMultiplier = 1.0f;
+	}
 
 	firePosition += direction * (muzzleDistance * muzzleDistanceMultiplier * levelScale);
 
