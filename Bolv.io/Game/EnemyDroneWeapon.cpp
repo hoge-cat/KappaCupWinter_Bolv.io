@@ -67,23 +67,29 @@ namespace
 		}
 	}
 
-	EnemyBullet* SpawnDrone(Enemy& enemy, const DroneSpec& spec, const Vector3& position, const Vector3& facing)
+	EnemyBullet* SpawnDrone(Enemy& enemy, const DroneSpec& spec, const Vector3& position, const Vector3& facing,
+	                      float modelScale)
 	{
 		auto* drone = NewGO<EnemyBullet>(0, "enemyBullet");
 		if (!drone)
 			return nullptr;
-		const float scale = enemy.GetLevelScale();
 		const float damage = enemy.GetBulletDamage() * spec.damage;
 		const int level = enemy.GetStats().GetLevel(EnemyStats::BulletPenetration);
 		const bool battleship = spec.kind == Kind::BattleshipDrone;
 		const float hp = battleship ? enemy.GetBulletPenetration() : (400.0f + 300.0f * level) * spec.penetration;
 		drone->Init(position, facing, damage, enemy.GetBulletSpeed() * spec.speed, hp, damage * 100.0f,
-		            scale * spec.size, &enemy);
-		const float radius = (spec.kind == Kind::FactoryDrone ? 30.0f : spec.kind == Kind::SquareDrone ? 30.0f : 40.0f) * spec.size * scale;
+		            modelScale, &enemy);
+		const float radius = (spec.kind == Kind::FactoryDrone || spec.kind == Kind::SquareDrone ? 30.0f : 40.0f) * modelScale;
 		drone->ConfigureSpecial(spec.kind, radius, battleship ? 4.0f : 1.0f,
 		                        spec.kind == Kind::FactoryDrone ? enemy.GetReloadInterval() : 0.0f);
 		return drone;
 	}
+}
+
+bool Enemy::CanRecruitMoreSquares() const
+{
+	return GetTankClass() == Class::Necromancer &&
+	    CountDrones(*this) < TrapperSettings::GetNecromancerDroneLimit(GetStats().GetLevel(EnemyStats::Reload));
 }
 
 bool EnemyWeapon::TryConvertShape(Enemy& enemy, ShapeBox& shape, float damage)
@@ -91,7 +97,8 @@ bool EnemyWeapon::TryConvertShape(Enemy& enemy, ShapeBox& shape, float damage)
 	if (enemy.GetTankClass() != Class::Necromancer || !shape.CanRecruitAsDrone(damage))
 		return false;
 	const auto spec = GetDroneSpec(enemy.GetTankClass(), enemy.GetStats().GetLevel(EnemyStats::Reload));
-	if (CountDrones(enemy) >= spec.limit || !SpawnDrone(enemy, spec, shape.GetCenter(), enemy.GetDirection()))
+	if (!enemy.CanRecruitMoreSquares() ||
+	    !SpawnDrone(enemy, spec, shape.GetCenter(), enemy.GetDirection(), shape.GetRenderScale()))
 		return false;
 	shape.ConsumeForDrone();
 	return true;
@@ -107,15 +114,32 @@ void EnemyWeapon::UpdateDrones(Enemy& enemy, const Vector3& position, const Vect
 	const bool attack = enemy.HasWeaponTarget();
 	const float scale = enemy.GetLevelScale();
 	const Vector3 center = position + Vector3::AxisY * (30.0f * scale);
+	const auto guide = [&](EnemyBullet& drone, int slot)
+	{
+		if (tank == Class::Factory)
+		{
+			if (attack)
+			{
+				const auto course = TrapperSettings::GetFactoryCourse(drone.GetPosition(), enemy.GetTargetPosition(),
+				                                                      direction, scale);
+				drone.GuideDrone(course.destination, true);
+				drone.SetFactoryAim(course.aim);
+			}
+			else
+				drone.GuideDrone(TrapperSettings::GetFactoryStandby(center, slot, scale), false);
+			return;
+		}
+		const float bearing = m_dronePatrolAngle + slot * 2.399963f;
+		const float ring = (95.0f + 35.0f * (slot / 8)) * scale;
+		const Vector3 standby = center + Vector3(std::sin(bearing), 0.0f, std::cos(bearing)) * ring;
+		drone.GuideDrone(attack ? enemy.GetTargetPosition() : standby, attack);
+	};
 	int count = 0;
 	QueryGOs<EnemyBullet>("enemyBullet", [&](EnemyBullet* drone)
 	{
 		if (!drone || drone->GetOwner() != &enemy || !drone->IsDrone() || drone->IsDead())
 			return true;
-		const float bearing = m_dronePatrolAngle + count * 2.399963f;
-		const float ring = (95.0f + 35.0f * (count / 8)) * scale;
-		const Vector3 standby = center + Vector3(std::sin(bearing), 0.0f, std::cos(bearing)) * ring;
-		drone->GuideDrone(attack ? enemy.GetTargetPosition() : standby, attack);
+		guide(*drone, count);
 		++count;
 		return true;
 	});
@@ -134,11 +158,15 @@ void EnemyWeapon::UpdateDrones(Enemy& enemy, const Vector3& position, const Vect
 		const Vector3 facing = SpawnerDirection(tank, direction, spawner);
 		const Vector3 base = tank == Class::Battleship
 		    ? TrapperSettings::GetBattleshipSpawnerPosition(center, direction, spawner, scale) : center;
-		auto* drone = SpawnDrone(enemy, spec, base + facing * (50.0f * scale), facing);
+		const float muzzle = tank == Class::Factory ? TrapperSettings::FACTORY_SPAWNER_OFFSET +
+		    15.0f * TrapperSettings::FACTORY_SPAWNER_LENGTH + 30.0f * TrapperSettings::FACTORY_DRONE_SCALE :
+		    tank == Class::Battleship ? 15.0f * TrapperSettings::BATTLESHIP_SPAWNER_LENGTH + 8.0f :
+		    TrapperSettings::DRONE_SPAWNER_TIP * TrapperSettings::DRONE_SPAWNER_LENGTH +
+		    TrapperSettings::DRONE_SPAWNER_OFFSET + 40.0f * TrapperSettings::DRONE_MODEL_SCALE;
+		auto* drone = SpawnDrone(enemy, spec, base + facing * (muzzle * scale), facing, spec.size * scale);
 		if (!drone)
 			break;
-		if (attack)
-			drone->GuideDrone(enemy.GetTargetPosition(), true);
+		guide(*drone, count);
 		m_droneSpawner = (spawner + 1) % spec.spawners;
 		++count;
 	}

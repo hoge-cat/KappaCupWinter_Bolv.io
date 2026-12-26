@@ -66,6 +66,67 @@ namespace TrapperSettings
 	constexpr int FACTORY_DRONE_LIMIT = 6;
 	constexpr float FACTORY_DRONE_SCALE = 0.46f;
 
+	inline Vector3 GetFactoryStandby(const Vector3& center, int slot, float scale)
+	{
+		const float angle = slot * 6.28318531f / FACTORY_DRONE_LIMIT;
+		return center + Vector3(std::sin(angle), 0.0f, std::cos(angle)) * (110.0f * scale);
+	}
+
+	struct FactoryCourse
+	{
+		Vector3 destination;
+		Vector3 aim;
+	};
+
+	inline FactoryCourse GetFactoryCourse(const Vector3& position, const Vector3& focus, const Vector3& forward,
+	                                     float scale, bool repel = false, float commandDistance = 0.0f)
+	{
+		Vector3 toward = focus - position;
+		toward.y = 0.0f;
+		const float distance = toward.Length();
+		toward = distance > 0.001f ? toward * (1.0f / distance) : forward;
+		const float separation = 110.0f * scale;
+		Vector3 destination = focus - toward * separation;
+		if (repel && distance < 55.0f * scale)
+			destination = focus;
+		else if (repel && distance > 240.0f * scale)
+			destination = position - toward * commandDistance;
+		else if (repel || distance <= separation * 1.4f)
+			destination += Vector3(-toward.z, 0.0f, toward.x) * (75.0f * scale);
+		return {destination, toward * (repel ? -1.0f : 1.0f)};
+	}
+
+	inline Vector3 GetDroneSeparation(Vector3 away, float clearance, float overlapSign)
+	{
+		away.y = 0.0f;
+		const float gap = away.Length();
+		if (gap >= clearance)
+			return Vector3::Zero;
+		const Vector3 direction = gap > 0.001f ? away * (1.0f / gap) : Vector3::AxisX * overlapSign;
+		return direction * ((clearance - gap) / clearance);
+	}
+
+	inline void UpdateDroneSteering(const Vector3& offset, const Vector3& separation, float speed, float deltaTime,
+	                               Vector3& velocity, Vector3& direction)
+	{
+		const float distance = offset.Length();
+		Vector3 desired = distance > 0.01f ? offset * std::fmin(2.5f, speed / distance) : Vector3::Zero;
+		desired += separation * (speed * 2.0f);
+		const float desiredSpeed = desired.Length();
+		if (desiredSpeed > speed)
+			desired *= speed / desiredSpeed;
+		velocity += (desired - velocity) * (1.0f - std::exp(-5.5f * deltaTime));
+		if (velocity.LengthSq() > 4.0f)
+		{
+			const float yaw = std::atan2(direction.x, direction.z);
+			const float targetYaw = std::atan2(velocity.x, velocity.z);
+			const float difference = std::remainder(targetYaw - yaw, 6.28318531f);
+			const float maxTurn = 5.0f * deltaTime;
+			const float nextYaw = yaw + std::fmax(-maxTurn, std::fmin(maxTurn, difference));
+			direction = Vector3(std::sin(nextYaw), 0.0f, std::cos(nextYaw));
+		}
+	}
+
 	constexpr int TRIANGLE_DRONE_RENDER_LIMIT = 128;
 	constexpr float BATTLESHIP_DRONE_SCALE = 0.20f;
 	constexpr float BATTLESHIP_SPAWNER_WIDTH = 0.76f;

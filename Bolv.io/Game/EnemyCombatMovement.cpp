@@ -128,6 +128,10 @@ void Enemy::UpdateCombatMovement(float deltaTime, float maxAimError, float aimCh
 		aim = m_position - offset;
 		m_firePrimary = false;
 	}
+	else if (tank == Class::Necromancer && m_targeting.IsTargetShape() && CanRecruitMoreSquares())
+	{
+		move = EnemyMoveType::Chase;
+	}
 	else if (preferred != 400.0f && !ram)
 	{
 		move = EnemyMoveType::KeepDistance;
