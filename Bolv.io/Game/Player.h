@@ -191,12 +191,17 @@ public:
 	{
 		return m_health;
 	}
+	bool IsInvincible() const { return m_invincible; }
+	void SetInvincible(bool enabled) { m_invincible = enabled; }
+	void RaiseInspectionLevel(int targetLevel);
 
 	/// <summary>
 	/// ダメージを受けてHPを減らす。
 	/// </summary>
 	void TakeDamage(float damage)
 	{
+		if (m_invincible)
+			return;
 		const bool wasAlive = !m_health.IsDead();
 		constexpr float STALKER_REVEAL_DAMAGE_RATIO = 0.05f;
 		const float revealDamage = m_health.GetMaxHP() * STALKER_REVEAL_DAMAGE_RATIO;
@@ -358,10 +363,7 @@ private:
 
 	PlayerEvolution::TankClass m_previousTankClass = PlayerEvolution::Basic;
 
-#ifdef _DEBUG
-	void DebugLevelUp();
-	bool m_debugLevelUpKeyPressed = false;
-#endif
+	bool m_invincible = false;
 
 	Vector3 m_position = Vector3(0.0f, 50.0f, ArenaBounds::PLAYER_SPAWN_Z);
 

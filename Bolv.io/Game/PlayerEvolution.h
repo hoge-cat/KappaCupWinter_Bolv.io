@@ -101,7 +101,8 @@ public:
 		Booster,
 		Fighter,
 		Skimmer,
-		Rocketeer
+		Rocketeer,
+		TankClassCount
 	};
 
 	static bool UsesRearPropulsion(TankClass tankClass)

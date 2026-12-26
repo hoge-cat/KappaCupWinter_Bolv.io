@@ -23,6 +23,8 @@ public:
 	/// 生成時のレベルと能力配分を設定する。
 	/// </summary>
 	void Configure(int level, BuildType buildType);
+	void ConfigureForInspection(TankClass tank, bool ram);
+	static bool SupportsRammer(TankClass tank) { return RammerChance(tank) > 0; }
 
 	/// <summary>
 	/// 戦車の種類を取得する。
@@ -41,6 +43,7 @@ public:
 	}
 
 private:
+	static int RammerChance(TankClass tank);
 	TankClass m_tankClass = PlayerEvolution::Basic;
 
 	BuildType m_buildType = Balanced;

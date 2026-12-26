@@ -37,6 +37,7 @@ public:
 	/// 生成時のレベルと能力配分を設定する。
 	/// </summary>
 	void Configure(int level, EnemyEvolution::BuildType buildType);
+	void ConfigureForInspection(PlayerEvolution::TankClass tank, bool ram);
 
 	/// <summary>敵が持っている累計スコアを取得する。</summary>
 	int GetScore() const
@@ -265,6 +266,7 @@ private:
 	/// 移動量と座標を更新する。
 	/// </summary>
 	void Move();
+	void InitializeStatsAndMovement(int level);
 	void UpdateCombatMovement(float deltaTime, float maxAimError, float aimChangeInterval);
 	bool m_firePrimary = false;
 	float m_combatSpin = 0.0f;
