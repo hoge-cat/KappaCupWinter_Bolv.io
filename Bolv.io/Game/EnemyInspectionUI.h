@@ -27,6 +27,7 @@ private:
 	static float TankY(int tank);
 	static float ActionY(int action);
 	void RunAction(Action action);
+	void FocusTankActions();
 	void Navigate(int dx, int dy);
 
 	Player* m_player = nullptr;

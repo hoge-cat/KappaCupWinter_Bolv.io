@@ -83,20 +83,24 @@ void EnemyInspectionUI::Navigate(int dx, int dy)
 	if (m_action >= 0)
 	{
 		if (dx < 0)
-		{
-			m_tank = (m_tank / Columns) * Columns + Columns - 1;
 			m_action = -1;
-		}
 		else if (dy)
 			m_action = (m_action + dy + ActionCount) % ActionCount;
 		return;
 	}
 	if (dx > 0 && m_tank % Columns == Columns - 1)
-		m_action = (std::min)(m_tank / Columns, static_cast<int>(ActionCount) - 1);
+		FocusTankActions();
 	else if (dx)
 		m_tank = (m_tank / Columns) * Columns + (m_tank % Columns + dx + Columns) % Columns;
 	else if (dy)
 		m_tank = ((m_tank / Columns + dy + Rows) % Rows) * Columns + m_tank % Columns;
+}
+
+void EnemyInspectionUI::FocusTankActions()
+{
+	const auto tank = static_cast<PlayerEvolution::TankClass>(m_tank);
+	m_action = EnemyEvolution::SupportsRammer(tank) ? Build : Spawn;
+	m_status = L"";
 }
 
 void EnemyInspectionUI::RunAction(Action action)
@@ -159,12 +163,22 @@ void EnemyInspectionUI::Update()
 	if (GetForegroundWindow() != g_hWnd)
 		return;
 	if (pressed & Tab)
-		m_action = m_action < 0 ? Spawn : -1;
+	{
+		if (m_action < 0)
+			FocusTankActions();
+		else
+			m_action = -1;
+	}
 	const int dx = ((pressed & Right) != 0) - ((pressed & Left) != 0);
 	const int dy = ((pressed & Down) != 0) - ((pressed & Up) != 0);
 	Navigate(dx, dy);
-	if (pressed & Confirm)
-		RunAction(m_action < 0 ? Spawn : static_cast<Action>(m_action));
+	if ((pressed & Confirm) && !(pressed & Mouse))
+	{
+		if (m_action < 0)
+			FocusTankActions();
+		else
+			RunAction(static_cast<Action>(m_action));
+	}
 	if (!(pressed & Mouse))
 		return;
 
@@ -180,8 +194,7 @@ void EnemyInspectionUI::Update()
 		if (std::fabs(x - TankX(i)) <= CELL_WIDTH * 0.5f && std::fabs(y - TankY(i)) <= CELL_HEIGHT * 0.5f)
 		{
 			m_tank = i;
-			m_action = -1;
-			m_status = L"";
+			FocusTankActions();
 			return;
 		}
 	}
